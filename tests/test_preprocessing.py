@@ -6,7 +6,7 @@ import pytest
 
 from src.data.leakage import assert_no_leakage, is_leaky
 from src.models.preprocessing import (
-    DERIVED_OUTPUT_COLS, FeatureDeriver, build_preprocessor, load_split,
+    DERIVED_OUTPUT_COLS, FeatureDeriver, build_preprocessor, load_split, split_valid_ab,
 )
 
 EMP_LEVELS = ["< 1 year", "1 year", "3 years", "5 years", "10+ years", None]
@@ -184,6 +184,22 @@ def test_joblib_roundtrip(tmp_path):
     joblib.dump(pipe, tmp_path / "pre.joblib")
     loaded = joblib.load(tmp_path / "pre.joblib")
     pd.testing.assert_frame_equal(pipe.transform(X), loaded.transform(X))
+
+
+def test_split_valid_ab_by_month():
+    X = make_df(n=24).drop(columns="target")
+    X["issue_d"] = pd.to_datetime([f"2014-{m:02d}-01" for m in range(1, 13)] * 2)
+    y = pd.Series(np.arange(24) % 2, index=X.index)
+    XA, yA, XB, yB = split_valid_ab(X, y)
+    assert (XA["issue_d"].dt.month <= 6).all() and (XB["issue_d"].dt.month >= 7).all()
+    assert len(XA) + len(XB) == len(X) and set(XA.index).isdisjoint(XB.index)
+    assert yA.index.equals(XA.index) and yB.index.equals(XB.index)
+
+
+def test_split_valid_ab_rejects_other_years():
+    X = make_df(n=5).drop(columns="target")      # issue_d = 2012
+    with pytest.raises(ValueError):
+        split_valid_ab(X, pd.Series(np.zeros(5), index=X.index))
 
 
 @pytest.mark.parametrize("name", ["test", "test_2015", "locked"])

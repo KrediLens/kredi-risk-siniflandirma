@@ -73,6 +73,17 @@ def load_split(name: str, root: Path | None = None) -> tuple[pd.DataFrame, pd.Se
     return df.drop(columns=[TARGET]), df[TARGET]
 
 
+def split_valid_ab(X: pd.DataFrame, y: pd.Series):
+    """Doğrulama kümesini zamana göre ikiye böler (CLAUDE.md Bölüm 2):
+    A = Ocak–Haziran 2014 (erken durdurma / kalibratör uydurma), B = Temmuz–Aralık 2014 (değerlendirme).
+    Dönüş: (X_A, y_A, X_B, y_B)."""
+    issue = pd.to_datetime(X[DATE_COL])
+    if not (issue.dt.year == 2014).all():
+        raise ValueError("split_valid_ab yalnızca 2014 doğrulama kümesine uygulanır")
+    in_a = issue.dt.month <= 6
+    return X[in_a], y[in_a], X[~in_a], y[~in_a]
+
+
 # ---------------------------------------------------------------------------
 # Yardımcı ayrıştırıcılar
 # ---------------------------------------------------------------------------
