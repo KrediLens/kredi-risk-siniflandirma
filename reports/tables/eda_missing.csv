@@ -1,0 +1,14 @@
+column,n_missing_train,n_missing_valid,rate_train,rate_valid,rate_train_valid
+emp_length,7533,9646,0.04354637315883183,0.059334440548686716,0.05119532241818106
+revol_util,144,77,0.0008324276828450528,0.00047364212339299995,0.0006586044737422442
+loan_amnt,0,0,0.0,0.0,0.0
+dti,0,0,0.0,0.0,0.0
+annual_inc,0,0,0.0,0.0,0.0
+home_ownership,0,0,0.0,0.0,0.0
+purpose,0,0,0.0,0.0,0.0
+fico_range_high,0,0,0.0,0.0,0.0
+fico_range_low,0,0,0.0,0.0,0.0
+open_acc,0,0,0.0,0.0,0.0
+delinq_2yrs,0,0,0.0,0.0,0.0
+inq_last_6mths,0,0,0.0,0.0,0.0
+earliest_cr_line,0,0,0.0,0.0,0.0
