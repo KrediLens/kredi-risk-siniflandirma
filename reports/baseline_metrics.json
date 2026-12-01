@@ -1,0 +1,85 @@
+{
+  "task": "T3.2 lojistik regresyon temel çizgisi",
+  "git_commit": "2c2f783767b2788b0ebc1d885c17676cce2b566c",
+  "sklearn_version": "1.9.1",
+  "data": {
+    "train": "data\\processed\\train_2007_2013.parquet",
+    "valid": "data\\processed\\valid_2014.parquet",
+    "n_train": 172988,
+    "n_valid": 162570,
+    "test_set_opened": false
+  },
+  "model": {
+    "type": "LogisticRegression",
+    "params": {
+      "penalty": "l2",
+      "C": 1.0,
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "class_weight": "balanced",
+      "random_state": 42
+    },
+    "n_features": 30,
+    "intercept": 0.1516611623222824,
+    "n_iter": 55,
+    "converged": true,
+    "preprocessing_min_frequency": 200
+  },
+  "metrics": {
+    "train": {
+      "n": 172988,
+      "positive_rate": 0.12433232362938469,
+      "mean_pred": 0.4708208939067604,
+      "roc_auc": 0.6582341122854097,
+      "gini": 0.31646822457081947,
+      "ks": 0.22888890244854088,
+      "ks_threshold": 0.4862386338528467,
+      "brier": 0.2318351204651268,
+      "log_loss": 0.6541764570716758,
+      "ece": 0.3464885702773756
+    },
+    "valid": {
+      "n": 162570,
+      "positive_rate": 0.13726394783785445,
+      "mean_pred": 0.48567409371400594,
+      "roc_auc": 0.6507254587413935,
+      "gini": 0.3014509174827871,
+      "ks": 0.2197298312627381,
+      "ks_threshold": 0.5122038293388542,
+      "brier": 0.24199524817651824,
+      "log_loss": 0.6763102208150215,
+      "ece": 0.34841014587615143
+    }
+  },
+  "valid_bootstrap_ci": {
+    "roc_auc": {
+      "value": 0.6507254587413935,
+      "ci_low": 0.6469623572433518,
+      "ci_high": 0.6544463652822223,
+      "n_boot": 1000,
+      "alpha": 0.05
+    },
+    "ks": {
+      "value": 0.2197298312627381,
+      "ci_low": 0.21390477235192043,
+      "ci_high": 0.22714290608607263,
+      "n_boot": 1000,
+      "alpha": 0.05
+    }
+  },
+  "train_minus_valid_auc": 0.007508653544016197,
+  "notes": [
+    "class_weight='balanced' olasılıkları gerçek batık oranının üstüne kaydırır; Brier/ECE/log kayıp bu nedenle kötüdür ve kalibrasyon T4.3'te yapılır. ROC-AUC ve KS sıralamaya dayandığı için etkilenmez.",
+    "Kategorik değişkenler tam one-hot kodlanmıştır (seviye düşürülmez); L2 düzenlileştirme katsayıları belirli kılar, kategori katsayıları birbirine göre yorumlanmalıdır.",
+    "purpose_educational 2014'te hiç görülmez; doğrulamada bu sütun sıfırdır."
+  ],
+  "outputs": {
+    "model": "models\\artifacts\\baseline_logreg.joblib",
+    "coefficients": "reports/tables/baseline_coefficients.csv",
+    "figures": [
+      "reports/figures/roc_baseline.png",
+      "reports/figures/ks_baseline.png",
+      "reports/figures/coef_baseline.png"
+    ]
+  }
+}
