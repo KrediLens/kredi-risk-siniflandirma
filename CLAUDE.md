@@ -78,7 +78,7 @@ Durum işaretleri: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti. Göre
 - [x] **T2.1** Süzme (36 ay, 2007–2015, Fully Paid / Charged Off) → `src/data/prepare_data.py`
 - [x] **T2.2** Sızıntı listesi ve beyaz liste → `src/data/leakage.py`, `tests/test_leakage.py`
 - [x] **T2.3** Zamana göre bölme, test kümesini kilitleme
-- [ ] **T2.4** Keşifsel analiz defteri → `notebooks/01_kesifsel_analiz.ipynb` *(ortak: Furkan'la; Tunahan'ın kısmı: tamamı veri tarafı olduğu için defterin tamamı)*
+- [x] **T2.4** Keşifsel analiz defteri → `notebooks/01_kesifsel_analiz.ipynb` *(ortak: Furkan'la; Tunahan'ın kısmı: tamamı veri tarafı olduğu için defterin tamamı)*
   - Yalnızca train + valid. Eksik değer oranları (özellikle emp_length, revol_util), sınıf dengesi, batık oranının yıl / FICO aralığı / kredi amacı / dti dilimine göre değişimi, sayısal dağılımlar ve uç değerler (annual_inc %99 dilimi ve en büyük değer), 2007–2008 kredilerinin payı ve batık oranı.
   - Çıktı: `reports/figures/eda_*.png`, `reports/eda_summary.json` (rapordaki `%__` boşlukları için)
 

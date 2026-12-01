@@ -1,0 +1,262 @@
+{
+  "meta": {
+    "task": "T2.4 keşifsel analiz",
+    "notebook": "notebooks/01_kesifsel_analiz.ipynb",
+    "sources": [
+      "data\\processed\\train_2007_2013.parquet",
+      "data\\processed\\valid_2014.parquet",
+      "data\\prep_summary.json"
+    ],
+    "test_set_opened": false,
+    "note": "Oranlar 0–1 aralığında; *_pct anahtarları yüzde. 'Çalışma kümesi' oranları eğitim + doğrulama üzerinden."
+  },
+  "prep_summary_counts": {
+    "raw": 2260701,
+    "term_36": 1609754,
+    "year_2007_2015": 621169,
+    "final_status": 618584,
+    "dropped_not_final_2015": 147,
+    "n_train": 172988,
+    "n_valid": 162570,
+    "n_test": 283026
+  },
+  "missing": {
+    "emp_length": {
+      "train": 0.04354637315883183,
+      "valid": 0.059334440548686716,
+      "train_valid": 0.05119532241818106
+    },
+    "revol_util": {
+      "train": 0.0008324276828450528,
+      "valid": 0.00047364212339299995,
+      "train_valid": 0.0006586044737422442
+    },
+    "loan_amnt": {
+      "train": 0.0,
+      "valid": 0.0,
+      "train_valid": 0.0
+    },
+    "dti": {
+      "train": 0.0,
+      "valid": 0.0,
+      "train_valid": 0.0
+    },
+    "annual_inc": {
+      "train": 0.0,
+      "valid": 0.0,
+      "train_valid": 0.0
+    },
+    "home_ownership": {
+      "train": 0.0,
+      "valid": 0.0,
+      "train_valid": 0.0
+    },
+    "purpose": {
+      "train": 0.0,
+      "valid": 0.0,
+      "train_valid": 0.0
+    },
+    "fico_range_high": {
+      "train": 0.0,
+      "valid": 0.0,
+      "train_valid": 0.0
+    },
+    "fico_range_low": {
+      "train": 0.0,
+      "valid": 0.0,
+      "train_valid": 0.0
+    },
+    "open_acc": {
+      "train": 0.0,
+      "valid": 0.0,
+      "train_valid": 0.0
+    },
+    "delinq_2yrs": {
+      "train": 0.0,
+      "valid": 0.0,
+      "train_valid": 0.0
+    },
+    "inq_last_6mths": {
+      "train": 0.0,
+      "valid": 0.0,
+      "train_valid": 0.0
+    },
+    "earliest_cr_line": {
+      "train": 0.0,
+      "valid": 0.0,
+      "train_valid": 0.0
+    }
+  },
+  "class_balance": {
+    "train": {
+      "n": 172988,
+      "defaults": 21508,
+      "default_rate": 0.12433232362938469
+    },
+    "valid": {
+      "n": 162570,
+      "defaults": 22315,
+      "default_rate": 0.13726394783785445
+    },
+    "train_valid": {
+      "n": 335558,
+      "defaults": 43823,
+      "default_rate": 0.13059739299912385
+    }
+  },
+  "emp_length_missing_default": [
+    {
+      "split": "train",
+      "emp_length_missing": false,
+      "n": 165455,
+      "defaults": 20140,
+      "default_rate": 0.12172494031609803,
+      "ci_low": 0.1201582067919525,
+      "ci_high": 0.12330923931399199
+    },
+    {
+      "split": "train",
+      "emp_length_missing": true,
+      "n": 7533,
+      "defaults": 1368,
+      "default_rate": 0.1816009557945042,
+      "ci_low": 0.1730580522150532,
+      "ci_high": 0.19046844142918104
+    },
+    {
+      "split": "valid",
+      "emp_length_missing": false,
+      "n": 152924,
+      "defaults": 20370,
+      "default_rate": 0.13320342130731605,
+      "ci_low": 0.1315095538608424,
+      "ci_high": 0.13491571686631604
+    },
+    {
+      "split": "valid",
+      "emp_length_missing": true,
+      "n": 9646,
+      "defaults": 1945,
+      "default_rate": 0.2016379846568526,
+      "ci_low": 0.1937504989224628,
+      "ci_high": 0.20976302610783418
+    }
+  ],
+  "default_by_year": [
+    {
+      "year": 2007,
+      "split": "train",
+      "n": 251,
+      "default_rate": 0.17928286852589642
+    },
+    {
+      "year": 2008,
+      "split": "train",
+      "n": 1562,
+      "default_rate": 0.15813060179257363
+    },
+    {
+      "year": 2009,
+      "split": "train",
+      "n": 4716,
+      "default_rate": 0.12595419847328243
+    },
+    {
+      "year": 2010,
+      "split": "train",
+      "n": 8466,
+      "default_rate": 0.09945665012993149
+    },
+    {
+      "year": 2011,
+      "split": "train",
+      "n": 14101,
+      "default_rate": 0.10630451741011276
+    },
+    {
+      "year": 2012,
+      "split": "train",
+      "n": 43470,
+      "default_rate": 0.13579480101219232
+    },
+    {
+      "year": 2013,
+      "split": "train",
+      "n": 100422,
+      "default_rate": 0.12325984346059628
+    },
+    {
+      "year": 2014,
+      "split": "valid",
+      "n": 162570,
+      "default_rate": 0.13726394783785445
+    }
+  ],
+  "annual_inc": {
+    "train_p50": 60000.0,
+    "train_p99": 228000.0,
+    "train_max": 7141778.0,
+    "train_n_above_p99": 1725,
+    "valid_p99": 250000.0,
+    "valid_max": 7500000.0,
+    "valid_n_above_train_p99": 2205,
+    "n_zero_or_negative_train_valid": 0
+  },
+  "period_2007_2008": {
+    "share_in_train_valid": 0.005402940773279135,
+    "share_in_train": 0.010480495756931116,
+    "n_2007_2008": 1813,
+    "default_rate_2007_2008": 0.16105901820187535,
+    "default_rate_2009_2014": 0.13043191658301997,
+    "default_rate_2009_2013": 0.12394333284650212,
+    "ci_2007_2008": [
+      0.14485781390225191,
+      0.17869356228816555
+    ]
+  },
+  "data_quality": {
+    "dti_missing": 0,
+    "dti_negative": 0,
+    "dti_above_100": 0,
+    "revol_util_above_100": 806,
+    "revol_util_max": 892.3,
+    "earliest_cr_line_parse_failed": 0,
+    "credit_age_negative": 0,
+    "home_ownership_levels_train": {
+      "MORTGAGE": 81186,
+      "RENT": 77040,
+      "OWN": 14587,
+      "OTHER": 137,
+      "NONE": 38
+    },
+    "home_ownership_levels_valid": {
+      "MORTGAGE": 76326,
+      "RENT": 69750,
+      "OWN": 16493,
+      "ANY": 1
+    },
+    "purpose_levels_train": 14,
+    "purpose_levels_valid_unseen_in_train": []
+  },
+  "report_gaps_hafta2": {
+    "tablo_ham_veri": 2260701,
+    "tablo_suzulmus_calisma_kumesi": 618584,
+    "tablo_cikarilan_kesinlesmemis_2015": 147,
+    "tablo_egitim": 172988,
+    "tablo_dogrulama": 162570,
+    "tablo_test": 283026,
+    "tablo_batik_orani_egitim_dogrulama_pct": 13.06,
+    "eksik_emp_length_pct": 5.12,
+    "eksik_revol_util_pct": 0.066,
+    "eksik_diger_en_yuksek_pct": 0.0,
+    "eksik_diger_en_yuksek_sutun": null,
+    "annual_inc_egitim_p99_usd": 228000.0,
+    "annual_inc_egitim_max_usd": 7141778.0,
+    "donem_2007_2008_pay_pct": 0.54,
+    "donem_2007_2008_batik_pct": 16.11,
+    "donem_2009_2014_batik_pct": 13.04,
+    "sinif_batik_egitim_dogrulama_pct": 13.06,
+    "sinif_batik_egitim_pct": 12.43,
+    "sinif_batik_dogrulama_pct": 13.73
+  }
+}

@@ -11,6 +11,8 @@ data/interim/
 *.zip
 # Küçük örnek dosyaya izin ver
 !data/sample/*.csv
+# Rapor tabloları git'e girer (CLAUDE.md Kural 5)
+!reports/**/*.csv
 
 # ---------- Model çıktıları ----------
 models/artifacts/
