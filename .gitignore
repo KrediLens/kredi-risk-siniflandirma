@@ -1,0 +1,77 @@
+# ---------- Veri (ham veri Drive'da tutulur) ----------
+data/raw/
+data/processed/
+data/locked/
+data/benchmark/
+data/interim/
+*.csv
+*.csv.gz
+*.parquet
+*.feather
+*.zip
+# Küçük örnek dosyaya izin ver
+!data/sample/*.csv
+
+# ---------- Model çıktıları ----------
+models/artifacts/
+*.pkl
+*.joblib
+*.onnx
+*.ubj
+mlruns/
+optuna*.db
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---------- Jupyter ----------
+.ipynb_checkpoints/
+
+# ---------- Ortam değişkenleri / gizli bilgiler ----------
+.env
+.env.*
+!.env.example
+*.pem
+kaggle.json
+
+# ---------- Node / Next.js (frontend/) ----------
+node_modules/
+frontend/.next/
+frontend/out/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+
+# ---------- Docker / veritabanı ----------
+pgdata/
+*.sqlite
+*.sqlite3
+*.db
+
+# ---------- Editör / işletim sistemi ----------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Loglar ----------
+logs/
+*.log
