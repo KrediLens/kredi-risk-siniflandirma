@@ -1,0 +1,131 @@
+# CLAUDE.md — KrediLens (Tunahan ÖZDİL'in çalışma alanı)
+
+Bu dosya Claude Code içindir. Her oturumun başında tamamını oku ve buradaki kurallara uy.
+
+---
+
+## 0. EN ÖNEMLİ KURAL: Yalnızca Tunahan ÖZDİL'in işleri
+
+Bu depo üç kişilik bir takım projesidir. Seni kullanan kişi **Tunahan ÖZDİL**'dir (veri ve model sorumlusu).
+**Yalnızca Bölüm 4'teki görev listesinde Tunahan'a ait işleri yap.**
+
+- Takım arkadaşlarının işlerine **dokunma**:
+  - **Dila ALPAY:** arka uç (FastAPI, PostgreSQL, uç noktalar, SHAP gerekçe servisi, API sınamaları, hata günlüğü, kullanım kılavuzu), kurum notu karşılaştırmasının arka uç kısmı
+  - **Furkan COŞKUN:** ön yüz (Next.js, 7 sayfa), Docker / Docker Compose, web imajı, tek komut betiği, uçtan uca sınamalar, kullanıcı denemesi
+- `backend/`, `frontend/`, `docker-compose.yml`, `Dockerfile*` dosyalarını **oluşturma, değiştirme, silme**.
+- Ortak görevlerde (ör. "Tunahan, Dila") **yalnızca Bölüm 4'te Tunahan'a yazılan kısmı** yap; kalanını "Dila'ya / Furkan'a kalan" diye not et ve dur.
+- Bir iş kimin olduğu belli değilse ya da Tunahan'ın işi başkasının dosyasını değiştirmeyi gerektiriyorsa **yapma, sor.**
+
+## 1. Çalışma kuralları
+
+1. **Onay almadan dosya oluşturma, değiştirme veya komut çalıştırma.** Önce kısa bir plan göster (hangi dosyalar, ne yapılacak), onay bekle.
+2. **Bir seferde tek görev.** Görev bitince sonucu özetle, Bölüm 4'te durumunu güncelle ve dur. "Sıradakine geç" denmeden sonrakine başlama.
+3. **Git:** commit ve push'u yalnızca Tunahan istediğinde yap. Her görev ayrı dalda: `feature/tunahan-<kısa-ad>`.
+4. **Raporlardaki sayıları hedef alma.** `docs/raporlar/` altındaki haftalık raporlarda yazan sayılar (ROC-AUC 0,673, eşikler 0,09/0,18, net kâr değerleri, grup payları vb.) **gerçek çalıştırmadan gelmemiştir.** Raporlardan yalnızca **yöntemi** al. Kodu, sayıları tutturacak biçimde ayarlama; ne çıkıyorsa onu raporla. Eşikler ve parametreler veriden seçilir.
+5. Sonuçları her görevde `reports/` altına dosya olarak yaz (tablo: CSV/JSON, şekil: PNG, 150 dpi). Rapora geçecek her sayının kaynağı depodaki bir dosya olmalı.
+6. Rastgelelik içeren her şeyde `random_state=42`.
+7. Açıklamaları ve kod yorumlarını Türkçe yaz; kod tanımlayıcıları İngilizce olabilir.
+
+## 2. Veri kuralları (asla çiğnenmez)
+
+- Veri: `data/raw/accepted_2007_to_2018Q4.csv` (Kaggle, Lending Club). `python -m src.data.prepare_data --raw data/raw/accepted_2007_to_2018Q4.csv --out data` ile hazırlanır. Hazır çıktılar:
+  - `data/processed/train_2007_2013.parquet` (172.988 kayıt, batık %12,43)
+  - `data/processed/valid_2014.parquet` (162.570 kayıt, batık %13,73)
+  - `data/locked/test_2015.parquet` (283.026 kayıt) — **KİLİTLİ**
+  - `data/benchmark/grade_benchmark.parquet` (id, issue_d, grade, target) — yalnızca karşılaştırma
+- **Test kümesi:** `data/locked/` altındaki hiçbir dosyayı okuyan, açan veya yükleyen kod yazma/çalıştırma. Tek istisna: Tunahan açıkça **"TEST KÜMESİNİ AÇ"** yazarsa (dönem sonu, Hafta 6'daki açılış planına göre).
+- **Sızıntı:** modele yalnızca `src/data/leakage.py` içindeki `FEATURE_COLS` (ve bunlardan türetilen sütunlar) girer. Her eğitimden önce `assert_no_leakage()` çağrılır.
+  - `grade, sub_grade, int_rate, installment` asla model girdisi değildir.
+  - Kredi sonrası sütunlar (`total_pymnt*`, `total_rec_*`, `recoveries`, `last_fico_*`, `last_pymnt_*`, `out_prncp*`, `hardship*`, `settlement*` vb.) asla model girdisi değildir.
+  - Parasal etki hesabı `int_rate`, `funded_amnt`, `total_pymnt`, `recoveries` gibi sütunlara ihtiyaç duyarsa bunlar **yalnızca** `data/benchmark/` altındaki ayrı bir değerlendirme dosyasına alınır, model kümelerine asla eklenmez. Bunun için `prepare_data.py`'yi değiştirmeden önce onay al.
+  - Yeni değişken eklemek: önce `FEATURE_COLS`'a gerekçesiyle ekle, iki kontrol yap: (a) veri sözlüğüne göre başvuru anında biliniyor mu, (b) eğitim kümesinde tek başına ROC-AUC < 0,80 mi (`single_feature_auc_check`).
+- **Ön işleme parametreleri** (doldurma, kırpma, seyrek kategori eşikleri, ölçekleme) **yalnızca eğitim kümesinden** öğrenilir.
+- **Seçimler** (hiperparametre, eşik, kalibrasyon yöntemi, değişken kümesi) **yalnızca doğrulama kümesinde (2014)** yapılır.
+- Doğrulama içi bölme gerektiğinde zamana göre: **A = Ocak–Haziran 2014**, **B = Temmuz–Aralık 2014**.
+
+## 3. Proje özeti
+
+Kredi başvurularını başvuru anındaki bilgilerle Düşük / Orta / Yüksek risk grubuna ayıran sistem.
+- Hedef: `target` (Fully Paid = 0, Charged Off = 1)
+- Modeller: Lojistik Regresyon (temel çizgi), XGBoost ve LightGBM (ana model)
+- Ölçütler: ROC-AUC, KS, Yüksek risk duyarlılığı (recall), Brier, ECE; fark güven aralıkları 1.000 yeniden örneklemeyle
+- Dönem hedefleri: **H3:** test ROC-AUC ≥ 0,70 · **H4 (hipotez):** model, aynı red oranında kurum A–G notundan daha yüksek ayırt etme gücü ve net kâr sağlar · **H5:** Yüksek grubun batık oranı Düşük grubunkinin en az 3 katı
+- Kütüphaneler: pandas, pyarrow, scikit-learn, xgboost, lightgbm, optuna, shap, matplotlib
+
+### Değişken dönüşümleri (Hafta 2 raporu, Bölüm 2.3)
+| Değişken | Sütun | Dönüşüm |
+|---|---|---|
+| Kredi tutarı | loan_amnt | doğrudan |
+| Yıllık gelir | annual_inc | log; %99 üstü kırpılır (eşik eğitimden) |
+| Borç/gelir | dti | doğrudan |
+| Çalışma süresi | emp_length | "< 1 year"→0, "10+ years"→10, eksik → ayrı gösterge |
+| Ev sahipliği | home_ownership | NONE/ANY → OTHER; one-hot |
+| Kredi amacı | purpose | eğitimde seyrek seviyeler → other; one-hot |
+| FICO | fico_range_low/high | ortalama |
+| Açık hesap | open_acc | doğrudan |
+| Son 2 yıl gecikme | delinq_2yrs | doğrudan |
+| Döner kullanım | revol_util | metinse % kaldırılıp sayıya; sayısalsa doğrudan |
+| Son 6 ay sorgu | inq_last_6mths | doğrudan |
+| Hesap yaşı | earliest_cr_line | issue_d ile fark (ay); sonra issue_d düşürülür |
+| Tutar/gelir (türetilmiş) | loan_amnt / annual_inc | oran |
+Sayısal eksikler eğitim medyanıyla, kategorik eksikler "bilinmiyor" seviyesiyle doldurulur.
+
+## 4. Tunahan'ın görev listesi
+
+Durum işaretleri: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti. Görev bitince işareti güncelle.
+
+### Hafta 2 — İP 2 Veri hazırlama
+- [x] **T2.1** Süzme (36 ay, 2007–2015, Fully Paid / Charged Off) → `src/data/prepare_data.py`
+- [x] **T2.2** Sızıntı listesi ve beyaz liste → `src/data/leakage.py`, `tests/test_leakage.py`
+- [x] **T2.3** Zamana göre bölme, test kümesini kilitleme
+- [ ] **T2.4** Keşifsel analiz defteri → `notebooks/01_kesifsel_analiz.ipynb` *(ortak: Furkan'la; Tunahan'ın kısmı: tamamı veri tarafı olduğu için defterin tamamı)*
+  - Yalnızca train + valid. Eksik değer oranları (özellikle emp_length, revol_util), sınıf dengesi, batık oranının yıl / FICO aralığı / kredi amacı / dti dilimine göre değişimi, sayısal dağılımlar ve uç değerler (annual_inc %99 dilimi ve en büyük değer), 2007–2008 kredilerinin payı ve batık oranı.
+  - Çıktı: `reports/figures/eda_*.png`, `reports/eda_summary.json` (rapordaki `%__` boşlukları için)
+
+### Hafta 3 — İP 3 Modelleme (1. yarı)
+- [ ] **T3.1** Ön işleme hattı → `src/models/preprocessing.py` (scikit-learn `Pipeline` + `ColumnTransformer`, Bölüm 3'teki tablo; özel dönüştürücüler eğitimde `fit`, diğer kümelerde yalnızca `transform`). Birim testleri: `tests/test_preprocessing.py` (eğitimden öğrenme, sızıntı yok, eksikle çalışma).
+- [ ] **T3.2** Lojistik regresyon temel çizgisi → `src/models/train_baseline.py` *(ortak: Dila'yla; Tunahan'ın kısmı: eğitim + ölçütler + eğriler)*
+  - Sınıf ağırlığı `balanced`; doğrulamada ROC-AUC, KS, Brier; ROC ve KS eğrileri; katsayı tablosu.
+  - Ortak değerlendirme fonksiyonları → `src/evaluation/metrics.py` (roc_auc, ks, brier, ece, bootstrap_ci).
+  - Kurum notunun sıralı puan olarak ölçülmesi **Dila'nın** işidir; yapma.
+
+### Hafta 4 — İP 3 Modelleme (2. yarı)
+- [ ] **T4.1** XGBoost ve LightGBM → `src/models/train_gbm.py` *(ortak: Dila'yla; Tunahan'ın kısmı: eğitim, karşılaştırma tablosu, grafikler)*
+  - Aynı ön işleme hattı; erken durdurmayla ağaç sayısı (doğrulama A parçası); LR ile karşılaştırma tablosu; ROC ve özellik önemi grafikleri. Sınıf ağırlıklı / ağırlıksız ikisini de dene, kalibrasyona etkisini not et.
+- [ ] **T4.2** Optuna arama betiği → `src/models/tune.py` (TPE, amaç: doğrulama ROC-AUC, her denemede erken durdurma, sonuçları `reports/tuning/` altına günlükle).
+- [ ] **T4.3** Kalibrasyon → `src/models/calibrate.py`: Platt ve izotonik, **A'da uydur, B'de değerlendir**; ROC-AUC, Brier, log kayıp, ECE, güvenilirlik eğrisi (`reports/figures/reliability.png`). Seçilen kalibratör model dosyasına eklenir. Model kartı → `docs/model_karti.md`.
+
+### Hafta 5 — İP 3 kapanış, İP 4 başlangıç
+- [ ] **T5.1** Hafif Optuna araması: model başına 10 deneme, 4 çekirdek, en çok 1.500 ağaç; en iyi parametrelerle yeniden eğit.
+- [ ] **T5.2** Ek değişkenler: başvuru anında bilinen büro alanlarından aday seç (öneri: `total_acc`, `revol_bal`, `pub_rec`, `mths_since_last_record`; `open_acc` ve `revol_util` zaten temel kümede). Her aday için Bölüm 2'deki iki kontrol; `last_credit_pull_d` gibi kredi sonrası güncellenen alanlar elenir. Bileşimleri doğrulamada karşılaştır; ana modeli ve kalibrasyonu yenile.
+- [ ] **T5.3** Net kâr eğrisi ve eşikler → `src/evaluation/profit.py` *(ortak: Dila'yla; Tunahan'ın kısmı: eğri, eşik seçimi, grup tablosu, model kartı güncellemesi)*
+  - Net kâr = kabul edilen sağlam kredilerin faiz geliri − kabul edilen batık kredilerin kaybı (1.000 $ anapara başına). Kayıp oranı varsayımı veriden ölçülür (batık kredilerde gerçekleşen kayıp; yalnızca değerlendirme dosyasından).
+  - **Yüksek eşiği:** doğrulamada net kârı en yüksek yapan değer. **Düşük eşiği:** Düşük grubun batık oranını %7'nin altında tutan en yüksek değer.
+  - Grup payları, gözlenen batık oranları, ortalama kalibre olasılık; H5 kontrolü; kurum notuyla aynı red oranında karşılaştırma.
+
+### Hafta 6 — İP 4 tamamlama
+- [ ] **T6.1** Karşılaştırma protokolü → `src/evaluation/compare.py`: model ile kurum notu, **aynı red oranında**; 1.000 **eşli** yeniden örnekleme ile ROC-AUC, KS ve net kâr farkının %95 aralığı; ROC-AUC için DeLong sınamasıyla denetim. Doğrulamada prova et.
+- [ ] **T6.2** Parasal etki betiği → `src/evaluation/monetary.py`; modeli ve eşikleri dondur (dosya karmasını model kartına yaz, git etiketi önerisi), test açılış planı → `docs/test_acilis_plani.md` *(ortak: Dila'yla; Tunahan'ın kısmı: betik, dondurma, plan)*
+
+### Hafta 7 — İP 4 ek ölçümler
+- [ ] **T7.1** Dondurulmuş modeli 2014'ün dört çeyreğinde değerlendir (ROC-AUC + %95 aralık, KS, grup payları, grup batık oranları) → `src/evaluation/stability.py`
+- [ ] **T7.2** PSI: skor için referans 2014 Ç1; değişkenler için referans eğitim kümesi; 0,10 uyarı sınırı.
+- [ ] **T7.3** Eşik duyarlılığı: kayıp oranı %40 / %50 / %60 / %70 için en kârlı üst eşik, red oranı, net kâr, seçili eşikteki fark; alt eşik kuralını çeyrek bazında denetle.
+- [ ] **T7.4** Girdi sınırları: eğitim verisinden her girdi için makul aralık ve uyarı aralığı tablosu → `reports/input_ranges.json` *(ortak: Dila'yla; Tunahan'ın kısmı yalnızca bu tablo; arka uca uygulamak Dila'nın işi)*
+- [ ] **T7.5** Final şekil ve tablo betiği → `src/reporting/make_figures.py`: ölçüt dosyalarını ve günlükleri okuyup tüm şekilleri aynı stil ve çözünürlükte, tabloları ayrı dosyalarda üretir; test açıldığında aynı betik yeniden çalışabilir *(ortak: Dila'yla; Tunahan'ın kısmı: bu betik; kullanım kılavuzu Dila'nın)*
+
+### Dönem sonu (yalnızca Tunahan "TEST KÜMESİNİ AÇ" derse)
+- [ ] **T8.1** Dondurulmuş model ve eşiklerle test kümesinde tek seferlik değerlendirme; H3, H4, H5 sonuçları; T7.5 betiğini test sonuçlarıyla çalıştır.
+
+## 5. Klasör düzeni (Tunahan'ın alanı)
+```
+src/data/        veri hazırlama, sızıntı
+src/models/      ön işleme, LR, GBM, ayarlama, kalibrasyon
+src/evaluation/  ölçütler, kâr, karşılaştırma, kararlılık
+src/reporting/   final şekil/tablo betiği
+notebooks/       keşifsel analiz
+reports/         ölçüt dosyaları, şekiller (git'e girer; büyük dosyalar hariç)
+models/artifacts/ eğitilmiş modeller (git'e girmez)
+docs/            model kartı, test açılış planı, raporlar
+tests/           birim testleri
+```
