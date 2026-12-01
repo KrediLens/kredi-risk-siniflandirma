@@ -83,7 +83,7 @@ Durum işaretleri: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti. Göre
   - Çıktı: `reports/figures/eda_*.png`, `reports/eda_summary.json` (rapordaki `%__` boşlukları için)
 
 ### Hafta 3 — İP 3 Modelleme (1. yarı)
-- [ ] **T3.1** Ön işleme hattı → `src/models/preprocessing.py` (scikit-learn `Pipeline` + `ColumnTransformer`, Bölüm 3'teki tablo; özel dönüştürücüler eğitimde `fit`, diğer kümelerde yalnızca `transform`). Birim testleri: `tests/test_preprocessing.py` (eğitimden öğrenme, sızıntı yok, eksikle çalışma).
+- [x] **T3.1** Ön işleme hattı → `src/models/preprocessing.py` (scikit-learn `Pipeline` + `ColumnTransformer`, Bölüm 3'teki tablo; özel dönüştürücüler eğitimde `fit`, diğer kümelerde yalnızca `transform`). Birim testleri: `tests/test_preprocessing.py` (eğitimden öğrenme, sızıntı yok, eksikle çalışma).
 - [ ] **T3.2** Lojistik regresyon temel çizgisi → `src/models/train_baseline.py` *(ortak: Dila'yla; Tunahan'ın kısmı: eğitim + ölçütler + eğriler)*
   - Sınıf ağırlığı `balanced`; doğrulamada ROC-AUC, KS, Brier; ROC ve KS eğrileri; katsayı tablosu.
   - Ortak değerlendirme fonksiyonları → `src/evaluation/metrics.py` (roc_auc, ks, brier, ece, bootstrap_ci).

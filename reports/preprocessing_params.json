@@ -1,0 +1,159 @@
+{
+  "task": "T3.1 ön işleme hattı",
+  "sklearn_version": "1.9.1",
+  "fit_on": "data\\processed\\train_2007_2013.parquet",
+  "transform_checked_on": "data\\processed\\valid_2014.parquet",
+  "n_train": 172988,
+  "n_valid": 162570,
+  "n_input_features": 13,
+  "n_output_features": 30,
+  "output_has_nan": {
+    "train": false,
+    "valid": false
+  },
+  "infrequent_share": {
+    "home_ownership_infrequent_sklearn": {
+      "train": 0.0010116308645686405,
+      "valid": 6.151196407701298e-06
+    },
+    "purpose_infrequent_sklearn": {
+      "train": 0.0010578768469489213,
+      "valid": 0.0006274220335855323
+    }
+  },
+  "params": {
+    "numeric_medians": {
+      "loan_amnt": 10000.0,
+      "dti": 15.74,
+      "open_acc": 10.0,
+      "delinq_2yrs": 0.0,
+      "revol_util": 57.9,
+      "inq_last_6mths": 0.0,
+      "feat_fico_mean": 697.0,
+      "feat_credit_age_months": 163.0,
+      "feat_emp_length_num": 6.0,
+      "feat_loan_to_income": 0.18
+    },
+    "numeric_scaler": {
+      "loan_amnt": {
+        "mean": 11902.598301616297,
+        "scale": 7209.850473997151
+      },
+      "dti": {
+        "mean": 16.08160606516059,
+        "scale": 7.603937130412697
+      },
+      "open_acc": {
+        "mean": 10.529273706846718,
+        "scale": 4.58665392832986
+      },
+      "delinq_2yrs": {
+        "mean": 0.22048350174578585,
+        "scale": 0.6739881728289385
+      },
+      "revol_util": {
+        "mean": 55.83751341133489,
+        "scale": 24.401809559878913
+      },
+      "inq_last_6mths": {
+        "mean": 0.7907600527204199,
+        "scale": 1.0199762977186109
+      },
+      "feat_fico_mean": {
+        "mean": 701.9555344879413,
+        "scale": 32.177120580944205
+      },
+      "feat_credit_age_months": {
+        "mean": 179.38685342335884,
+        "scale": 85.5292915209995
+      },
+      "feat_emp_length_num": {
+        "mean": 5.727940666404606,
+        "scale": 3.514831761644262
+      },
+      "feat_loan_to_income": {
+        "mean": 0.19442631200953486,
+        "scale": 0.10356841494939574
+      }
+    },
+    "annual_inc": {
+      "clip_quantile": 0.99,
+      "clip_upper": 228000.0,
+      "median_after_clip": 60000.0,
+      "scaler_on_log1p": {
+        "annual_inc": {
+          "mean": 10.994463708050576,
+          "scale": 0.5194929078827201
+        }
+      }
+    },
+    "categorical": {
+      "home_ownership": {
+        "min_frequency": 200,
+        "categories": [
+          "MORTGAGE",
+          "OTHER",
+          "OWN",
+          "RENT"
+        ],
+        "infrequent": [
+          "OTHER"
+        ]
+      },
+      "purpose": {
+        "min_frequency": 200,
+        "categories": [
+          "car",
+          "credit_card",
+          "debt_consolidation",
+          "educational",
+          "home_improvement",
+          "house",
+          "major_purchase",
+          "medical",
+          "moving",
+          "other",
+          "renewable_energy",
+          "small_business",
+          "vacation",
+          "wedding"
+        ],
+        "infrequent": [
+          "renewable_energy"
+        ]
+      }
+    },
+    "output_features": [
+      "loan_amnt",
+      "dti",
+      "open_acc",
+      "delinq_2yrs",
+      "revol_util",
+      "inq_last_6mths",
+      "feat_fico_mean",
+      "feat_credit_age_months",
+      "feat_emp_length_num",
+      "feat_loan_to_income",
+      "annual_inc",
+      "feat_emp_length_missing",
+      "home_ownership_MORTGAGE",
+      "home_ownership_OWN",
+      "home_ownership_RENT",
+      "home_ownership_infrequent_sklearn",
+      "purpose_car",
+      "purpose_credit_card",
+      "purpose_debt_consolidation",
+      "purpose_educational",
+      "purpose_home_improvement",
+      "purpose_house",
+      "purpose_major_purchase",
+      "purpose_medical",
+      "purpose_moving",
+      "purpose_other",
+      "purpose_small_business",
+      "purpose_vacation",
+      "purpose_wedding",
+      "purpose_infrequent_sklearn"
+    ]
+  }
+}
