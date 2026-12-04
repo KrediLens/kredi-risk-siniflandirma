@@ -1,0 +1,1 @@
+"""KrediLens arka uç (FastAPI)."""

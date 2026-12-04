@@ -1,0 +1,56 @@
+# KrediLens arka uç (FastAPI)
+
+Sorumlu: Dila ALPAY
+
+## Durum
+
+Bu bir **iskelet**. Çalışan kısımlar:
+
+| Uç nokta | Ne yapar |
+|---|---|
+| `GET /health` | Servis, veritabanı ve model durumu |
+| `POST /predict` | Başvuruyu alır, temerrüt olasılığını ve risk grubunu döndürür, `applications` ve `predictions` tablolarına kaydeder |
+
+Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık verilirse aynısı kullanılır. Hatalar istek numarasıyla günlüğe yazılır.
+
+### Henüz gerçek olmayanlar
+
+- **Model:** `models/artifacts/lgbm_unweighted.joblib` git'e girmez. Dosya yoksa **sahte (mock) model** çalışır ve yanıtta `is_mock_model: true` görünür. Sahte modelin sayıları anlamsızdır.
+- **Eşikler:** kalibre eşikler (T4.3 + T5.3) gelene kadar geçici eşikler kullanılır ve yanıtta `thresholds_provisional: true` görünür. `model_card.json` içinde `{"thresholds": {"low": ..., "high": ...}}` olduğunda eşikler otomatik olarak oradan okunur.
+- **Girdi sınırları:** şimdilik yalnızca anlamsız değerler (negatif gelir, 300–850 dışındaki FICO vb.) reddediliyor. T7.4 tablosu (`reports/input_ranges.json`) gelince veriden öğrenilen sınırlar eklenecek.
+- Sonraki adımlar: SHAP gerekçe servisi, `/stats/summary`, `/models/metrics`.
+
+## Çalıştırma (depo kökünden)
+
+```bash
+pip install -r backend/requirements.txt
+cp backend/.env.example .env        # değerleri düzenleyin ve ortam değişkeni olarak yükleyin
+uvicorn backend.app.main:app --reload
+```
+
+Belgeler: http://localhost:8000/docs
+
+Bir PostgreSQL örneği gerekir (`DATABASE_URL`). Tablolar ilk açılışta otomatik oluşturulur.
+
+## Sınamalar
+
+```bash
+pytest backend/tests
+```
+
+Sınamalar bellek içi SQLite ve sahte modelle çalışır; PostgreSQL ya da model dosyası gerekmez.
+
+## Örnek istek
+
+```json
+POST /predict
+{
+  "loan_amnt": 10000, "annual_inc": 60000, "dti": 15.5, "emp_length": 5,
+  "home_ownership": "RENT", "purpose": "debt_consolidation",
+  "fico_range_low": 690, "fico_range_high": 694, "open_acc": 10, "delinq_2yrs": 0,
+  "revol_util": 55.0, "inq_last_6mths": 1, "earliest_cr_line": "2005-03-01",
+  "application_date": "2014-06-01"
+}
+```
+
+`grade`, `int_rate`, `installment` ve kredi sonrası alanlar (sızıntı) gönderilirse istek **422** ile reddedilir.
