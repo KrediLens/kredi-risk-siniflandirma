@@ -1,0 +1,49 @@
+"""KrediLens arka uç — yapılandırma.
+
+Tüm ayarlar ortam değişkenlerinden okunur (bkz. backend/.env.example). Varsayılanlar yerel geliştirme içindir.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+# Geçici risk eşikleri: GERÇEK DEĞİLDİR. Kalibre eşikler T4.3 + T5.3 sonrasında Tunahan'ın
+# model kartından (model_card.json) gelecek. Raporlardaki sayılar bilerek kullanılmadı (CLAUDE.md Kural 4).
+PROVISIONAL_LOW_THRESHOLD = 0.10
+PROVISIONAL_HIGH_THRESHOLD = 0.20
+
+
+def _env_float(name: str, default: float) -> float:
+    raw = os.getenv(name)
+    return float(raw) if raw not in (None, "") else default
+
+
+@dataclass(frozen=True)
+class Settings:
+    database_url: str = field(
+        default_factory=lambda: os.getenv(
+            "DATABASE_URL", "postgresql+psycopg://kredilens:kredilens@localhost:5432/kredilens"
+        )
+    )
+    # Eğitilmiş Pipeline (ön işleme + model). Dosya yoksa sahte (mock) modele düşülür.
+    model_path: Path = field(
+        default_factory=lambda: Path(
+            os.getenv("MODEL_PATH", str(PROJECT_ROOT / "models" / "artifacts" / "lgbm_unweighted.joblib"))
+        )
+    )
+    # Kalibre eşikleri içeren model kartı (henüz yok). Varsa eşikler buradan okunur.
+    model_card_path: Path = field(
+        default_factory=lambda: Path(
+            os.getenv("MODEL_CARD_PATH", str(PROJECT_ROOT / "models" / "artifacts" / "model_card.json"))
+        )
+    )
+    low_threshold: float = field(default_factory=lambda: _env_float("RISK_LOW_THRESHOLD", PROVISIONAL_LOW_THRESHOLD))
+    high_threshold: float = field(default_factory=lambda: _env_float("RISK_HIGH_THRESHOLD", PROVISIONAL_HIGH_THRESHOLD))
+    allow_mock_model: bool = field(default_factory=lambda: os.getenv("ALLOW_MOCK_MODEL", "1") == "1")
+
+
+def get_settings() -> Settings:
+    return Settings()

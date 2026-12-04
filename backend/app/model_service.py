@@ -1,0 +1,149 @@
+"""KrediLens arka uç — model servisi.
+
+Gerçek model: Tunahan'ın kaydettiği scikit-learn Pipeline'ı (ön işleme + sınıflandırıcı, tek .joblib).
+Pipeline ham FEATURE_COLS + issue_d alır; canlı başvuruda issue_d yerine başvuru tarihi verilir
+(src/models/preprocessing.py notu).
+
+Model dosyası yoksa (models/artifacts/ git'e girmez) ve ALLOW_MOCK_MODEL=1 ise SAHTE bir model kullanılır.
+Sahte modelin çıktısı anlamsızdır; yalnızca API'nin uçtan uca çalışmasını sağlar ve yanıtta
+is_mock_model=true olarak işaretlenir.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import math
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Protocol
+
+import pandas as pd
+
+from .config import PROJECT_ROOT, Settings
+from .schemas import LoanApplication
+
+log = logging.getLogger("kredilens.model")
+
+# Pipeline'ın beklediği sütunlar (src/data/leakage.py FEATURE_COLS + issue_d)
+FEATURE_COLS = [
+    "loan_amnt", "annual_inc", "dti", "emp_length", "home_ownership", "purpose",
+    "fico_range_low", "fico_range_high", "open_acc", "delinq_2yrs", "revol_util",
+    "inq_last_6mths", "earliest_cr_line",
+]
+DATE_COL = "issue_d"
+
+
+class _Predictor(Protocol):
+    def predict_proba(self, X: pd.DataFrame): ...
+
+
+def _emp_length_text(years: int | None) -> str | None:
+    """Ham veri biçimine çevirir: 0 -> '< 1 year', 10 -> '10+ years'."""
+    if years is None:
+        return None
+    if years == 0:
+        return "< 1 year"
+    if years >= 10:
+        return "10+ years"
+    return f"{years} year" if years == 1 else f"{years} years"
+
+
+def application_to_frame(app: LoanApplication, application_date) -> pd.DataFrame:
+    """Pydantic girdisini Pipeline'ın beklediği ham biçimde tek satırlık DataFrame'e çevirir."""
+    row = {
+        "loan_amnt": app.loan_amnt,
+        "annual_inc": app.annual_inc,
+        "dti": app.dti,
+        "emp_length": _emp_length_text(app.emp_length),
+        "home_ownership": app.home_ownership.value,
+        "purpose": app.purpose.value,
+        "fico_range_low": app.fico_range_low,
+        "fico_range_high": app.fico_range_high,
+        "open_acc": app.open_acc,
+        "delinq_2yrs": app.delinq_2yrs,
+        "revol_util": app.revol_util,
+        "inq_last_6mths": app.inq_last_6mths,
+        "earliest_cr_line": pd.Timestamp(app.earliest_cr_line),
+        DATE_COL: pd.Timestamp(application_date),
+    }
+    return pd.DataFrame([row], columns=[*FEATURE_COLS, DATE_COL])
+
+
+class MockModel:
+    """SAHTE model: FICO, borç/gelir ve döner kullanımdan basit bir lojistik puan. Eğitilmemiştir."""
+
+    version = "mock-0"
+
+    def predict_proba(self, X: pd.DataFrame):
+        out = []
+        for _, r in X.iterrows():
+            fico = (float(r["fico_range_low"]) + float(r["fico_range_high"])) / 2
+            util = 50.0 if pd.isna(r["revol_util"]) else float(r["revol_util"])
+            z = -2.0 - 0.02 * (fico - 700) + 0.03 * (float(r["dti"]) - 15) + 0.01 * (util - 50)
+            p = 1 / (1 + math.exp(-z))
+            out.append([1 - p, p])
+        return out
+
+
+@dataclass
+class Thresholds:
+    low: float
+    high: float
+    provisional: bool
+
+    def as_dict(self) -> dict[str, float]:
+        return {"low": self.low, "high": self.high}
+
+
+def risk_group(p: float, t: Thresholds) -> str:
+    """p < low -> Düşük, low <= p < high -> Orta, p >= high -> Yüksek."""
+    if p < t.low:
+        return "Düşük"
+    if p < t.high:
+        return "Orta"
+    return "Yüksek"
+
+
+class ModelService:
+    def __init__(self, predictor: _Predictor, version: str, is_mock: bool, thresholds: Thresholds):
+        self.predictor = predictor
+        self.version = version
+        self.is_mock = is_mock
+        self.thresholds = thresholds
+
+    @classmethod
+    def from_settings(cls, s: Settings) -> "ModelService":
+        thresholds = _load_thresholds(s)
+        if s.model_path.exists():
+            # Pipeline içindeki FeatureDeriver vb. sınıflar src.* altından içe aktarılır
+            if str(PROJECT_ROOT) not in sys.path:
+                sys.path.insert(0, str(PROJECT_ROOT))
+            import joblib
+
+            predictor = joblib.load(s.model_path)
+            log.info("Model yüklendi: %s", s.model_path)
+            return cls(predictor, s.model_path.stem, False, thresholds)
+        if not s.allow_mock_model:
+            raise FileNotFoundError(f"Model dosyası yok: {s.model_path} (ALLOW_MOCK_MODEL=0)")
+        log.warning("Model dosyası yok (%s); SAHTE model kullanılıyor.", s.model_path)
+        return cls(MockModel(), MockModel.version, True, thresholds)
+
+    def predict(self, app: LoanApplication, application_date) -> tuple[float, str]:
+        X = application_to_frame(app, application_date)
+        p = float(self.predictor.predict_proba(X)[0][1])
+        return p, risk_group(p, self.thresholds)
+
+
+def _load_thresholds(s: Settings) -> Thresholds:
+    """Model kartında eşik varsa onu kullanır; yoksa geçici (provisional) eşiklere düşer."""
+    card: Path = s.model_card_path
+    if card.exists():
+        data = json.loads(card.read_text(encoding="utf-8"))
+        th = data.get("thresholds") or {}
+        if "low" in th and "high" in th:
+            return Thresholds(float(th["low"]), float(th["high"]), provisional=False)
+        log.warning("Model kartında 'thresholds.low/high' yok: %s", card)
+    if not 0 < s.low_threshold < s.high_threshold < 1:
+        raise ValueError("Eşikler 0 < low < high < 1 olmalı")
+    return Thresholds(s.low_threshold, s.high_threshold, provisional=True)
