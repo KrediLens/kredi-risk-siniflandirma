@@ -9,7 +9,7 @@ Bu bir **iskelet**. Çalışan kısımlar:
 | Uç nokta | Ne yapar |
 |---|---|
 | `GET /health` | Servis, veritabanı ve model durumu |
-| `POST /predict` | Başvuruyu alır, temerrüt olasılığını ve risk grubunu döndürür, `applications` ve `predictions` tablolarına kaydeder |
+| `POST /predict` | Başvuruyu alır; temerrüt olasılığını, risk grubunu ve Türkçe gerekçeyi döndürür; `applications` ve `predictions` tablolarına kaydeder |
 
 Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık verilirse aynısı kullanılır. Hatalar istek numarasıyla günlüğe yazılır.
 
@@ -18,7 +18,32 @@ Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık
 - **Model:** `models/artifacts/lgbm_unweighted.joblib` git'e girmez. Dosya yoksa **sahte (mock) model** çalışır ve yanıtta `is_mock_model: true` görünür. Sahte modelin sayıları anlamsızdır.
 - **Eşikler:** kalibre eşikler (T4.3 + T5.3) gelene kadar geçici eşikler kullanılır ve yanıtta `thresholds_provisional: true` görünür. `model_card.json` içinde `{"thresholds": {"low": ..., "high": ...}}` olduğunda eşikler otomatik olarak oradan okunur.
 - **Girdi sınırları:** şimdilik yalnızca anlamsız değerler (negatif gelir, 300–850 dışındaki FICO vb.) reddediliyor. T7.4 tablosu (`reports/input_ranges.json`) gelince veriden öğrenilen sınırlar eklenecek.
-- Sonraki adımlar: SHAP gerekçe servisi, `/stats/summary`, `/models/metrics`.
+- Sonraki adımlar: `/stats/summary`, `/models/metrics`.
+
+## Gerekçe (SHAP)
+
+`/predict` yanıtındaki `explanation` alanı şu biçimdedir (`backend/app/explain.py`):
+
+```json
+{
+  "method": "tree_shap",
+  "unit": "log_odds",
+  "base_value": -2.17,
+  "factors": [
+    {"feature": "fico", "label": "FICO puanı", "value": "690–694",
+     "contribution": 1.25, "direction": "increases_risk"}
+  ],
+  "summary": ["FICO puanı (690–694) riski artırıyor.", "..."]
+}
+```
+
+- **Yöntem:** LightGBM ve XGBoost için modelin kendi TreeSHAP hesabı kullanılır (`pred_contrib`); bu, `shap.TreeExplainer` ile aynı sonucu verir ve ayrı bir paket gerektirmez. Lojistik regresyonda katkı, katsayı × değer olarak hesaplanır.
+- **Birim:** log-odds. `base_value` ile tüm katkıların toplamı, modelin ham log-odds çıktısına eşittir.
+- **Gruplama:** ön işlemenin ürettiği ~30 sütun (one-hot ve türetilmiş sütunlar), 13 anlaşılır değişken grubuna toplanır.
+- **`factors`:** tüm gruplar, etkisi büyükten küçüğe sıralı. **`summary`:** en etkili 5 gerekçenin Türkçe cümleleri.
+- **Kalibrasyon:** model dosyasına kalibratör eklenirse gerekçe, içteki ağaç modelinden hesaplanır. Kalibrasyon tekdüze olduğu için katkının yönü değişmez.
+- Sahte modelde `method: "mock_linear"` görünür. Model desteklenmiyorsa ya da gerekçe üretilemezse `explanation: null` döner, tahmin yine de yapılır.
+- Gerekçe `predictions.explanation` sütununa da kaydedilir.
 
 ## Çalıştırma (depo kökünden)
 
