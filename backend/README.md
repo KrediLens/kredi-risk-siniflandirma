@@ -9,6 +9,8 @@ Bu bir **iskelet**. Çalışan kısımlar:
 | Uç nokta | Ne yapar |
 |---|---|
 | `GET /health` | Servis, veritabanı ve model durumu |
+| `GET /stats/summary` | Portföy özeti: risk grubu sayıları/payları, ortalama olasılıklar, günlük sayılar, model sürümü dağılımı. Süzgeçler: `start`, `end` (gün, UTC, dahil), `model_version`, `include_mock` |
+| `GET /models/metrics` | Tunahan'ın ölçüt dosyasındaki (`METRICS_PATH`, varsayılan `reports/gbm_metrics.json`) model ölçütleri; doğrulama B ROC-AUC'ye göre sıralı. Dosya yoksa **503** |
 | `POST /predict` | Başvuruyu alır; temerrüt olasılığını, risk grubunu ve Türkçe gerekçeyi döndürür; `applications` ve `predictions` tablolarına kaydeder |
 
 Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık verilirse aynısı kullanılır. Hatalar istek numarasıyla günlüğe yazılır.
@@ -18,7 +20,8 @@ Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık
 - **Model:** `models/artifacts/lgbm_unweighted.joblib` git'e girmez. Dosya yoksa **sahte (mock) model** çalışır ve yanıtta `is_mock_model: true` görünür. Sahte modelin sayıları anlamsızdır.
 - **Eşikler:** kalibre eşikler (T4.3 + T5.3) gelene kadar geçici eşikler kullanılır ve yanıtta `thresholds_provisional: true` görünür. `model_card.json` içinde `{"thresholds": {"low": ..., "high": ...}}` olduğunda eşikler otomatik olarak oradan okunur.
 - **Girdi sınırları:** şimdilik yalnızca anlamsız değerler (negatif gelir, 300–850 dışındaki FICO vb.) reddediliyor. T7.4 tablosu (`reports/input_ranges.json`) gelince veriden öğrenilen sınırlar eklenecek.
-- Sonraki adımlar: `/stats/summary`, `/models/metrics`.
+- `/models/metrics` sayıları kendisi hesaplamaz; dosyadakini değiştirmeden sunar. Dosya güncellenince yeniden başlatmaya gerek kalmadan yeni hali okunur. Dosyada `test_set_opened: true` görülürse (T8.1) sunulmaz (503); test sonuçları ayrı bir akışla sunulacak.
+- `/stats/summary` içindeki risk grupları, tahmin anındaki eşiklerle kaydedilir. Eşikler değişince (geçici eşiklerden kalibre eşiklere geçince) eski kayıtlar `model_version` ya da tarih süzgeciyle ayrılabilir.
 
 ## Gerekçe (SHAP)
 

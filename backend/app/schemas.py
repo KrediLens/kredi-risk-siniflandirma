@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from enum import Enum
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -113,3 +113,64 @@ class HealthResponse(BaseModel):
     database: Literal["ok", "error"]
     model_version: str
     is_mock_model: bool
+
+
+# ---------------------------------------------------------------------------
+# Portföy özeti
+# ---------------------------------------------------------------------------
+class GroupStats(BaseModel):
+    risk_group: RiskGroup
+    count: int
+    share: float = Field(..., description="Toplam içindeki pay (0–1)")
+    mean_probability: Optional[float] = None
+
+
+class DailyCounts(BaseModel):
+    date: str
+    total: int
+    counts: dict[str, int]
+
+
+class StatsFilters(BaseModel):
+    start: Optional[date] = None
+    end: Optional[date] = None
+    model_version: Optional[str] = None
+    include_mock: bool
+
+
+class StatsSummary(BaseModel):
+    filters: StatsFilters
+    total: int
+    mock_predictions: int
+    mean_probability: Optional[float] = None
+    groups: list[GroupStats]
+    daily: list[DailyCounts]
+    by_model_version: dict[str, int]
+
+
+# ---------------------------------------------------------------------------
+# Model ölçütleri
+# ---------------------------------------------------------------------------
+class ModelMetrics(BaseModel):
+    name: str
+    family: str
+    weighting: Optional[str] = None
+    n_trees: Optional[int] = None
+    params: Optional[dict[str, Any]] = None
+    metrics: dict[str, dict[str, Optional[float]]] = Field(..., description="Küme adı -> ölçütler")
+    ci: Optional[dict[str, Any]] = Field(None, description="Doğrulama B bootstrap %95 aralıkları")
+    diff_vs_lr: Optional[dict[str, Any]] = Field(None, description="Doğrulama B, LR'ye göre eşli fark")
+    is_active: bool = Field(..., description="API'de şu an yüklü model mi")
+
+
+class ModelMetricsResponse(BaseModel):
+    source: str
+    task: Optional[str] = None
+    git_commit: Optional[str] = None
+    evaluation_set: str
+    evaluation_set_description: Optional[str] = None
+    test_set_opened: bool
+    main_model_candidate: Optional[dict[str, Any]] = None
+    active_model_version: Optional[str] = None
+    models: list[ModelMetrics]
+    notes: list[str]
