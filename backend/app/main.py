@@ -4,8 +4,10 @@
     uvicorn backend.app.main:app --reload
 
 Uç noktalar:
-    GET  /health    servis, veritabanı ve model durumu
-    POST /predict   başvuruyu alır, temerrüt olasılığı + risk grubu + Türkçe gerekçe döndürür ve kaydeder
+    GET  /health          servis, veritabanı ve model durumu
+    GET  /stats/summary   portföy özeti (risk grubu dağılımı, günlük sayılar)
+    GET  /models/metrics  model ölçütleri (Tunahan'ın reports/gbm_metrics.json dosyasından)
+    POST /predict         başvuruyu alır, temerrüt olasılığı + risk grubu + Türkçe gerekçe döndürür ve kaydeder
 """
 from __future__ import annotations
 
@@ -14,15 +16,19 @@ import uuid
 from contextlib import asynccontextmanager
 from datetime import date
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from typing import Optional
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from .config import Settings, get_settings
 from .db import Application, Prediction, init_db, make_engine, make_session_factory
+from .metrics import MetricsStore, MetricsUnavailable
 from .model_service import ModelService
-from .schemas import HealthResponse, LoanApplication, PredictionResponse
+from .schemas import HealthResponse, LoanApplication, ModelMetricsResponse, PredictionResponse, StatsSummary
+from .stats import portfolio_summary
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("kredilens.api")
@@ -38,6 +44,7 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
         app.state.engine = engine
         app.state.session_factory = make_session_factory(engine)
         app.state.model = model_service or ModelService.from_settings(settings)
+        app.state.metrics = MetricsStore(settings.metrics_path)
         yield
         engine.dispose()
 
@@ -120,6 +127,25 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
             explanation=explanation,
             created_at=pred.created_at,
         )
+
+    @app.get("/stats/summary", response_model=StatsSummary)
+    def stats_summary(
+        db: Session = Depends(get_db),
+        start: Optional[date] = Query(None, description="Başlangıç günü (dahil, UTC)"),
+        end: Optional[date] = Query(None, description="Bitiş günü (dahil, UTC)"),
+        model_version: Optional[str] = Query(None, description="Yalnızca bu model sürümünün tahminleri"),
+        include_mock: bool = Query(True, description="Sahte model tahminleri dahil edilsin mi"),
+    ):
+        if start and end and start > end:
+            raise HTTPException(status_code=422, detail="start, end'den sonra olamaz")
+        return portfolio_summary(db, start, end, model_version, include_mock)
+
+    @app.get("/models/metrics", response_model=ModelMetricsResponse)
+    def models_metrics(request: Request):
+        try:
+            return request.app.state.metrics.summary(request.app.state.model.version)
+        except MetricsUnavailable as e:
+            raise HTTPException(status_code=503, detail=str(e))
 
     return app
 

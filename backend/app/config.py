@@ -40,6 +40,12 @@ class Settings:
             os.getenv("MODEL_CARD_PATH", str(PROJECT_ROOT / "models" / "artifacts" / "model_card.json"))
         )
     )
+    # Model ölçütleri dosyası (Tunahan'ın eğitim betiği üretir; GET /models/metrics)
+    metrics_path: Path = field(
+        default_factory=lambda: Path(
+            os.getenv("METRICS_PATH", str(PROJECT_ROOT / "reports" / "gbm_metrics.json"))
+        )
+    )
     low_threshold: float = field(default_factory=lambda: _env_float("RISK_LOW_THRESHOLD", PROVISIONAL_LOW_THRESHOLD))
     high_threshold: float = field(default_factory=lambda: _env_float("RISK_HIGH_THRESHOLD", PROVISIONAL_HIGH_THRESHOLD))
     allow_mock_model: bool = field(default_factory=lambda: os.getenv("ALLOW_MOCK_MODEL", "1") == "1")
