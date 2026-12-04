@@ -80,6 +80,22 @@ class LoanApplication(BaseModel):
         return v
 
 
+class ExplanationFactor(BaseModel):
+    feature: str = Field(..., description="Değişken grubu kodu (ör. fico, purpose)")
+    label: str = Field(..., description="Türkçe değişken adı")
+    value: str = Field(..., description="Başvurudaki değer (gösterim için biçimlendirilmiş)")
+    contribution: float = Field(..., description="Log-odds katkısı; pozitif = riski artırır")
+    direction: Literal["increases_risk", "decreases_risk"]
+
+
+class Explanation(BaseModel):
+    method: Literal["tree_shap", "linear_logit", "mock_linear"]
+    unit: Literal["log_odds"]
+    base_value: float = Field(..., description="Modelin taban log-odds değeri")
+    factors: list[ExplanationFactor] = Field(..., description="Tüm değişken grupları, etkisi büyükten küçüğe")
+    summary: list[str] = Field(..., description="En etkili gerekçelerin Türkçe cümleleri")
+
+
 class PredictionResponse(BaseModel):
     prediction_id: int
     probability_default: float = Field(..., description="Temerrüt olasılığı (0–1)")
@@ -88,6 +104,7 @@ class PredictionResponse(BaseModel):
     is_mock_model: bool
     thresholds: dict[str, float]
     thresholds_provisional: bool
+    explanation: Optional[Explanation] = Field(None, description="Gerekçe; üretilemezse boş")
     created_at: datetime
 
 

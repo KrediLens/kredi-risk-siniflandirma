@@ -5,7 +5,7 @@
 
 Uç noktalar:
     GET  /health    servis, veritabanı ve model durumu
-    POST /predict   başvuruyu alır, temerrüt olasılığı + risk grubu döndürür ve kaydeder
+    POST /predict   başvuruyu alır, temerrüt olasılığı + risk grubu + Türkçe gerekçe döndürür ve kaydeder
 """
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
         if payload.earliest_cr_line > app_date:
             raise HTTPException(status_code=422, detail="earliest_cr_line başvuru tarihinden sonra olamaz")
 
-        prob, group = model.predict(payload, app_date)
+        prob, group, explanation = model.predict(payload, app_date)
 
         application = Application(
             request_id=request.state.request_id,
@@ -102,6 +102,7 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
             model_version=model.version,
             is_mock_model=model.is_mock,
             thresholds=model.thresholds.as_dict(),
+            explanation=explanation,
         )
         db.add_all([application, pred])
         db.commit()
@@ -116,6 +117,7 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
             is_mock_model=model.is_mock,
             thresholds=model.thresholds.as_dict(),
             thresholds_provisional=model.thresholds.provisional,
+            explanation=explanation,
             created_at=pred.created_at,
         )
 

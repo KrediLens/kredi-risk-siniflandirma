@@ -21,6 +21,7 @@ from typing import Protocol
 import pandas as pd
 
 from .config import PROJECT_ROOT, Settings
+from .explain import Explainer, build_explainer
 from .schemas import LoanApplication
 
 log = logging.getLogger("kredilens.model")
@@ -71,19 +72,33 @@ def application_to_frame(app: LoanApplication, application_date) -> pd.DataFrame
 
 
 class MockModel:
-    """SAHTE model: FICO, borç/gelir ve döner kullanımdan basit bir lojistik puan. Eğitilmemiştir."""
+    """SAHTE model: FICO, borç/gelir ve döner kullanımdan basit bir lojistik puan. Eğitilmemiştir.
+    Ön yüz geliştirmesi gerekçe biçimini görebilsin diye kendi (log-odds) katkılarını da verir."""
 
     version = "mock-0"
+    BASE = -2.0
+
+    @staticmethod
+    def _terms(r) -> dict[str, float]:
+        fico = (float(r["fico_range_low"]) + float(r["fico_range_high"])) / 2
+        util = 50.0 if pd.isna(r["revol_util"]) else float(r["revol_util"])
+        return {
+            "feat_fico_mean": -0.02 * (fico - 700),
+            "dti": 0.03 * (float(r["dti"]) - 15),
+            "revol_util": 0.01 * (util - 50),
+        }
 
     def predict_proba(self, X: pd.DataFrame):
         out = []
         for _, r in X.iterrows():
-            fico = (float(r["fico_range_low"]) + float(r["fico_range_high"])) / 2
-            util = 50.0 if pd.isna(r["revol_util"]) else float(r["revol_util"])
-            z = -2.0 - 0.02 * (fico - 700) + 0.03 * (float(r["dti"]) - 15) + 0.01 * (util - 50)
+            z = self.BASE + sum(self._terms(r).values())
             p = 1 / (1 + math.exp(-z))
             out.append([1 - p, p])
         return out
+
+    def contributions(self, X: pd.DataFrame):
+        terms = self._terms(X.iloc[0])
+        return list(terms), [terms[k] for k in terms], self.BASE
 
 
 @dataclass
@@ -106,11 +121,19 @@ def risk_group(p: float, t: Thresholds) -> str:
 
 
 class ModelService:
-    def __init__(self, predictor: _Predictor, version: str, is_mock: bool, thresholds: Thresholds):
+    def __init__(self, predictor: _Predictor, version: str, is_mock: bool, thresholds: Thresholds,
+                 explainer: Explainer | None = None, auto_explainer: bool = True):
         self.predictor = predictor
         self.version = version
         self.is_mock = is_mock
         self.thresholds = thresholds
+        if explainer is None and auto_explainer:
+            try:
+                explainer = build_explainer(predictor)
+            except Exception:
+                log.exception("Gerekçe servisi kurulamadı; tahminler gerekçesiz dönecek")
+                explainer = None
+        self.explainer = explainer
 
     @classmethod
     def from_settings(cls, s: Settings) -> "ModelService":
@@ -129,10 +152,17 @@ class ModelService:
         log.warning("Model dosyası yok (%s); SAHTE model kullanılıyor.", s.model_path)
         return cls(MockModel(), MockModel.version, True, thresholds)
 
-    def predict(self, app: LoanApplication, application_date) -> tuple[float, str]:
+    def predict(self, app: LoanApplication, application_date) -> tuple[float, str, dict | None]:
         X = application_to_frame(app, application_date)
         p = float(self.predictor.predict_proba(X)[0][1])
-        return p, risk_group(p, self.thresholds)
+        explanation = None
+        if self.explainer is not None:
+            try:
+                explanation = self.explainer.explain(X, app, application_date)
+            except Exception:
+                # Gerekçe hatası tahmini engellemez; günlüğe yazılır
+                log.exception("Gerekçe üretilemedi (model=%s)", self.version)
+        return p, risk_group(p, self.thresholds), explanation
 
 
 def _load_thresholds(s: Settings) -> Thresholds:
