@@ -7,6 +7,7 @@ import { RISK_FILL, RISK_ICON } from "@/lib/risk";
 import type { StatsSummary } from "@/lib/types";
 import { useApiData } from "@/lib/useApiData";
 import DailyChart from "./DailyChart";
+import ScrollRegion from "./ScrollRegion";
 import { EmptyState, ErrorState, LoadingState } from "./StateViews";
 
 interface Filters {
@@ -78,12 +79,12 @@ export default function PortfolioView() {
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-2 py-2 text-sm font-medium">
+        <label className="flex min-h-10 items-center gap-2 text-sm font-medium">
           <input
             type="checkbox"
             checked={filters.includeMock}
             onChange={(e) => set("includeMock", e.target.checked)}
-            className="h-4 w-4"
+            className="h-6 w-6"
           />
           Sahte model tahminlerini dahil et
         </label>
@@ -156,7 +157,7 @@ function Summary({ data }: { data: StatsSummary }) {
         <h2 id="grup-baslik" className="text-base font-semibold">
           Risk gruplarına göre dağılım
         </h2>
-        <div className="mt-3 overflow-x-auto">
+        <ScrollRegion label="Risk gruplarına göre dağılım tablosu" className="mt-3">
           <table className="w-full min-w-[32rem] text-sm">
             <thead>
               <tr className="border-b border-line text-left text-muted">
@@ -194,7 +195,7 @@ function Summary({ data }: { data: StatsSummary }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <p className="mt-3 text-xs text-muted">
           Risk grubu, tahminin yapıldığı andaki eşiklerle kaydedilir; eşikler değiştiyse eski kayıtlar model sürümü ya
           da tarih süzgeciyle ayrılabilir.
@@ -208,8 +209,8 @@ function Summary({ data }: { data: StatsSummary }) {
         <p className="mb-3 text-xs text-muted">Günler eşgüdümlü evrensel saate (UTC) göredir.</p>
         <DailyChart daily={data.daily} />
         <details className="mt-3">
-          <summary className="cursor-pointer text-sm font-medium text-brand">Tablo olarak göster</summary>
-          <div className="mt-2 overflow-x-auto">
+          <summary className="cursor-pointer py-1 text-sm font-medium text-brand">Tablo olarak göster</summary>
+          <ScrollRegion label="Günlere göre tahmin sayısı tablosu" className="mt-2">
             <table className="w-full min-w-[28rem] text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-muted">
@@ -236,7 +237,7 @@ function Summary({ data }: { data: StatsSummary }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </details>
       </section>
 

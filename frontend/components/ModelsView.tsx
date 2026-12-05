@@ -4,6 +4,7 @@ import { familyLabel, modelLabel, weightingLabel } from "@/lib/models";
 import type { ModelMetrics, ModelMetricsResponse } from "@/lib/types";
 import { useApiData } from "@/lib/useApiData";
 import AucDotPlot from "./AucDotPlot";
+import ScrollRegion from "./ScrollRegion";
 import { EmptyState, ErrorState, LoadingState } from "./StateViews";
 
 const f3 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -65,7 +66,7 @@ export default function ModelsView() {
         <h2 id="tablo-baslik" className="text-base font-semibold">
           Ölçüt tablosu
         </h2>
-        <div className="mt-3 overflow-x-auto">
+        <ScrollRegion label="Model ölçütleri tablosu" className="mt-3">
           <table className="w-full min-w-[52rem] text-sm">
             <thead>
               <tr className="border-b border-line text-left text-muted">
@@ -110,7 +111,7 @@ export default function ModelsView() {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <p className="mt-3 text-xs text-muted">
           ROC-AUC ve KS için yüksek, Brier ve ECE için düşük değer daha iyidir. Fark sütunundaki ayraç, eşli yeniden
           örneklemeyle bulunan %95 aralıktır; aralık sıfırı içermiyorsa fark anlamlıdır.

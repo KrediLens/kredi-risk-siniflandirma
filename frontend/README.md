@@ -39,6 +39,36 @@ ve adres istek anında okunur.
 | `lib/useApiData.ts` | GET uç noktaları için yükleme / hata / yeniden deneme kancası |
 | `lib/risk.ts` | Risk grubu renkleri ve simgeleri (grafikler) |
 
+## Uçtan uca sınamalar
+
+Playwright senaryoları `e2e/` altındadır ve **çalışan bir yığına** karşı koşar (web + API + veritabanı);
+yığını kendileri başlatmaz.
+
+```bash
+# 1) Yığını başlatın (depo kökünde)
+docker compose up -d --wait
+# 2) Tarayıcıları bir kez kurun, sonra senaryoları çalıştırın (frontend/ içinde)
+npx playwright install chromium webkit
+npm run e2e                 # üç ayar: masaüstü Chromium, telefon Chromium, masaüstü WebKit
+npm run e2e:chromium        # yalnızca masaüstü Chromium
+E2E_BASE_URL=http://sunucu:3000 npm run e2e   # başka bir adrese karşı
+```
+
+| Dosya | Kapsam |
+|---|---|
+| `ana-sayfa.spec.ts` | Servis durumu, gezinme, arka uca ulaşılamama, "içeriğe geç" bağlantısı |
+| `basvuru.spec.ts` | Form doğrulaması, 422 ve 502 yanıtları, gönderilen gövde, sonuç sayfası, boş gerekçe |
+| `portfoy.spec.ts` | Yeni başvurunun toplamı artırması, boş durum, süzgeçler, hata ve yeniden deneme |
+| `modeller.spec.ts` | Tablodaki sayıların ölçüt uç noktasıyla eşleşmesi, 503 durumu |
+| `erisilebilirlik.spec.ts` | Her sayfada axe taraması (WCAG 2.2 AA) ve yatay taşma denetimi |
+
+- Senaryolar gerçek arka uca başvuru gönderir; her çalıştırma veritabanına yeni tahmin kayıtları ekler.
+  Gösterim veritabanına karşı çalıştırmayın.
+- Beklenen değerler arka ucun yanıtından okunur (model sürümü, risk grubu, olasılık, ölçütler); sahte modelle
+  de gerçek modelle de aynı senaryolar geçerlidir.
+- Hata durumları (422, 500, 502, 503) tarayıcıda isteğin yanıtı değiştirilerek üretilir; arka uç durdurulmaz.
+- axe yalnızca kendiliğinden saptanabilen sorunları bulur; ekran okuyucuyla elle deneme yerine geçmez.
+
 ## Sayfalar
 
 | Sayfa | Yol | Durum |
