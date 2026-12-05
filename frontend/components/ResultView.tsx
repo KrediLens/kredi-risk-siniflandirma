@@ -6,6 +6,7 @@ import { formatDateTime, formatDay, formatDecimal, formatDollar, formatInteger, 
 import { empLengthLabel, HOME_OWNERSHIP_LABELS, PURPOSE_LABELS } from "@/lib/labels";
 import { parseResult, readResultRaw } from "@/lib/resultStore";
 import type { LoanApplication } from "@/lib/types";
+import ExplanationSection from "./ExplanationSection";
 import ModelWarnings from "./ModelWarnings";
 import ProbabilityScale from "./ProbabilityScale";
 import RiskBadge from "./RiskBadge";
@@ -95,6 +96,8 @@ export default function ResultView({ params }: { params: Promise<{ id: string }>
           Bu sonuç bir risk değerlendirmesidir; onay ya da red kararı değildir.
         </p>
       </section>
+
+      <ExplanationSection explanation={result.explanation} />
 
       <section aria-labelledby="girdi-baslik" className="rounded-lg border border-line bg-surface p-6">
         <h2 id="girdi-baslik" className="text-base font-semibold">
