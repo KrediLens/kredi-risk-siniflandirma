@@ -39,9 +39,10 @@ export default function AucDotPlot({ models, setKey }: { models: ModelMetrics[];
             <li
               key={m.name}
               title={text}
-              className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3.5rem] items-center gap-3 rounded py-1.5 hover:bg-canvas sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_3.5rem]"
+              className="grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-x-3 rounded py-1.5 hover:bg-canvas sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_3.5rem]"
             >
-              <span className="truncate">{modelLabel(m)}</span>
+              {/* Dar ekranda ad kendi satırındadır; çubuk tam genişliği kullanır. */}
+              <span className="col-span-2 sm:col-span-1 sm:truncate">{modelLabel(m)}</span>
               <span aria-hidden="true" className="relative mx-2 h-6">
                 {ticks.map((t) => (
                   <span key={t} className="absolute inset-y-0 w-px bg-[#e7e7e7]" style={{ left: pos(t) }} />
@@ -65,12 +66,17 @@ export default function AucDotPlot({ models, setKey }: { models: ModelMetrics[];
       </ul>
       <div
         aria-hidden="true"
-        className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3.5rem] gap-3 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_3.5rem]"
+        className="grid grid-cols-[minmax(0,1fr)_3.5rem] gap-x-3 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_3.5rem]"
       >
-        <span />
+        <span className="hidden sm:block" />
         <span className="relative mx-2 h-5 border-t border-[#c2c2c2] text-xs text-muted">
-          {ticks.map((t) => (
-            <span key={t} className="absolute top-1 -translate-x-1/2 tabular-nums" style={{ left: pos(t) }}>
+          {ticks.map((t, i) => (
+            // Dar ekranda yalnızca iki uç etiketi sığar; ara etiketler gizlenir, çizgileri kalır.
+            <span
+              key={t}
+              className={`absolute top-1 -translate-x-1/2 tabular-nums ${i === 0 || i === ticks.length - 1 ? "" : "hidden sm:block"}`}
+              style={{ left: pos(t) }}
+            >
               {f3.format(t)}
             </span>
           ))}

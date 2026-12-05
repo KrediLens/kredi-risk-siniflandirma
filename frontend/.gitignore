@@ -42,3 +42,8 @@ next-env.d.ts
 
 # örnek ortam dosyası depoya girer
 !.env.example
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/

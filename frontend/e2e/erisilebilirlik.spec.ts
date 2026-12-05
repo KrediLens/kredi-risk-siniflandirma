@@ -1,0 +1,61 @@
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { expectNoHorizontalOverflow, submitSample } from "./helpers";
+
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+/** Kendiliğinden saptanabilen erişilebilirlik ihlali ve yatay taşma olmamalı. */
+async function audit(page: Page) {
+  await page.waitForLoadState("networkidle");
+  const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  const summary = results.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
+  expect(summary, "axe ihlalleri").toEqual([]);
+  await expectNoHorizontalOverflow(page);
+}
+
+test.describe("erişilebilirlik ve dar ekran", () => {
+  test("ana sayfa", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("Model sürümü")).toBeVisible();
+    await audit(page);
+  });
+
+  test("yeni başvuru: boş form ve hata durumu", async ({ page }) => {
+    await page.goto("/basvuru");
+    await audit(page);
+    await page.getByRole("button", { name: "Başvuruyu değerlendir" }).click();
+    await expect(page.getByText("Form gönderilemedi")).toBeVisible();
+    await audit(page);
+  });
+
+  test("sonuç: gerekçe açıkken", async ({ page }) => {
+    await submitSample(page);
+    const more = page.getByText(/Diğer \d+ etkeni göster/);
+    if (await more.count()) await more.click();
+    await audit(page);
+  });
+
+  test("portföy paneli: tablo açıkken", async ({ page }) => {
+    await submitSample(page);
+    await page.goto("/portfoy");
+    await page.getByText("Tablo olarak göster").click();
+    await audit(page);
+  });
+
+  test("model karşılaştırma", async ({ page }) => {
+    await page.goto("/modeller");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await audit(page);
+  });
+
+  test("geniş tablolar klavyeyle kaydırılabilen adlandırılmış bölgelerdir", async ({ page }) => {
+    await page.goto("/modeller");
+    const region = page.getByRole("region", { name: "Model ölçütleri tablosu" });
+    const unavailable = page.getByRole("alert").filter({ hasText: "Model ölçütleri" });
+    await expect(region.or(unavailable)).toBeVisible();
+    test.skip((await region.count()) === 0, "ölçüt dosyası sunulmuyor");
+    await expect(region).toHaveAttribute("tabindex", "0");
+    await region.focus();
+    await expect(region).toBeFocused();
+  });
+});
