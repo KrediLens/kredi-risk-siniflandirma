@@ -94,7 +94,8 @@ Durum işaretleri: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti. Göre
   - Aynı ön işleme hattı; erken durdurmayla ağaç sayısı (doğrulama A parçası); LR ile karşılaştırma tablosu; ROC ve özellik önemi grafikleri. Sınıf ağırlıklı / ağırlıksız ikisini de dene, kalibrasyona etkisini not et.
 - [x] **T4.2** Optuna arama betiği → `src/models/tune.py` (TPE, amaç: doğrulama ROC-AUC, her denemede erken durdurma, sonuçları `reports/tuning/` altına günlükle).
   - Karar: erken durdurma ve Optuna amacı doğrulama **A**'da; B hiçbir seçime girmez. Testler: `tests/test_tune.py`. Yalnızca duman testi yapıldı (geçici klasöre); asıl arama koşusu **T5.1**'de.
-- [ ] **T4.3** Kalibrasyon → `src/models/calibrate.py`: Platt ve izotonik, **A'da uydur, B'de değerlendir**; ROC-AUC, Brier, log kayıp, ECE, güvenilirlik eğrisi (`reports/figures/reliability.png`). Seçilen kalibratör model dosyasına eklenir. Model kartı → `docs/model_karti.md`.
+- [x] **T4.3** Kalibrasyon → `src/models/calibrate.py`: Platt ve izotonik, **A'da uydur, B'de değerlendir**; ROC-AUC, Brier, log kayıp, ECE, güvenilirlik eğrisi (`reports/figures/reliability.png`). Seçilen kalibratör model dosyasına eklenir. Model kartı → `docs/model_karti.md`.
+  - Karar: dosyaya konan kalibratör yalnızca A'da uydurulan (2014 tamamında yeniden uydurulmaz). Seçilen: Platt → `models/artifacts/lgbm_unweighted_platt.joblib` + `models/artifacts/model_card.json` (eşiksiz; eşikler T5.3). Testler: `tests/test_calibrate.py`.
 
 ### Hafta 5 — İP 3 kapanış, İP 4 başlangıç
 - [ ] **T5.1** Hafif Optuna araması: model başına 10 deneme, 4 çekirdek, en çok 1.500 ağaç; en iyi parametrelerle yeniden eğit.
