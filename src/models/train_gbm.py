@@ -86,19 +86,24 @@ def git_commit() -> str | None:
 # ---------------------------------------------------------------------------
 # Eğitim
 # ---------------------------------------------------------------------------
-def fit_xgb(Z_tr, y_tr, Z_a, y_a, spw: float, n_jobs: int):
-    clf = xgb.XGBClassifier(n_estimators=MAX_TREES, early_stopping_rounds=EARLY_STOPPING_ROUNDS,
+def fit_xgb(Z_tr, y_tr, Z_a, y_a, spw: float, n_jobs: int, params: dict | None = None,
+            max_trees: int = MAX_TREES):
+    """params/max_trees verilmezse T4.1'in sabit parametreleri ve 2000 ağaç (T4.2 araması için açık)."""
+    clf = xgb.XGBClassifier(n_estimators=max_trees, early_stopping_rounds=EARLY_STOPPING_ROUNDS,
                             eval_metric="auc", scale_pos_weight=spw, n_jobs=n_jobs,
-                            random_state=RANDOM_STATE, **XGB_PARAMS)
+                            random_state=RANDOM_STATE, **(XGB_PARAMS if params is None else params))
     clf.fit(Z_tr, y_tr, eval_set=[(Z_a, y_a)], verbose=False)
     n_trees = int(clf.best_iteration) + 1
     gain = clf.get_booster().get_score(importance_type="total_gain")
     return clf, n_trees, gain
 
 
-def fit_lgbm(Z_tr, y_tr, Z_a, y_a, spw: float, n_jobs: int):
-    clf = lgb.LGBMClassifier(n_estimators=MAX_TREES, metric="auc", scale_pos_weight=spw, n_jobs=n_jobs,
-                             random_state=RANDOM_STATE, verbose=-1, **LGBM_PARAMS)
+def fit_lgbm(Z_tr, y_tr, Z_a, y_a, spw: float, n_jobs: int, params: dict | None = None,
+             max_trees: int = MAX_TREES):
+    """params/max_trees verilmezse T4.1'in sabit parametreleri ve 2000 ağaç (T4.2 araması için açık)."""
+    clf = lgb.LGBMClassifier(n_estimators=max_trees, metric="auc", scale_pos_weight=spw, n_jobs=n_jobs,
+                             random_state=RANDOM_STATE, verbose=-1,
+                             **(LGBM_PARAMS if params is None else params))
     clf.fit(Z_tr, y_tr, eval_X=(Z_a,), eval_y=(y_a,),
             callbacks=[lgb.early_stopping(EARLY_STOPPING_ROUNDS, verbose=False)])
     n_trees = int(clf.best_iteration_)
