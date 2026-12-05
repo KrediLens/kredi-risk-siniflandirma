@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* KrediLens renkleri. Risk grubu renkleri yalnızca renge dayanmaz; her yerde yazı ve simgeyle birlikte kullanılır. */
+@theme inline {
+  --color-ink: #16202e;
+  --color-muted: #55617a;
+  --color-line: #d9dfe9;
+  --color-surface: #ffffff;
+  --color-canvas: #f4f6fa;
+  --color-brand: #1d4ed8;
+  --color-brand-dark: #1e3a8a;
+  --color-risk-low: #166534;
+  --color-risk-mid: #92400e;
+  --color-risk-high: #991b1b;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
