@@ -92,7 +92,8 @@ Durum işaretleri: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti. Göre
 ### Hafta 4 — İP 3 Modelleme (2. yarı)
 - [x] **T4.1** XGBoost ve LightGBM → `src/models/train_gbm.py` *(ortak: Dila'yla; Tunahan'ın kısmı: eğitim, karşılaştırma tablosu, grafikler)*
   - Aynı ön işleme hattı; erken durdurmayla ağaç sayısı (doğrulama A parçası); LR ile karşılaştırma tablosu; ROC ve özellik önemi grafikleri. Sınıf ağırlıklı / ağırlıksız ikisini de dene, kalibrasyona etkisini not et.
-- [ ] **T4.2** Optuna arama betiği → `src/models/tune.py` (TPE, amaç: doğrulama ROC-AUC, her denemede erken durdurma, sonuçları `reports/tuning/` altına günlükle).
+- [x] **T4.2** Optuna arama betiği → `src/models/tune.py` (TPE, amaç: doğrulama ROC-AUC, her denemede erken durdurma, sonuçları `reports/tuning/` altına günlükle).
+  - Karar: erken durdurma ve Optuna amacı doğrulama **A**'da; B hiçbir seçime girmez. Testler: `tests/test_tune.py`. Yalnızca duman testi yapıldı (geçici klasöre); asıl arama koşusu **T5.1**'de.
 - [ ] **T4.3** Kalibrasyon → `src/models/calibrate.py`: Platt ve izotonik, **A'da uydur, B'de değerlendir**; ROC-AUC, Brier, log kayıp, ECE, güvenilirlik eğrisi (`reports/figures/reliability.png`). Seçilen kalibratör model dosyasına eklenir. Model kartı → `docs/model_karti.md`.
 
 ### Hafta 5 — İP 3 kapanış, İP 4 başlangıç
