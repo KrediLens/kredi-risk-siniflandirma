@@ -6,7 +6,7 @@
 Uç noktalar:
     GET  /health          servis, veritabanı ve model durumu
     GET  /stats/summary   portföy özeti (risk grubu dağılımı, günlük sayılar)
-    GET  /models/metrics  model ölçütleri (Tunahan'ın reports/gbm_metrics.json dosyasından)
+    GET  /models/metrics  model ölçütleri (Tunahan'ın ölçüt dosyasından; varsayılan reports/bureau_metrics.json)
     POST /predict         başvuruyu alır, temerrüt olasılığı + risk grubu + Türkçe gerekçe döndürür ve kaydeder
                           (?save=false: kaydetmeden yalnızca hesaplar)
     GET  /applications        kayıtlı başvurular, en yeniden eskiye (limit, offset)

@@ -33,7 +33,7 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-kredilens}:${POSTGRES_PASSWORD:-kredilens}@db:5432/${POSTGRES_DB:-kredilens}
       MODEL_PATH: ${MODEL_PATH:-models/artifacts/lgbm_unweighted.joblib}
       MODEL_CARD_PATH: ${MODEL_CARD_PATH:-models/artifacts/model_card.json}
-      METRICS_PATH: ${METRICS_PATH:-reports/gbm_metrics.json}
+      METRICS_PATH: ${METRICS_PATH:-reports/bureau_metrics.json}
       ALLOW_MOCK_MODEL: ${ALLOW_MOCK_MODEL:-1}
     volumes:
       # Eğitilmiş model git'e girmez; yerelde models/artifacts altına konur ve salt okunur bağlanır.

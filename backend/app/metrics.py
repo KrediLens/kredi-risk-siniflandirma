@@ -1,7 +1,7 @@
 """KrediLens arka uç — model ölçütleri (GET /models/metrics).
 
-Kaynak: Tunahan'ın eğitim betiklerinin ürettiği ölçüt dosyası (varsayılan reports/gbm_metrics.json,
-T4.1). Sonraki dosyalar da (tuned_metrics.json T5.1, bureau_metrics.json T5.2) okunur: onlarda ana model
+Kaynak: Tunahan'ın eğitim betiklerinin ürettiği ölçüt dosyası (varsayılan reports/bureau_metrics.json,
+T5.2). Önceki dosyalar da (gbm_metrics.json T4.1, tuned_metrics.json T5.1) okunur. T5.1 sonrasında ana model
 "main_model_candidate" yerine "main_model" (current / selected) altında durur ve mevcut ana modele göre
 eşli fark ayrıca verilir. Arka uç bu dosyadaki sayıları DEĞİŞTİRMEDEN sunar; kendi hesabını yapmaz. Dosya her istekte
 değişiklik zamanına göre yeniden okunur, böylece Tunahan dosyayı yenileyince sunucuyu yeniden başlatmak
