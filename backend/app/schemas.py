@@ -233,6 +233,9 @@ class ModelMetrics(BaseModel):
     metrics: dict[str, dict[str, Optional[float]]] = Field(..., description="Küme adı -> ölçütler")
     ci: Optional[dict[str, Any]] = Field(None, description="Doğrulama B bootstrap %95 aralıkları")
     diff_vs_lr: Optional[dict[str, Any]] = Field(None, description="Doğrulama B, LR'ye göre eşli fark")
+    diff_vs_main: Optional[dict[str, Any]] = Field(None, description="Doğrulama B, önceki ana modele göre eşli fark")
+    source_task: Optional[str] = Field(None, description="Modelin eğitildiği görev (ör. T5.2)")
+    n_input_columns: Optional[int] = Field(None, description="Modelin beklediği ham girdi sayısı")
     is_active: bool = Field(..., description="API'de şu an yüklü model mi")
 
 
@@ -244,6 +247,8 @@ class ModelMetricsResponse(BaseModel):
     evaluation_set_description: Optional[str] = None
     test_set_opened: bool
     main_model_candidate: Optional[dict[str, Any]] = None
+    main_model: Optional[dict[str, Any]] = Field(
+        None, description="Seçilen ana model (T5.1 sonrası dosyalar): name, previous, changed, rule, reason")
     active_model_version: Optional[str] = None
     models: list[ModelMetrics]
     notes: list[str]

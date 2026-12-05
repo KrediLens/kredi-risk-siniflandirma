@@ -1,7 +1,9 @@
 """KrediLens arka uç — model ölçütleri (GET /models/metrics).
 
 Kaynak: Tunahan'ın eğitim betiklerinin ürettiği ölçüt dosyası (varsayılan reports/gbm_metrics.json,
-T4.1). Arka uç bu dosyadaki sayıları DEĞİŞTİRMEDEN sunar; kendi hesabını yapmaz. Dosya her istekte
+T4.1). Sonraki dosyalar da (tuned_metrics.json T5.1, bureau_metrics.json T5.2) okunur: onlarda ana model
+"main_model_candidate" yerine "main_model" (current / selected) altında durur ve mevcut ana modele göre
+eşli fark ayrıca verilir. Arka uç bu dosyadaki sayıları DEĞİŞTİRMEDEN sunar; kendi hesabını yapmaz. Dosya her istekte
 değişiklik zamanına göre yeniden okunur, böylece Tunahan dosyayı yenileyince sunucuyu yeniden başlatmak
 gerekmez.
 
@@ -54,6 +56,28 @@ class MetricsStore:
         except ValueError:
             return p.name
 
+    @staticmethod
+    def _active_name(names, version: str | None) -> str | None:
+        """Yüklü model sürümünün ölçüt dosyasındaki karşılığı.
+
+        Kalibre sürüm temel modelin adına ek alır (lgbm_bureau20 -> lgbm_bureau20_platt); bu yüzden tam eşleşme
+        yoksa sürümün "<ad>_" ile başladığı en uzun ad seçilir.
+        """
+        if not version:
+            return None
+        if version in names:
+            return version
+        prefixed = [n for n in names if version.startswith(n + "_")]
+        return max(prefixed, key=len) if prefixed else None
+
+    @staticmethod
+    def _main_model(d: dict) -> dict[str, Any] | None:
+        mm = d.get("main_model")
+        if not isinstance(mm, dict) or not mm.get("selected"):
+            return None
+        return {"name": mm["selected"], "previous": mm.get("current"), "changed": mm.get("changed"),
+                "rule": mm.get("rule"), "reason": mm.get("reason")}
+
     def summary(self, active_model_version: str | None = None) -> dict[str, Any]:
         d = self._load()
         if d.get("data", {}).get("test_set_opened"):
@@ -63,7 +87,9 @@ class MetricsStore:
         metrics = d.get("metrics", {})
         cis = d.get("valid_B_bootstrap_ci", {})
         diffs = d.get("valid_B_paired_diff_vs_lr", {})
+        diffs_main = d.get("valid_B_paired_diff_vs_current_main", {})
         infos = d.get("models", {})
+        active = self._active_name(metrics.keys(), active_model_version)
 
         models = []
         for name, per_set in metrics.items():
@@ -77,7 +103,10 @@ class MetricsStore:
                 "metrics": {s: {k: m.get(k) for k in METRIC_KEYS if k in m} for s, m in per_set.items()},
                 "ci": cis.get(name),
                 "diff_vs_lr": diffs.get(name),
-                "is_active": name == active_model_version,
+                "diff_vs_main": diffs_main.get(name),
+                "source_task": info.get("source"),
+                "n_input_columns": info.get("n_input_columns"),
+                "is_active": name == active,
             })
         models.sort(key=lambda m: (m["metrics"].get(EVALUATION_SET, {}).get("roc_auc") or 0), reverse=True)
 
@@ -89,6 +118,7 @@ class MetricsStore:
             "evaluation_set_description": d.get("data", {}).get("valid_B"),
             "test_set_opened": bool(d.get("data", {}).get("test_set_opened", False)),
             "main_model_candidate": d.get("main_model_candidate"),
+            "main_model": self._main_model(d),
             "active_model_version": active_model_version,
             "models": models,
             "notes": d.get("notes", []),

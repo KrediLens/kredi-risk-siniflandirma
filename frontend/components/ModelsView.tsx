@@ -1,6 +1,6 @@
 "use client";
 
-import { familyLabel, modelLabel, weightingLabel } from "@/lib/models";
+import { distinctModelLabels, familyLabel, weightingLabel } from "@/lib/models";
 import type { ModelMetrics, ModelMetricsResponse } from "@/lib/types";
 import { useApiData } from "@/lib/useApiData";
 import AucDotPlot from "./AucDotPlot";
@@ -40,6 +40,12 @@ export default function ModelsView() {
 
   const setKey = data.evaluation_set;
   const candidate = data.main_model_candidate?.name;
+  const main = data.main_model;
+  const byName = (name: string | null | undefined) => data.models.find((m) => m.name === name);
+  const mainModel = byName(main?.name);
+  const previousModel = main?.changed ? byName(main.previous) : undefined;
+  const mainDiff = mainModel?.diff_vs_main?.roc_auc;
+  const labels = distinctModelLabels(data.models);
   const n = data.models[0]?.metrics[setKey]?.n;
 
   return (
@@ -90,9 +96,13 @@ export default function ModelsView() {
                     <th scope="row" className="py-2 pr-4 text-left font-medium">
                       {familyLabel(m.family)}
                       {m.name === candidate && <Tag>Ana model adayı</Tag>}
+                      {m.name === main?.name && <Tag>Ana model</Tag>}
                       {m.is_active && <Tag>API’de yüklü</Tag>}
                       <span className="block text-xs font-normal text-muted">
-                        {weightingLabel(m.weighting)} · {m.name}
+                        {m.weighting && <>{weightingLabel(m.weighting)} · </>}
+                        {m.name}
+                        {typeof m.n_input_columns === "number" && <> · {m.n_input_columns} girdi</>}
+                        {m.source_task && <> · {m.source_task}</>}
                       </span>
                     </th>
                     <td className="py-2 pr-4 text-right tabular-nums">{num(int, m.n_trees)}</td>
@@ -125,9 +135,27 @@ export default function ModelsView() {
         {data.main_model_candidate?.name && (
           <p className="mt-3">
             <strong>Ana model adayı:</strong>{" "}
-            {modelLabel(data.models.find((m) => m.name === candidate) ?? data.models[0])}
+            {labels.get((data.models.find((m) => m.name === candidate) ?? data.models[0]).name)}
             {data.main_model_candidate.criterion && <>; ölçüt: {data.main_model_candidate.criterion}</>}.
             {data.main_model_candidate.note && <> {data.main_model_candidate.note}</>}
+          </p>
+        )}
+        {main && mainModel && (
+          <p className="mt-3" data-testid="ana-model">
+            <strong>Ana model:</strong> {labels.get(mainModel.name)}
+            {previousModel && (
+              <>
+                ; önceki ana model {labels.get(previousModel.name)}
+                {mainDiff && (
+                  <>
+                    , ROC-AUC farkı {signed3.format(mainDiff.diff)} (%95 aralık {signed3.format(mainDiff.ci_low)} –{" "}
+                    {signed3.format(mainDiff.ci_high)})
+                  </>
+                )}
+              </>
+            )}
+            {main.changed === false && <>; ana model değişmedi</>}.{main.rule && <> Kural: {main.rule}</>}
+            {main.reason && <> {main.reason}</>}
           </p>
         )}
         {data.notes.length > 0 && (

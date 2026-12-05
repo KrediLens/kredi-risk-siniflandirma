@@ -27,6 +27,22 @@ test("model karşılaştırma sayfasındaki sayılar ölçüt uç noktasıyla ay
   await expect(note).toContainText(data.test_set_opened ? "Test kümesi açılmıştır" : "Test kümesi henüz açılmadı");
   await expect(page.getByText("Eksen sıfırdan başlamaz")).toBeVisible();
   await expect(page.getByText(data.source)).toBeVisible();
+
+  // Ana model yalnızca dosya bildiriyorsa (T5.1 sonrası dosyalar) gösterilir; adı ve farkı dosyadan gelir.
+  const mainNote = page.getByTestId("ana-model");
+  if (data.main_model) {
+    const main = data.models.find((m) => m.name === data.main_model?.name);
+    await expect(mainNote).toContainText("Ana model:");
+    await expect(rows.filter({ hasText: data.main_model.name }).getByText("Ana model", { exact: true })).toBeVisible();
+    await expect(mainNote).toContainText(data.main_model.changed ? "önceki ana model" : "ana model değişmedi");
+    const diff = main?.diff_vs_main?.roc_auc;
+    if (data.main_model.changed && diff) {
+      const signed = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3, signDisplay: "exceptZero" });
+      await expect(mainNote).toContainText(`ROC-AUC farkı ${signed.format(diff.diff)}`);
+    }
+  } else {
+    await expect(mainNote).toHaveCount(0);
+  }
 });
 
 test("ölçüt dosyası yoksa (503) açıklama ve yeniden deneme gösterilir", async ({ page }) => {
