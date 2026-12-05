@@ -1,6 +1,6 @@
 {
   "task": "T4.3 Kalibrasyon",
-  "git_commit": "ba39e4a9630a3ca1d198c158c30169aa6d6e1894",
+  "git_commit": "c2f73b6943ffcfb3c6bc13e245134d72f5e27861",
   "generated_on": "2026-12-05",
   "versions": {
     "sklearn": "1.9.1",
@@ -40,6 +40,8 @@
   "base_model_file": "models/artifacts/lgbm_unweighted.joblib",
   "base_model_info": {
     "model": "lgbm",
+    "source": "T4.1",
+    "file": "models/artifacts/lgbm_unweighted.joblib",
     "weighting": "unweighted",
     "scale_pos_weight": 1.0,
     "n_trees": 211,
@@ -55,9 +57,11 @@
       "reg_lambda": 1.0
     }
   },
+  "tuning_note": "T5.1 Optuna araması (model başına 10 deneme; `reports/tuning/tuning_summary.json`) koşuldu. B ROC-AUC farkları: `xgb_tuned` − T4.1 karşılığı -0,0003 [-0,0013; 0,0008]; `lgbm_tuned` − T4.1 karşılığı 0,0001 [-0,0009; 0,0011]. Kural (ayarlı model ancak %95 alt uç > 0 ise geçer) sonucu ana model: `lgbm_unweighted` (değişmedi). Kaynak: `reports/tuned_metrics.json`.",
   "base_model_sanity_check": {
     "checked": true,
-    "t41_valid_B_roc_auc": 0.6581786518907023,
+    "source": "gbm_metrics.json",
+    "recorded_valid_B_roc_auc": 0.6581786518907023,
     "recomputed": 0.6581786518907023,
     "tolerance": 1e-06
   },

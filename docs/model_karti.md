@@ -2,7 +2,7 @@
 
 > Bu dosya `python -m src.models.calibrate` tarafından üretilir; elle düzenlemeyin. Tüm sayıların kaynağı
 > `reports/calibration_metrics.json` ve `reports/gbm_metrics.json` dosyalarıdır.
-> Son üretim: 2026-12-05 · git commit `ba39e4a9630a3ca1d198c158c30169aa6d6e1894`
+> Son üretim: 2026-12-05 · git commit `c2f73b6943ffcfb3c6bc13e245134d72f5e27861`
 
 ## 1. Özet
 | Alan | Değer |
@@ -35,7 +35,8 @@ Girdiler (`src/data/leakage.py` FEATURE_COLS): `loan_amnt`, `annual_inc`, `dti`,
 - Ön işleme: T3.1 hattı (`src/models/preprocessing.py`), ölçekleme kapalı; parametreler yalnızca eğitimden.
 - Sınıflandırıcı: `lgbm_unweighted`, sabit parametreler (learning_rate=0.05, num_leaves=31, min_child_samples=100, subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0); ağaç sayısı 211 (A'da erken durdurma).
 - Temel model, T4.1'de dört ağaç modeli arasından **doğrulama B ROC-AUC'sine göre** aday seçilmiştir; B bu
-  açıdan seçime bir kez girmiştir. Optuna araması (T4.2 betiği) henüz koşulmadı; koşu T5.1'de.
+  açıdan seçime bir kez girmiştir.
+- T5.1 Optuna araması (model başına 10 deneme; `reports/tuning/tuning_summary.json`) koşuldu. B ROC-AUC farkları: `xgb_tuned` − T4.1 karşılığı -0,0003 [-0,0013; 0,0008]; `lgbm_tuned` − T4.1 karşılığı 0,0001 [-0,0009; 0,0011]. Kural (ayarlı model ancak %95 alt uç > 0 ise geçer) sonucu ana model: `lgbm_unweighted` (değişmedi). Kaynak: `reports/tuned_metrics.json`.
 
 ## 5. Kalibrasyon sonuçları (doğrulama B, 90.615 kayıt)
 | Olasılık | ROC-AUC | KS | Brier | Log kayıp | ECE (eşit genişlik) | ECE (eşit sayı) | Ort. tahmin |

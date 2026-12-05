@@ -1,0 +1,22 @@
+{
+  "model": "xgb",
+  "best_trial": 3,
+  "valid_A_roc_auc": 0.6540207309474267,
+  "weighting": "unweighted",
+  "scale_pos_weight": 1.0,
+  "n_trees": 141,
+  "hit_max_trees": false,
+  "params": {
+    "learning_rate": 0.061721159481070736,
+    "subsample": 0.5852620618436457,
+    "colsample_bytree": 0.5325257964926398,
+    "reg_lambda": 7.025166339242156,
+    "reg_alpha": 7.2866537374910445,
+    "max_depth": 7,
+    "min_child_weight": 4.066563313514794,
+    "gamma": 0.48836057003191935,
+    "tree_method": "hist"
+  },
+  "n_trials_complete": 10,
+  "search_seconds": 145.5
+}
