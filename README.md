@@ -106,6 +106,13 @@ docker compose up --build       # arka planda çalıştırmak için: docker comp
 
 Ön yüzü Docker olmadan geliştirmek için: [`frontend/README.md`](frontend/README.md).
 
+Gösterimde geçmiş ve portföy panelinin dolu açılması için yapay başvurular eklenebilir (ayrıntı:
+`backend/README.md`):
+
+```bash
+docker compose exec api python -m backend.db.seed_demo
+```
+
 ## Veri hazırlama (İP 2)
 
 ```bash
