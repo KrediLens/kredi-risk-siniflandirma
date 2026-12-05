@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fillSample, formatPercent, submitSample } from "./helpers";
+import { fillSample, formatPercent, patchStoredResult, submitSample } from "./helpers";
 
 test.describe("yeni başvuru formu", () => {
   test("boş form gönderilmez; hata özeti odağı alır ve alanlara bağlanır", async ({ page }) => {
@@ -93,7 +93,7 @@ test.describe("sonuç sayfası", () => {
     // Rozet simgeyle başlar ("! Orta risk"); grup adı yazıyla da verilir.
     await expect(page.getByText(new RegExp(`${result.risk_group} risk$`))).toBeVisible();
     await expect(page.getByText(formatPercent(result.probability_default), { exact: true })).toBeVisible();
-    await expect(page.getByText(`Tahmin no ${result.prediction_id}`)).toBeVisible();
+    await expect(page.getByText(`Başvuru no ${result.application_id}`)).toBeVisible();
     await expect(page.getByText("onay ya da red kararı değildir").first()).toBeVisible();
 
     // Uyarı, yanıt sahte model ya da geçici eşik bildiriyorsa görünür; bildirmiyorsa görünmez.
@@ -117,7 +117,7 @@ test.describe("sonuç sayfası", () => {
   test("sonuç sayfa yenilenince durur; bilinmeyen numara açıklamayla karşılanır", async ({ page }) => {
     const result = await submitSample(page);
     await page.reload();
-    await expect(page.getByText(`Tahmin no ${result.prediction_id}`)).toBeVisible();
+    await expect(page.getByText(`Başvuru no ${result.application_id}`)).toBeVisible();
 
     await page.goto("/sonuc/987654321");
     await expect(page.getByRole("heading", { name: "Sonuç bulunamadı" })).toBeVisible();
@@ -126,11 +126,7 @@ test.describe("sonuç sayfası", () => {
   });
 
   test("gerekçe üretilemediğinde sonuç yine gösterilir", async ({ page }) => {
-    await page.route("**/api/predict", async (route) => {
-      const response = await route.fetch();
-      const body = await response.json();
-      await route.fulfill({ response, json: { ...body, explanation: null } });
-    });
+    await patchStoredResult(page, (d) => ({ ...d, prediction: d.prediction && { ...d.prediction, explanation: null } }));
     await submitSample(page);
     await expect(page.getByRole("region", { name: "Risk değerlendirmesi" }).getByText("Geri ödenmeme olasılığı")).toBeVisible();
     await expect(page.getByRole("region", { name: "Sonucun gerekçesi" })).toContainText("gerekçe üretilemedi");

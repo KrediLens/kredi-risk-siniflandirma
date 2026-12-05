@@ -1,5 +1,5 @@
 /** Başvuru formunun alanları, başlangıç değerleri ve doğrulaması. Sınırlar backend/app/schemas.py ile aynıdır. */
-import type { HomeOwnership, LoanApplication, Purpose } from "./types";
+import type { HomeOwnership, LoanApplication, Purpose, StoredApplication } from "./types";
 
 export interface FormValues {
   loan_amnt: string;
@@ -137,6 +137,26 @@ export function validateForm(v: FormValues): { application: LoanApplication } | 
       inq_last_6mths,
       earliest_cr_line: v.earliest_cr_line,
     },
+  };
+}
+
+/** Kayıtlı bir başvuruyu form değerlerine çevirir ("Bilgileri düzenle" için). */
+export function formValuesFrom(a: StoredApplication): FormValues {
+  const text = (n: number) => String(n).replace(".", ",");
+  return {
+    loan_amnt: grouped.format(a.loan_amnt),
+    annual_inc: grouped.format(a.annual_inc),
+    dti: text(a.dti),
+    emp_length: a.emp_length === null ? "" : String(a.emp_length),
+    home_ownership: a.home_ownership,
+    purpose: a.purpose,
+    // Form tek puan alır; arka uç aralığın ortalamasını kullandığı için ortalama aynı sonucu verir.
+    fico: String(Math.round((a.fico_range_low + a.fico_range_high) / 2)),
+    open_acc: String(a.open_acc),
+    delinq_2yrs: String(a.delinq_2yrs),
+    revol_util: a.revol_util === null ? "" : text(a.revol_util),
+    inq_last_6mths: String(a.inq_last_6mths),
+    earliest_cr_line: a.earliest_cr_line,
   };
 }
 

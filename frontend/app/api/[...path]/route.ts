@@ -4,7 +4,7 @@
  * Adres istek anında ortam değişkeninden okunur; aynı imaj farklı ortamlarda yeniden derlenmeden
  * çalışır. Yalnızca ön yüzün kullandığı uç noktalar iletilir.
  */
-const ALLOWED_ROOTS = new Set(["health", "predict", "stats", "models"]);
+const ALLOWED_ROOTS = new Set(["health", "predict", "stats", "models", "applications"]);
 
 function backendBase(): string {
   return (process.env.API_INTERNAL_URL ?? "http://localhost:8000").replace(/\/+$/, "");

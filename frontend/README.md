@@ -61,6 +61,7 @@ E2E_BASE_URL=http://sunucu:3000 npm run e2e   # başka bir adrese karşı
 | `portfoy.spec.ts` | Yeni başvurunun toplamı artırması, boş durum, süzgeçler, hata ve yeniden deneme |
 | `modeller.spec.ts` | Tablodaki sayıların ölçüt uç noktasıyla eşleşmesi, 503 durumu |
 | `erisilebilirlik.spec.ts` | Her sayfada axe taraması (WCAG 2.2 AA) ve yatay taşma denetimi |
+| `gecmis.spec.ts` | Yeni başvurunun geçmişte görünmesi, sonucun başka sekmede açılması, düzenleme, sayfalama, boş ve hata durumları |
 | `iyilestirmeler.spec.ts` | Binlik ayırıcı, form değerlerinin korunması, yazdırma görünümü, terim açıklamaları, 404 sayfası |
 
 - Senaryoları Compose yığınına (PostgreSQL) karşı çalıştırın. Arka uç yerelde SQLite ile çalışırken koşut
@@ -78,16 +79,20 @@ E2E_BASE_URL=http://sunucu:3000 npm run e2e   # başka bir adrese karşı
 |---|---|---|
 | Ana sayfa | `/` | Hazır |
 | Yeni başvuru | `/basvuru` | Hazır |
-| Sonuç | `/sonuc/[id]` | Hazır (aşağıdaki nota bakın) |
+| Sonuç | `/sonuc/[id]` | Hazır; `id` başvuru numarasıdır |
+| Başvuru geçmişi | `/gecmis` | Hazır |
 | Portföy paneli | `/portfoy` | Hazır |
 | Model karşılaştırma | `/modeller` | Hazır (doğrulama ölçütleri) |
 
-Sonuç sayfası `/predict` yanıtını tarayıcı oturumundan (sessionStorage) okur: arka uçta kayıtlı bir
-tahmini numarasıyla geri getiren uç nokta henüz yok. Bu yüzden sonuç yalnızca değerlendirmenin yapıldığı
-sekmede açılır; uç nokta geldiğinde sayfa ona bağlanacak.
+Sonuç sayfası kayıtlı başvuruyu arka uçtan okur (`GET /applications/{id}`); bağlantı başka sekmede ve
+sonradan da açılır. Eşiklerin geçici olup olmadığı kayıtla saklanmadığı için arka uç bunu bilemediğinde
+(`thresholds_provisional: null`) sayfa bunu ayrıca belirtir.
 
-Form değerleri de aynı sekmede saklanır (sessionStorage): sayfa yenilendiğinde ya da sonuç sayfasından
-"Bilgileri düzenle" ile dönüldüğünde korunur; "Temizle" ve sonuç sayfasındaki "Yeni başvuru" siler.
+Başvuru geçmişi sayfası `GET /applications` uç noktasını 20'şerli sayfalarla okur. Simülatörün kayıtsız
+tahminleri (`save=false`) geçmişte görünmez.
+
+Form değerleri sekme oturumunda saklanır (sessionStorage): sayfa yenilendiğinde ya da sonuç sayfasından
+"Bilgileri düzenle" ile dönüldüğünde o başvurunun değerleriyle açılır; "Temizle" ve sonuç sayfasındaki "Yeni başvuru" siler.
 Sunucuya yalnızca "Başvuruyu değerlendir" ile gönderilir.
 
 Sonuç sayfası "Yazdır / PDF olarak kaydet" düğmesiyle yazdırılabilir; yazdırmada gezinme, düğmeler ve terim

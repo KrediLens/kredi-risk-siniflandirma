@@ -11,7 +11,7 @@ const VERSION_KEY = "kredilens:basvuru-taslak-surum";
 const CLEARED_EVENT = "kredilens:taslak-silindi";
 
 /**
- * Taslak her silindiğinde değişen sürüm. Next.js önceki sayfayı durumuyla birlikte bellekte tutabildiği için
+ * Taslak her silindiğinde ya da dışarıdan değiştirildiğinde artan sürüm. Next.js önceki sayfayı durumuyla birlikte bellekte tutabildiği için
  * form, yalnızca ilk açılışta değil sürüm değiştiğinde de (ör. sonuç sayfasındaki "Yeni başvuru") yeniden kurulur.
  */
 export function readDraftVersion(): string {
@@ -58,11 +58,26 @@ export function saveDraft(values: FormValues): void {
   }
 }
 
+/** Sürümü artırır: açık (ya da bellekte tutulan) form, taslağın güncel hâliyle yeniden kurulur. */
+function bumpVersion(): void {
+  sessionStorage.setItem(VERSION_KEY, String(Number(readDraftVersion()) + 1));
+  window.dispatchEvent(new Event(CLEARED_EVENT));
+}
+
 export function clearDraft(): void {
   try {
     sessionStorage.removeItem(KEY);
-    sessionStorage.setItem(VERSION_KEY, String(Number(readDraftVersion()) + 1));
-    window.dispatchEvent(new Event(CLEARED_EVENT));
+    bumpVersion();
+  } catch {
+    // yok sayılır
+  }
+}
+
+/** Taslağı verilen değerlerle değiştirir ve formu yeniden kurar (kayıtlı bir başvuruyu düzenlemek için). */
+export function replaceDraft(values: FormValues): void {
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(values));
+    bumpVersion();
   } catch {
     // yok sayılır
   }

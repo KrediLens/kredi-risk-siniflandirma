@@ -15,6 +15,7 @@ test("ana sayfa servis durumunu ve gezinmeyi gösterir", async ({ page, request 
   await expect(nav.getByRole("link", { name: "Ana sayfa" })).toHaveAttribute("aria-current", "page");
   for (const [name, path, heading] of [
     ["Yeni başvuru", "/basvuru", "Yeni başvuru"],
+    ["Başvuru geçmişi", "/gecmis", "Başvuru geçmişi"],
     ["Portföy paneli", "/portfoy", "Portföy paneli"],
     ["Model karşılaştırma", "/modeller", "Model karşılaştırma"],
   ]) {
