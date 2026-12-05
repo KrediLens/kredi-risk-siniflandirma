@@ -1,0 +1,103 @@
+# KrediLens sürekli bütünleştirme akışı — ön yüz kısmı.
+#
+#   on-yuz     : lint, tür denetimi, üretim derlemesi
+#   uctan-uca  : üç servisli Compose yığını (PostgreSQL + API + web) ayağa kaldırılır ve Playwright
+#                senaryoları ona karşı koşturulur. Model dosyası depoda olmadığı için API sahte modelle açılır.
+#
+# Arka uç ve model sınamaları (pytest) için iş burada YOK; ortak görevin o kısmı ayrıca eklenecek.
+# Depo özel olduğu için dakikalar kotadan düşer: akış yalnızca ilgili dosyalar değişince çalışır ve
+# aynı dalın yeni gönderimi süren koşuyu iptal eder.
+name: CI
+
+on:
+  pull_request:
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - "src/**"
+      - "docker-compose.yml"
+      - ".dockerignore"
+      - ".github/workflows/ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - "src/**"
+      - "docker-compose.yml"
+      - ".dockerignore"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  on-yuz:
+    name: Ön yüz (lint, tür denetimi, derleme)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+
+  uctan-uca:
+    name: Uçtan uca (Compose + Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Yığını derle ve başlat
+        run: docker compose up --build -d --wait
+
+      - name: Sağlık denetimi
+        run: curl --fail --silent --show-error http://localhost:3000/api/health
+
+      - name: Bağımlılıkları ve tarayıcıları kur
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium webkit
+
+      - name: Senaryoları çalıştır
+        working-directory: frontend
+        run: npm run e2e
+
+      - name: Servis günlükleri (hata olursa)
+        if: failure()
+        run: docker compose logs --no-color --tail=300
+
+      - name: Playwright raporu (hata olursa)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-raporu
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          retention-days: 7
+
+      - name: Yığını kaldır
+        if: always()
+        run: docker compose down -v
