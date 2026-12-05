@@ -122,18 +122,18 @@ dosyasına yazar.
 
 ## Sürekli bütünleştirme (CI)
 
-`.github/workflows/ci.yml`, `frontend/`, `backend/`, `src/` ya da Compose dosyaları değişen her PR'da ve
+`.github/workflows/ci.yml`, `frontend/`, `backend/`, `src/`, `tests/`, bağımlılık ya da Compose dosyaları değişen her PR'da ve
 `main`'e her gönderimde çalışır:
 
 | İş | Ne yapar |
 |---|---|
 | Ön yüz | `npm ci`, lint, tür denetimi, üretim derlemesi |
+| Python | `pytest backend/tests` ve `pytest tests` (Python 3.12; veri ve model dosyası gerektirmez) |
 | Uçtan uca | Compose yığınını (PostgreSQL + API + web) başlatır, Playwright senaryolarını üç tarayıcı ayarında koşturur |
 
 - Model dosyası depoda olmadığı için CI'da API **sahte modelle** açılır; senaryolar beklenen değerleri arka ucun
   yanıtından okuduğu için bu durumda da geçerlidir.
 - Hata olursa servis günlükleri iş çıktısına yazılır, Playwright raporu 7 gün saklanan bir eklenti olarak yüklenir.
-- Arka uç ve model sınamaları (`pytest`) için iş henüz yok.
 - Depo özel olduğu için koşular Actions dakika kotasından düşer.
 
 ## Tek komutla eğitim ve sınama
