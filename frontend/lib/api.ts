@@ -78,4 +78,7 @@ export const api = {
   health: () => apiFetch<HealthResponse>("/health"),
   predict: (application: LoanApplication) =>
     apiFetch<PredictionResponse>("/predict", { method: "POST", body: JSON.stringify(application) }),
+  /** Kayıt yazmayan tahmin (simülatör). signal ile önceki istek iptal edilebilir. */
+  simulate: (application: LoanApplication, signal?: AbortSignal) =>
+    apiFetch<PredictionResponse>("/predict?save=false", { method: "POST", body: JSON.stringify(application), signal }),
 };

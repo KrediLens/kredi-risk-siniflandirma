@@ -49,6 +49,21 @@ test.describe("erişilebilirlik ve dar ekran", () => {
     await audit(page);
   });
 
+  test("simülatör: başlangıç ve değişiklik sonrası", async ({ page }) => {
+    await page.goto("/simulator");
+    await expect(page.getByTestId("karsilastirma")).toContainText("henüz değişiklik yok");
+    await audit(page);
+    const box = page.getByLabel("FICO puanı, sayı olarak");
+    await box.fill("abc");
+    await box.press("Enter");
+    await expect(page.locator("#sim-fico-hata")).toBeVisible();
+    await box.fill("760");
+    await box.press("Enter");
+    await expect(page.getByTestId("karsilastirma")).toContainText("Başlangıç:");
+    await expect(page.getByTestId("senaryo-sonucu")).toHaveAttribute("aria-busy", "false");
+    await audit(page);
+  });
+
   test("model karşılaştırma", async ({ page }) => {
     await page.goto("/modeller");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

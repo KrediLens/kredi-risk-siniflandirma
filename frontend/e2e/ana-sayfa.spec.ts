@@ -16,6 +16,7 @@ test("ana sayfa servis durumunu ve gezinmeyi gösterir", async ({ page, request 
   for (const [name, path, heading] of [
     ["Yeni başvuru", "/basvuru", "Yeni başvuru"],
     ["Başvuru geçmişi", "/gecmis", "Başvuru geçmişi"],
+    ["Simülatör", "/simulator", "Senaryo simülatörü"],
     ["Portföy paneli", "/portfoy", "Portföy paneli"],
     ["Model karşılaştırma", "/modeller", "Model karşılaştırma"],
   ]) {
