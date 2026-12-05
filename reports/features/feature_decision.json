@@ -1,0 +1,75 @@
+{
+  "task": "T5.2 değişken kümesi kararı",
+  "decided_on": "2026-12-05",
+  "decided_by": "Tunahan ÖZDİL",
+  "selected_set": "K20_top",
+  "selected_columns": [
+    "acc_open_past_24mths",
+    "bc_open_to_buy",
+    "mths_since_recent_bc",
+    "total_bc_limit",
+    "revol_bal",
+    "bc_util",
+    "avg_cur_bal",
+    "mo_sin_old_il_acct",
+    "tot_hi_cred_lim",
+    "mths_since_recent_inq",
+    "mo_sin_old_rev_tl_op",
+    "num_tl_op_past_12m",
+    "total_acc",
+    "num_il_tl",
+    "mo_sin_rcnt_tl",
+    "total_rev_hi_lim",
+    "total_bal_ex_mort",
+    "total_il_high_credit_limit",
+    "percent_bc_gt_75",
+    "mths_since_last_delinq"
+  ],
+  "column_descriptions": {
+    "acc_open_past_24mths": "Son 24 ayda açılan hesap",
+    "bc_open_to_buy": "Kredi kartlarında kullanılabilir limit",
+    "mths_since_recent_bc": "En yeni kredi kartından bu yana geçen ay",
+    "total_bc_limit": "Toplam kredi kartı limiti",
+    "revol_bal": "Toplam döner kredi bakiyesi",
+    "bc_util": "Kredi kartı kullanım oranı",
+    "avg_cur_bal": "Hesap başına ortalama bakiye",
+    "mo_sin_old_il_acct": "En eski taksitli hesabın yaşı (ay)",
+    "tot_hi_cred_lim": "Toplam kredi limiti",
+    "mths_since_recent_inq": "Son sorgudan bu yana geçen ay",
+    "mo_sin_old_rev_tl_op": "En eski döner hesabın yaşı (ay)",
+    "num_tl_op_past_12m": "Son 12 ayda açılan hesap",
+    "total_acc": "Kredi dosyasındaki toplam hesap sayısı",
+    "num_il_tl": "Taksitli hesap sayısı",
+    "mo_sin_rcnt_tl": "En yeni hesabın yaşı (ay)",
+    "total_rev_hi_lim": "Toplam döner kredi limiti",
+    "total_bal_ex_mort": "Konut kredisi hariç toplam bakiye",
+    "total_il_high_credit_limit": "Taksitli kredilerin toplam limiti",
+    "percent_bc_gt_75": "Kullanımı %75'i aşan kart payı",
+    "mths_since_last_delinq": "Son gecikmeden bu yana geçen ay (eksik = hiç gecikme yok)"
+  },
+  "rule_result": {
+    "rule": "valid_A ROC-AUC en yüksek",
+    "rule_selected": "S3_all"
+  },
+  "deviation_from_rule": [
+    "addr_state (S3) dışarıda: tam büro kümesine katkısı +0.0007 [%95 -0.0007; +0.0021] (anlamsız); coğrafi değişken adillik riski taşır.",
+    "48 alan yerine en önemli 20: tam kümeye göre -0.0024 [%95 -0.0039; -0.0009]; API ve başvuru formunun yükü için tercih edildi."
+  ],
+  "valid_B": {
+    "roc_auc": 0.6808200338944933,
+    "base_roc_auc": 0.6581786518907023,
+    "diff_vs_base": {
+      "value_1": 0.6808200338944933,
+      "value_2": 0.6581786518907023,
+      "diff": 0.022641382003790955,
+      "ci_low": 0.0198323899140991,
+      "ci_high": 0.025447206135266028,
+      "share_diff_le_0": 0.0,
+      "n_boot": 1000,
+      "alpha": 0.05
+    }
+  },
+  "status": "Karar verildi; FEATURE_COLS'a taşıma, ana model ve kalibrasyon yenilemesi Dila'ya haber verildikten sonra.",
+  "source": "reports/features/feature_selection.json",
+  "test_set_opened": false
+}

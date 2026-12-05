@@ -31,7 +31,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
-from src.data.leakage import DATE_COL, FEATURE_COLS, ID_COL, assert_no_leakage, is_leaky
+from src.data.leakage import BASE_FEATURE_COLS, DATE_COL, FEATURE_COLS, ID_COL, assert_no_leakage, is_leaky
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 TARGET = "target"
@@ -113,13 +113,16 @@ def _parse_percent(s: pd.Series) -> pd.Series:
                          errors="coerce").astype(float)
 
 
-def _check_input_columns(X: pd.DataFrame) -> None:
+def _check_input_columns(X: pd.DataFrame, extra_cols=()) -> None:
     if not isinstance(X, pd.DataFrame):
         raise TypeError("Ön işleme hattı pandas DataFrame bekler.")
     leaky = [c for c in X.columns if c not in META_COLS and is_leaky(c)]
     if leaky:
         raise ValueError(f"Sızıntı sütunu ön işleme girdisinde: {leaky}")
-    missing = [c for c in [*FEATURE_COLS, DATE_COL] if c not in X.columns]
+    not_allowed = [c for c in extra_cols if c not in FEATURE_COLS]
+    if not_allowed:
+        raise ValueError(f"Beyaz listede (FEATURE_COLS) olmayan ek sütun: {not_allowed}")
+    missing = [c for c in [*BASE_FEATURE_COLS, *extra_cols, DATE_COL] if c not in X.columns]
     if missing:
         raise KeyError(f"Girdide eksik sütun(lar): {missing}")
 
@@ -128,15 +131,35 @@ def _check_input_columns(X: pd.DataFrame) -> None:
 # Özel dönüştürücüler
 # ---------------------------------------------------------------------------
 class FeatureDeriver(TransformerMixin, BaseEstimator):
-    """Öğrenilen parametresi olmayan özellik türetme. Çıktı: DERIVED_OUTPUT_COLS (issue_d düşer)."""
+    """Öğrenilen parametresi olmayan özellik türetme. Çıktı: DERIVED_OUTPUT_COLS + extra_cols (issue_d düşer).
+
+    extra_cols: temel 13 sütunun dışında sayısal olarak doğrudan geçirilecek beyaz liste sütunları
+    (T5.2 büro alanları). Bu bilgi model dosyasının içinde saklanır; extra_cols içermeyen eski model dosyaları
+    yüklendiğinde boş kabul edilir, böylece 13 sütunlu modeller değişmeden çalışır.
+    """
+
+    def __init__(self, extra_cols=()):
+        self.extra_cols = extra_cols
+
+    def __setstate__(self, state):
+        super().__setstate__(state)
+        if "extra_cols" not in self.__dict__:      # T5.2 öncesi kaydedilmiş model dosyaları
+            self.extra_cols = ()
+
+    def required_columns(self) -> list[str]:
+        """Bu dönüştürücünün girdide beklediği ham sütunlar (issue_d dahil)."""
+        return [*BASE_FEATURE_COLS, *self.extra_cols, DATE_COL]
+
+    def output_columns(self) -> list[str]:
+        return [*DERIVED_OUTPUT_COLS, *self.extra_cols]
 
     def fit(self, X, y=None):
-        _check_input_columns(X)
+        _check_input_columns(X, self.extra_cols)
         self.n_features_in_ = X.shape[1]
         return self
 
     def transform(self, X):
-        _check_input_columns(X)
+        _check_input_columns(X, self.extra_cols)
         issue = _parse_month(X[DATE_COL])
         ecl = _parse_month(X["earliest_cr_line"])
         annual_inc = pd.to_numeric(X["annual_inc"], errors="coerce").astype(float)
@@ -162,12 +185,15 @@ class FeatureDeriver(TransformerMixin, BaseEstimator):
         out["home_ownership"] = home.fillna(UNKNOWN_LEVEL).astype(object)
         out["purpose"] = purpose.fillna(UNKNOWN_LEVEL).astype(object)
 
-        out = out[DERIVED_OUTPUT_COLS]
+        for c in self.extra_cols:                   # büro alanları: sayıya çevrilir, eksikler korunur
+            out[c] = pd.to_numeric(X[c], errors="coerce").astype(float)
+
+        out = out[self.output_columns()]
         assert_no_leakage(out.columns)
         return out
 
     def get_feature_names_out(self, input_features=None):
-        return np.asarray(DERIVED_OUTPUT_COLS, dtype=object)
+        return np.asarray(self.output_columns(), dtype=object)
 
 
 class QuantileClipper(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
@@ -192,8 +218,14 @@ class QuantileClipper(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
 # ---------------------------------------------------------------------------
 # Hat
 # ---------------------------------------------------------------------------
-def build_preprocessor(scale: bool = True, min_frequency: int = DEFAULT_MIN_FREQUENCY) -> Pipeline:
-    """Ön işleme hattını kurar (fit edilmemiş). scale=False ağaç modelleri için standartlaştırmayı kapatır."""
+def build_preprocessor(scale: bool = True, min_frequency: int = DEFAULT_MIN_FREQUENCY,
+                       extra_cols=()) -> Pipeline:
+    """Ön işleme hattını kurar (fit edilmemiş). scale=False ağaç modelleri için standartlaştırmayı kapatır.
+
+    extra_cols verilirse (T5.2 büro alanları) bu sütunlar eğitim medyanıyla doldurulur ve eğitimde eksik değeri
+    olanlar için eksiklik göstergesi (missingindicator_<sütun>) eklenir.
+    """
+    extra_cols = tuple(extra_cols)
     scaler = (lambda: StandardScaler()) if scale else (lambda: "passthrough")
     numeric = Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", scaler())])
     income = Pipeline([
@@ -204,14 +236,15 @@ def build_preprocessor(scale: bool = True, min_frequency: int = DEFAULT_MIN_FREQ
     ])
     categorical = OneHotEncoder(min_frequency=min_frequency, handle_unknown="infrequent_if_exist",
                                 sparse_output=False, dtype=float)
-    columns = ColumnTransformer(
-        [("num", numeric, NUMERIC_COLS),
-         ("income", income, INCOME_COLS),
-         ("flag", "passthrough", FLAG_COLS),
-         ("cat", categorical, CATEGORICAL_COLS)],
-        remainder="drop", verbose_feature_names_out=False,
-    )
-    pipe = Pipeline([("derive", FeatureDeriver()), ("columns", columns)])
+    parts = [("num", numeric, NUMERIC_COLS),
+             ("income", income, INCOME_COLS),
+             ("flag", "passthrough", FLAG_COLS),
+             ("cat", categorical, CATEGORICAL_COLS)]
+    if extra_cols:
+        bureau = Pipeline([("impute", SimpleImputer(strategy="median", add_indicator=True)), ("scale", scaler())])
+        parts.append(("bureau", bureau, list(extra_cols)))
+    columns = ColumnTransformer(parts, remainder="drop", verbose_feature_names_out=False)
+    pipe = Pipeline([("derive", FeatureDeriver(extra_cols=extra_cols)), ("columns", columns)])
     return pipe.set_output(transform="pandas")
 
 
@@ -268,7 +301,7 @@ def main(min_frequency: int, out: str) -> None:
         "sklearn_version": sklearn.__version__,
         "fit_on": str(SPLIT_PATHS["train"]), "transform_checked_on": str(SPLIT_PATHS["valid"]),
         "n_train": len(X_tr), "n_valid": len(X_va),
-        "n_input_features": len(FEATURE_COLS), "n_output_features": Z_tr.shape[1],
+        "n_input_features": len(BASE_FEATURE_COLS), "n_output_features": Z_tr.shape[1],
         "output_has_nan": {"train": False, "valid": False},
         "infrequent_share": {c: {"train": float(Z_tr[c].mean()), "valid": float(Z_va[c].mean())}
                              for c in infreq_cols},

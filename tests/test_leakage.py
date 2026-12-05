@@ -22,8 +22,22 @@ def test_prefix_rule(col):
 
 
 def test_unknown_column_rejected():
+    # num_bc_sats bir T5.2 adayıydı ama benimsenmedi: beyaz listede değildir
     with pytest.raises(ValueError):
-        assert_no_leakage(FEATURE_COLS + ["mths_since_recent_bc"])
+        assert_no_leakage(FEATURE_COLS + ["num_bc_sats"])
+
+
+def test_feature_cols_match_t52_decision():
+    """BUREAU_FEATURE_COLS, karar dosyasındaki 20 sütunla birebir aynı olmalı (elle yazım hatasına karşı)."""
+    import json
+    from pathlib import Path
+    from src.data.leakage import BASE_FEATURE_COLS, BUREAU_FEATURE_COLS
+    dec = Path("reports/features/feature_decision.json")
+    if not dec.exists():
+        pytest.skip("karar dosyası yok")
+    assert BUREAU_FEATURE_COLS == json.loads(dec.read_text(encoding="utf-8"))["selected_columns"]
+    assert FEATURE_COLS == BASE_FEATURE_COLS + BUREAU_FEATURE_COLS
+    assert len(set(FEATURE_COLS)) == len(FEATURE_COLS)
 
 
 def test_processed_files_have_no_leakage(tmp_path):

@@ -1,7 +1,8 @@
 """KrediLens — T4.3 olasılık kalibrasyonu ve model kartı.
 
 Yöntem (Hafta 4 raporu, Bölüm 2.3; CLAUDE.md T4.3):
-  - Temel model: T4.1'de kaydedilen Pipeline (ön işleme + ağaç modeli); varsayılan lgbm_unweighted.
+  - Temel model: kaydedilmiş Pipeline (ön işleme + ağaç modeli). T4.1/T5.1 modelleri ya da T5.2'deki büro
+    alanlı model (lgbm_bureau20, varsayılan; T5.2'de ana model oldu).
   - Platt (sigmoid) ve izotonik kalibratör, model dondurularak (FrozenEstimator) YALNIZCA doğrulama A'da
     (Ocak–Haziran 2014) uydurulur. Pipeline'ın decision_function çıktısı logit(p) olduğundan Platt,
     ham skorun log-oranına uydurulur.
@@ -13,7 +14,7 @@ Yöntem (Hafta 4 raporu, Bölüm 2.3; CLAUDE.md T4.3):
 Test kümesi açılmaz.
 
 Kullanım:
-    python -m src.models.calibrate [--model lgbm_unweighted] [--n-boot 1000]
+    python -m src.models.calibrate [--model lgbm_bureau20] [--n-boot 1000]
 """
 from __future__ import annotations
 
@@ -33,7 +34,7 @@ import xgboost as xgb
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.frozen import FrozenEstimator
 
-from src.data.leakage import FEATURE_COLS
+from src.data.leakage import BASE_FEATURE_COLS
 from src.evaluation.metrics import (
     brier, ece, evaluate, log_loss, paired_bootstrap_diff, reliability_table,
 )
@@ -48,7 +49,8 @@ VARIANT_LABELS = {"raw": "Ham (kalibrasyonsuz)", "platt": "Platt (A'da uydurulmu
 VARIANT_COLORS = {"raw": "#898781", "platt": "#2a78d6", "isotonic": "#eb6834"}
 GBM_METRICS_PATH = REPORTS / "gbm_metrics.json"
 TUNED_METRICS_PATH = REPORTS / "tuned_metrics.json"
-METRICS_SOURCES = [GBM_METRICS_PATH, TUNED_METRICS_PATH]   # T4.1 ve T5.1 modelleri
+BUREAU_METRICS_PATH = REPORTS / "bureau_metrics.json"
+METRICS_SOURCES = [GBM_METRICS_PATH, TUNED_METRICS_PATH, BUREAU_METRICS_PATH]   # T4.1, T5.1, T5.2 modelleri
 MODEL_CARD_MD = REPORTS.parent / "docs" / "model_karti.md"
 MODEL_CARD_JSON = ART_DIR / "model_card.json"
 SANITY_TOL = 1e-6   # yüklenen modelin B ROC-AUC'si T4.1 kaydıyla bu kadar uyuşmalı
@@ -106,6 +108,32 @@ def tuning_summary_note() -> str:
             f"{'; '.join(parts)}. Kural (ayarlı model ancak %95 alt uç > 0 ise geçer) sonucu ana model: "
             f"`{mm['selected']}`{' (değişmedi)' if not mm['changed'] else ' (değişti)'}. "
             "Kaynak: `reports/tuned_metrics.json`.")
+
+
+def model_input_columns(model) -> list[str]:
+    """Kaydedilmiş Pipeline'ın beklediği ham girdi sütunları (issue_d hariç; yalnızca hesap yaşı için kullanılır).
+    Eski (T4.1) dosyalarda extra_cols yoksa temel 13 sütun döner."""
+    try:
+        cols = model.named_steps["pre"].named_steps["derive"].required_columns()
+    except (AttributeError, KeyError):
+        return list(BASE_FEATURE_COLS)
+    return [c for c in cols if c != "issue_d"]
+
+
+def bureau_summary_note(model_name: str) -> str | None:
+    """T5.2 sonucunu (model T5.2'den geliyorsa) model kartı için özetler; sayılar bureau_metrics.json'dan."""
+    if not BUREAU_METRICS_PATH.exists():
+        return None
+    t = json.loads(BUREAU_METRICS_PATH.read_text(encoding="utf-8"))
+    d = t.get("valid_B_paired_diff_vs_current_main", {}).get(model_name)
+    if d is None:
+        return None
+    r, mm = d["roc_auc"], t["main_model"]
+    return (f"T5.2: büro alanları eklenmiş model ile önceki ana model (`{mm['current']}`, 13 değişken) B'de eşli "
+            f"yeniden örneklemeyle karşılaştırıldı: ROC-AUC farkı {tr_num(r['diff'], 4)} [{tr_num(r['ci_low'], 4)}; "
+            f"{tr_num(r['ci_high'], 4)}]. Kural (%95 alt uç > 0) sonucu ana model: `{mm['selected']}`. "
+            "Değişken kümesi A'da seçilip B'de teyit edildi (`reports/features/feature_decision.json`). "
+            "Kaynak: `reports/bureau_metrics.json`.")
 
 
 def file_sha256(path: Path) -> str:
@@ -179,7 +207,7 @@ def render_model_card(rep: dict) -> str:
     return f"""# KrediLens model kartı
 
 > Bu dosya `python -m src.models.calibrate` tarafından üretilir; elle düzenlemeyin. Tüm sayıların kaynağı
-> `reports/calibration_metrics.json` ve `reports/gbm_metrics.json` dosyalarıdır.
+> `reports/calibration_metrics.json` ve temel modelin ölçüt dosyasıdır (`{gbm.get('metrics_file', 'reports/gbm_metrics.json')}`).
 > Son üretim: {rep['generated_on']} · git commit `{rep['git_commit']}`
 
 ## 1. Özet
@@ -188,7 +216,7 @@ def render_model_card(rep: dict) -> str:
 | Model sürümü (dosya adı) | `{rep['model_version']}` |
 | Model dosyası | `{rep['model_file']}` (git'e girmez) |
 | SHA-256 | `{rep['model_sha256']}` |
-| Temel model | `{base}` (T4.1) |
+| Temel model | `{base}` ({gbm.get('source', 'T4.1')}) |
 | Kalibrasyon | {VARIANT_LABELS[sel]}; uydurma kümesi: doğrulama A (Oca–Haz 2014) |
 | Risk eşikleri | **Henüz yok** — T5.3'te net kâr eğrisinden seçilecek |
 | Test kümesi | Açılmadı |
@@ -206,15 +234,16 @@ bu olasılıktan türetilecektir. Ders projesidir; gerçek kredi kararında kull
 | Doğrulama B | Tem–Ara 2014 | {_int(rep['data']['n_valid_B'])} | {_pct(mb['raw']['positive_rate'])} | kalibrasyon değerlendirme ve seçimi |
 | Test | 2015 | — | — | kilitli (dönem sonu, T8.1) |
 
-Girdiler (`src/data/leakage.py` FEATURE_COLS): {', '.join(f'`{c}`' for c in rep['feature_cols'])}.
+Girdiler ({len(rep['feature_cols'])} ham sütun, modelin ön işleme adımından okunur; ayrıca hesap yaşı için `issue_d`):
+{', '.join(f'`{c}`' for c in rep['feature_cols'])}.
 `grade`, `sub_grade`, `int_rate`, `installment` ve kredi sonrası sütunlar modele girmez.
 
 ## 4. Model
-- Ön işleme: T3.1 hattı (`src/models/preprocessing.py`), ölçekleme kapalı; parametreler yalnızca eğitimden.
-- Sınıflandırıcı: `{base}`, {'Optuna ile seçilmiş' if gbm.get('source') == 'T5.1' else 'sabit'} parametreler ({params}); ağaç sayısı {gbm.get('n_trees')} (A'da erken durdurma).
-- Temel model, T4.1'de dört ağaç modeli arasından **doğrulama B ROC-AUC'sine göre** aday seçilmiştir; B bu
-  açıdan seçime bir kez girmiştir.
-- {rep['tuning_note']}
+- Ön işleme: T3.1 hattı (`src/models/preprocessing.py`), ölçekleme kapalı; parametreler yalnızca eğitimden.{rep['preprocessing_note']}
+- Sınıflandırıcı: `{base}`, {'Optuna ile seçilmiş' if gbm.get('source') == 'T5.1' else 'T4.1 sabit'} parametreler ({params}); ağaç sayısı {gbm.get('n_trees')} (A'da erken durdurma).
+- LightGBM ağırlıksız yapı, T4.1'de dört ağaç modeli arasından **doğrulama B ROC-AUC'sine göre** aday
+  seçilmiştir; B bu açıdan seçime girmiştir.
+- {rep['tuning_note']}{chr(10) + '- ' + rep['bureau_note'] if rep.get('bureau_note') else ''}
 
 ## 5. Kalibrasyon sonuçları (doğrulama B, {_int(rep['data']['n_valid_B'])} kayıt)
 | Olasılık | ROC-AUC | KS | Brier | Log kayıp | ECE (eşit genişlik) | ECE (eşit sayı) | Ort. tahmin |
@@ -251,7 +280,7 @@ def main(model_name: str, n_boot: int) -> None:
         d.mkdir(parents=True, exist_ok=True)
     base_path = ART_DIR / f"{model_name}.joblib"
     if not base_path.exists():
-        raise FileNotFoundError(f"{base_path} yok; önce `python -m src.models.train_gbm` çalıştırın.")
+        raise FileNotFoundError(f"{base_path} yok; önce modeli eğiten betiği (train_gbm / train_bureau) çalıştırın.")
 
     X_tr, y_tr = load_split("train")               # yalnızca boyut ve batık oranı için
     X_va, y_va = load_split("valid")
@@ -309,7 +338,15 @@ def main(model_name: str, n_boot: int) -> None:
         if src.exists():
             found = json.loads(src.read_text(encoding="utf-8")).get("models", {}).get(model_name) or {}
             gbm_info = {**found, **gbm_info}       # önceki (ayrıntılı) kaynağın alanları korunur
+    for src in METRICS_SOURCES:                    # temel modelin ölçüldüğü dosya (kart başlığı için)
+        if src.exists() and model_name in json.loads(src.read_text(encoding="utf-8")).get("metrics", {}):
+            gbm_info.setdefault("metrics_file", f"reports/{src.name}")
     tuning_note = tuning_summary_note()
+    bureau_note = bureau_summary_note(model_name)
+    input_cols = model_input_columns(model)
+    extra = [c for c in input_cols if c not in BASE_FEATURE_COLS]
+    preprocessing_note = (f" Büro alanları ({len(extra)}): eğitim medyanıyla doldurma + eksiklik göstergesi; "
+                          "2012 ortasından önceki eğitim kredilerinde bu alanlar kayıtlı değildir." if extra else "")
 
     mb = metrics["valid_B"]
     notes = [
@@ -361,6 +398,8 @@ def main(model_name: str, n_boot: int) -> None:
         "base_model_file": f"models/artifacts/{model_name}.joblib",
         "base_model_info": gbm_info,
         "tuning_note": tuning_note,
+        "bureau_note": bureau_note,
+        "preprocessing_note": preprocessing_note,
         "base_model_sanity_check": sanity,
         "metrics": metrics,
         "valid_B_paired_diff": diffs,
@@ -368,7 +407,7 @@ def main(model_name: str, n_boot: int) -> None:
         "model_version": version,
         "model_file": f"models/artifacts/{version}.joblib",
         "model_sha256": sha,
-        "feature_cols": list(FEATURE_COLS),
+        "feature_cols": input_cols,
         "notes": notes,
         "outputs": {"comparison": "reports/tables/calibration_comparison.csv",
                     "reliability_table": "reports/tables/reliability_B.csv",
@@ -383,6 +422,7 @@ def main(model_name: str, n_boot: int) -> None:
     card = {"model_version": version, "model_file": rep["model_file"], "model_sha256": sha,
             "base_model": model_name, "calibration": {"method": selected, "fit_set": "valid_A"},
             "versions": rep["versions"], "thresholds_status": "T5.3'te belirlenecek",
+            "n_input_columns": len(input_cols), "input_columns": input_cols, "date_column": "issue_d",
             "metrics_file": "reports/calibration_metrics.json", "git_commit": rep["git_commit"],
             "test_set_opened": False}
     MODEL_CARD_JSON.write_text(json.dumps(card, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -400,7 +440,7 @@ def main(model_name: str, n_boot: int) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="KrediLens T4.3 kalibrasyon")
-    ap.add_argument("--model", default="lgbm_unweighted", help="models/artifacts altındaki temel model adı")
+    ap.add_argument("--model", default="lgbm_bureau20", help="models/artifacts altındaki temel model adı")
     ap.add_argument("--n-boot", type=int, default=1000)
     a = ap.parse_args()
     main(a.model, a.n_boot)

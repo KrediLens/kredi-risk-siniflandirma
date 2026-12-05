@@ -206,3 +206,58 @@ def test_split_valid_ab_rejects_other_years():
 def test_load_split_rejects_non_train_valid(name):
     with pytest.raises(ValueError):
         load_split(name)
+
+
+# --- 4. T5.2 büro alanları (extra_cols) ---------------------------------------
+EXTRA = ["acc_open_past_24mths", "bc_util", "mths_since_last_delinq"]
+
+
+def make_df_bureau(n=400, seed=42, missing_share=0.3):
+    df = make_df(n=n, seed=seed)
+    rng = np.random.default_rng(seed + 100)
+    df["acc_open_past_24mths"] = rng.integers(0, 15, n).astype(float)
+    df["bc_util"] = rng.uniform(0, 100, n)
+    df["mths_since_last_delinq"] = np.where(rng.uniform(size=n) < missing_share, np.nan, rng.integers(1, 80, n))
+    return df
+
+
+def test_extra_cols_imputed_from_train_with_indicator():
+    A = make_df_bureau(seed=1)
+    B = make_df_bureau(seed=2, missing_share=0.9)
+    pipe = build_preprocessor(scale=False, min_frequency=5, extra_cols=EXTRA).fit(A.drop(columns="target"))
+    Z = pipe.transform(B.drop(columns="target"))
+    med = A["mths_since_last_delinq"].median()
+    filled = Z.loc[B["mths_since_last_delinq"].isna().to_numpy(), "mths_since_last_delinq"]
+    assert np.allclose(filled, med)                                 # B'nin değil A'nın medyanı
+    assert "missingindicator_mths_since_last_delinq" in Z.columns   # eğitimde eksiği olan sütuna gösterge
+    assert "missingindicator_bc_util" not in Z.columns              # eğitimde eksiği olmayana gösterge yok
+    assert not Z.isna().any().any()
+    assert not [c for c in pipe.get_feature_names_out() if is_leaky(c)]
+
+
+def test_extra_cols_required_and_whitelisted():
+    df = make_df_bureau().drop(columns="target")
+    with pytest.raises(KeyError):
+        build_preprocessor(min_frequency=5, extra_cols=EXTRA).fit(df.drop(columns="bc_util"))
+    with pytest.raises(ValueError):                                  # beyaz listede olmayan ek sütun
+        build_preprocessor(min_frequency=5, extra_cols=["tot_cur_bal"]).fit(df.assign(tot_cur_bal=1.0))
+
+
+def test_base_pipeline_ignores_bureau_columns():
+    """13 sütunlu hat büro sütunlarını görmezden gelir ve onlar olmadan da çalışır (eski modeller / arka uç)."""
+    df = make_df_bureau().drop(columns="target")
+    pipe = build_preprocessor(min_frequency=5).fit(df)
+    base_only = df.drop(columns=EXTRA)
+    pd.testing.assert_frame_equal(pipe.transform(df), pipe.transform(base_only))
+
+
+def test_old_pickles_without_extra_cols_still_work(tmp_path):
+    """T5.2 öncesi kaydedilmiş FeatureDeriver'da extra_cols özniteliği yoktur; yüklenince boş sayılmalı."""
+    df = make_df().drop(columns="target")
+    pipe = build_preprocessor(min_frequency=5).fit(df)
+    del pipe.named_steps["derive"].__dict__["extra_cols"]           # eski dosyayı taklit et
+    path = tmp_path / "old.joblib"
+    joblib.dump(pipe, path)
+    loaded = joblib.load(path)
+    assert loaded.named_steps["derive"].extra_cols == ()
+    pd.testing.assert_frame_equal(loaded.transform(df), build_preprocessor(min_frequency=5).fit(df).transform(df))
