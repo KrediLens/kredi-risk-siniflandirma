@@ -1,0 +1,415 @@
+{
+  "task": "T5.2 Ana modelin büro alanlarıyla yeniden eğitimi",
+  "git_commit": "b72876cf23145415692643ea8a2871549bb89ae5",
+  "versions": {
+    "sklearn": "1.9.1",
+    "lightgbm": "4.7.0"
+  },
+  "data": {
+    "n_train": 172988,
+    "n_valid": 162570,
+    "n_valid_A": 71955,
+    "n_valid_B": 90615,
+    "valid_A": "Ocak–Haziran 2014 (erken durdurma)",
+    "valid_B": "Temmuz–Aralık 2014 (değerlendirme)",
+    "test_set_opened": false
+  },
+  "setup": {
+    "max_trees": 2000,
+    "early_stopping_rounds": 100,
+    "early_stopping_set": "valid_A",
+    "n_jobs": 4,
+    "random_state": 42,
+    "n_boot": 1000,
+    "preprocessing": {
+      "scale": false,
+      "min_frequency": 200,
+      "extra_cols": [
+        "acc_open_past_24mths",
+        "bc_open_to_buy",
+        "mths_since_recent_bc",
+        "total_bc_limit",
+        "revol_bal",
+        "bc_util",
+        "avg_cur_bal",
+        "mo_sin_old_il_acct",
+        "tot_hi_cred_lim",
+        "mths_since_recent_inq",
+        "mo_sin_old_rev_tl_op",
+        "num_tl_op_past_12m",
+        "total_acc",
+        "num_il_tl",
+        "mo_sin_rcnt_tl",
+        "total_rev_hi_lim",
+        "total_bal_ex_mort",
+        "total_il_high_credit_limit",
+        "percent_bc_gt_75",
+        "mths_since_last_delinq"
+      ],
+      "extra_cols_imputation": "eğitim medyanı + eksiklik göstergesi"
+    }
+  },
+  "models": {
+    "lgbm_bureau20": {
+      "model": "lgbm",
+      "source": "T5.2",
+      "weighting": "unweighted",
+      "scale_pos_weight": 1.0,
+      "n_trees": 218,
+      "hit_max_trees": false,
+      "fit_seconds": 2.9,
+      "params": {
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 100,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "reg_lambda": 1.0
+      },
+      "n_input_columns": 33,
+      "input_columns": [
+        "loan_amnt",
+        "annual_inc",
+        "dti",
+        "emp_length",
+        "home_ownership",
+        "purpose",
+        "fico_range_low",
+        "fico_range_high",
+        "open_acc",
+        "delinq_2yrs",
+        "revol_util",
+        "inq_last_6mths",
+        "earliest_cr_line",
+        "acc_open_past_24mths",
+        "bc_open_to_buy",
+        "mths_since_recent_bc",
+        "total_bc_limit",
+        "revol_bal",
+        "bc_util",
+        "avg_cur_bal",
+        "mo_sin_old_il_acct",
+        "tot_hi_cred_lim",
+        "mths_since_recent_inq",
+        "mo_sin_old_rev_tl_op",
+        "num_tl_op_past_12m",
+        "total_acc",
+        "num_il_tl",
+        "mo_sin_rcnt_tl",
+        "total_rev_hi_lim",
+        "total_bal_ex_mort",
+        "total_il_high_credit_limit",
+        "percent_bc_gt_75",
+        "mths_since_last_delinq",
+        "issue_d"
+      ],
+      "n_model_features": 68,
+      "file": "models/artifacts/lgbm_bureau20.joblib"
+    },
+    "lgbm_unweighted": {
+      "model": "lgbm",
+      "source": "T4.1",
+      "file": "models/artifacts/lgbm_unweighted.joblib"
+    },
+    "lr": {
+      "model": "lr",
+      "source": "T3.2",
+      "file": "models/artifacts/baseline_logreg.joblib"
+    }
+  },
+  "metrics": {
+    "lgbm_bureau20": {
+      "train": {
+        "n": 172988,
+        "positive_rate": 0.12433232362938469,
+        "mean_pred": 0.12424705673507248,
+        "roc_auc": 0.7380830274513217,
+        "gini": 0.4761660549026434,
+        "ks": 0.34553418974567174,
+        "ks_threshold": 0.12661664530504568,
+        "brier": 0.09947389554139507,
+        "log_loss": 0.33640553351595265,
+        "ece": 0.017173893430169826
+      },
+      "valid": {
+        "n": 162570,
+        "positive_rate": 0.13726394783785445,
+        "mean_pred": 0.13246734953774764,
+        "roc_auc": 0.6792538647137649,
+        "gini": 0.35850772942752984,
+        "ks": 0.2604796457091738,
+        "ks_threshold": 0.12790835565027942,
+        "brier": 0.11276701853287513,
+        "log_loss": 0.3759615609182896,
+        "ece": 0.006670488300375231
+      },
+      "valid_A": {
+        "n": 71955,
+        "positive_rate": 0.13223542491835175,
+        "mean_pred": 0.12934283860555498,
+        "roc_auc": 0.6766200405778933,
+        "gini": 0.35324008115578653,
+        "ks": 0.2589403325879128,
+        "ks_threshold": 0.1374684190829552,
+        "brier": 0.10959004098892906,
+        "log_loss": 0.36814547282730786,
+        "ece": 0.005009367580769637
+      },
+      "valid_B": {
+        "n": 90615,
+        "positive_rate": 0.141256966285935,
+        "mean_pred": 0.13494844189691466,
+        "roc_auc": 0.6808200338944933,
+        "gini": 0.3616400677889866,
+        "ks": 0.26209165970571224,
+        "ks_threshold": 0.12790835565027942,
+        "brier": 0.11528977325532327,
+        "log_loss": 0.3821681119152172,
+        "ece": 0.008212111185286725
+      }
+    },
+    "lr": {
+      "train": {
+        "n": 172988,
+        "positive_rate": 0.12433232362938469,
+        "mean_pred": 0.4708208939067604,
+        "roc_auc": 0.6582341122854097,
+        "gini": 0.31646822457081947,
+        "ks": 0.22888890244854088,
+        "ks_threshold": 0.4862386338528467,
+        "brier": 0.2318351204651268,
+        "log_loss": 0.6541764570716758,
+        "ece": 0.3464885702773756
+      },
+      "valid": {
+        "n": 162570,
+        "positive_rate": 0.13726394783785445,
+        "mean_pred": 0.48567409371400594,
+        "roc_auc": 0.6507254587413935,
+        "gini": 0.3014509174827871,
+        "ks": 0.2197298312627381,
+        "ks_threshold": 0.5122038293388542,
+        "brier": 0.24199524817651824,
+        "log_loss": 0.6763102208150215,
+        "ece": 0.34841014587615143
+      },
+      "valid_A": {
+        "n": 71955,
+        "positive_rate": 0.13223542491835175,
+        "mean_pred": 0.48490048752137976,
+        "roc_auc": 0.6475154304727389,
+        "gini": 0.2950308609454777,
+        "ks": 0.21771898815821672,
+        "ks_threshold": 0.522632913942828,
+        "brier": 0.24210971202456746,
+        "log_loss": 0.6766091657942899,
+        "ece": 0.352665062603028
+      },
+      "valid_B": {
+        "n": 90615,
+        "positive_rate": 0.141256966285935,
+        "mean_pred": 0.4862883941453958,
+        "roc_auc": 0.6530432024272312,
+        "gini": 0.3060864048544625,
+        "ks": 0.2217565148509285,
+        "ks_threshold": 0.5122165750472345,
+        "brier": 0.24190435543043448,
+        "log_loss": 0.6760728364307225,
+        "ece": 0.34503142785946084
+      }
+    },
+    "lgbm_unweighted": {
+      "train": {
+        "n": 172988,
+        "positive_rate": 0.12433232362938469,
+        "mean_pred": 0.12428688716446559,
+        "roc_auc": 0.7077741904449896,
+        "gini": 0.41554838088997914,
+        "ks": 0.29744617719880845,
+        "ks_threshold": 0.12155371965767871,
+        "brier": 0.1020241618242853,
+        "log_loss": 0.3457103455691204,
+        "ece": 0.012215450404352905
+      },
+      "valid": {
+        "n": 162570,
+        "positive_rate": 0.13726394783785445,
+        "mean_pred": 0.13093411608494715,
+        "roc_auc": 0.656241199799862,
+        "gini": 0.3124823995997239,
+        "ks": 0.22671267603205975,
+        "ks_threshold": 0.1283079185163781,
+        "brier": 0.11420272469433376,
+        "log_loss": 0.38186470241112797,
+        "ece": 0.007022929101105697
+      },
+      "valid_A": {
+        "n": 71955,
+        "positive_rate": 0.13223542491835175,
+        "mean_pred": 0.1300040997792905,
+        "roc_auc": 0.653411264724803,
+        "gini": 0.3068225294496061,
+        "ks": 0.22313584572455974,
+        "ks_threshold": 0.12925051328299597,
+        "brier": 0.1109350579620416,
+        "log_loss": 0.37375581904001454,
+        "ece": 0.003799587472830043
+      },
+      "valid_B": {
+        "n": 90615,
+        "positive_rate": 0.141256966285935,
+        "mean_pred": 0.13167261769366012,
+        "roc_auc": 0.6581786518907023,
+        "gini": 0.3163573037814047,
+        "ks": 0.22953929693021907,
+        "ks_threshold": 0.12837093427084742,
+        "brier": 0.11679749332780597,
+        "log_loss": 0.38830375447721494,
+        "ece": 0.009647392315606474
+      }
+    }
+  },
+  "valid_B_bootstrap_ci": {
+    "lgbm_bureau20": {
+      "roc_auc": {
+        "value": 0.6808200338944933,
+        "ci_low": 0.6760841029391705,
+        "ci_high": 0.6852461548140902,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "ks": {
+        "value": 0.26209165970571224,
+        "ci_low": 0.2536379909032412,
+        "ci_high": 0.2714536139728052,
+        "n_boot": 1000,
+        "alpha": 0.05
+      }
+    },
+    "lr": {
+      "roc_auc": {
+        "value": 0.6530432024272312,
+        "ci_low": 0.6481195766745532,
+        "ci_high": 0.6578403900051316,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "ks": {
+        "value": 0.2217565148509285,
+        "ci_low": 0.21409498256943393,
+        "ci_high": 0.23114090358740022,
+        "n_boot": 1000,
+        "alpha": 0.05
+      }
+    },
+    "lgbm_unweighted": {
+      "roc_auc": {
+        "value": 0.6581786518907023,
+        "ci_low": 0.6533793270104192,
+        "ci_high": 0.6627856559340497,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "ks": {
+        "value": 0.22953929693021907,
+        "ci_low": 0.22178396981243595,
+        "ci_high": 0.2387336231389811,
+        "n_boot": 1000,
+        "alpha": 0.05
+      }
+    }
+  },
+  "valid_B_paired_diff_vs_lr": {
+    "lgbm_bureau20": {
+      "roc_auc": {
+        "value_1": 0.6808200338944933,
+        "value_2": 0.6530432024272312,
+        "diff": 0.027776831467262064,
+        "ci_low": 0.024696539617467386,
+        "ci_high": 0.030953586825850043,
+        "share_diff_le_0": 0.0,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "ks": {
+        "value_1": 0.26209165970571224,
+        "value_2": 0.2217565148509285,
+        "diff": 0.04033514485478373,
+        "ci_low": 0.0327470007231184,
+        "ci_high": 0.04750249896710538,
+        "share_diff_le_0": 0.0,
+        "n_boot": 1000,
+        "alpha": 0.05
+      }
+    },
+    "lgbm_unweighted": {
+      "roc_auc": {
+        "value_1": 0.6581786518907023,
+        "value_2": 0.6530432024272312,
+        "diff": 0.005135449463471109,
+        "ci_low": 0.003067556381840103,
+        "ci_high": 0.007212814830413197,
+        "share_diff_le_0": 0.0,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "ks": {
+        "value_1": 0.22953929693021907,
+        "value_2": 0.2217565148509285,
+        "diff": 0.007782782079290562,
+        "ci_low": 0.002191602609087226,
+        "ci_high": 0.013084416418690376,
+        "share_diff_le_0": 0.002,
+        "n_boot": 1000,
+        "alpha": 0.05
+      }
+    }
+  },
+  "valid_B_paired_diff_vs_current_main": {
+    "lgbm_bureau20": {
+      "roc_auc": {
+        "value_1": 0.6808200338944933,
+        "value_2": 0.6581786518907023,
+        "diff": 0.022641382003790955,
+        "ci_low": 0.0198323899140991,
+        "ci_high": 0.025447206135266028,
+        "share_diff_le_0": 0.0,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "ks": {
+        "value_1": 0.26209165970571224,
+        "value_2": 0.22953929693021907,
+        "diff": 0.03255236277549317,
+        "ci_low": 0.024918495193171332,
+        "ci_high": 0.0390856839127819,
+        "share_diff_le_0": 0.0,
+        "n_boot": 1000,
+        "alpha": 0.05
+      }
+    }
+  },
+  "main_model": {
+    "current": "lgbm_unweighted",
+    "selected": "lgbm_bureau20",
+    "changed": true,
+    "rule": "Yeni model, mevcut ana modeli yalnızca B ROC-AUC farkının %95 alt ucu > 0 ise geçer."
+  },
+  "consistency_with_analysis": {
+    "analysis_K20_valid_B_roc_auc": 0.6808200338944933,
+    "final_valid_B_roc_auc": 0.6808200338944933,
+    "note": "Analizde aynı 20 alan ayrı bir dönüştürücüyle eklenmişti; sütun sırası farklı olduğundan küçük sapma beklenir."
+  },
+  "notes": [
+    "Değişken kümesi seçimi A'da yapıldı, B'de teyit edildi; B ana model seçiminde de kullanıldığı için B ölçütleri hafif iyimserdir. Nihai ölçüm test kümesinde (T8.1).",
+    "Büro alanları 2012 ortasından önceki eğitim kredilerinde kayıtlı değildir; bu satırlarda eğitim medyanı ve eksiklik göstergesi kullanılır. Doğrulama ve test dönemlerinde alanlar doludur.",
+    "Arka uç: yeni model 33 ham girdi bekler; API şeması güncellenmeden bu dosyaya geçilmemelidir."
+  ],
+  "outputs": {
+    "comparison": "reports/tables/bureau_comparison.csv",
+    "importance": "reports/tables/bureau_feature_importance.csv",
+    "figure": "reports/figures/roc_bureau.png",
+    "model": "models/artifacts/lgbm_bureau20.joblib"
+  }
+}

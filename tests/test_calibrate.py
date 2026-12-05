@@ -93,7 +93,23 @@ def test_saved_object_reachable_by_backend(fitted_pipe, tmp_path: Path):
     assert calibrate.file_sha256(path) == calibrate.file_sha256(path)
 
 
-def test_script_does_not_touch_locked_data():
-    src = Path(calibrate.__file__).read_text(encoding="utf-8")
+def test_model_input_columns_reads_pipeline():
+    """Model kartındaki girdi listesi, modelin ön işleme adımından okunmalı (T5.2: 13 + 20 sütun)."""
+    from src.data.leakage import BASE_FEATURE_COLS, BUREAU_FEATURE_COLS
+    from src.models.preprocessing import build_preprocessor
+    base = Pipeline([("pre", build_preprocessor(scale=False)), ("clf", lgb.LGBMClassifier())])
+    bur = Pipeline([("pre", build_preprocessor(scale=False, extra_cols=BUREAU_FEATURE_COLS)),
+                    ("clf", lgb.LGBMClassifier())])
+    assert calibrate.model_input_columns(base) == list(BASE_FEATURE_COLS)
+    assert calibrate.model_input_columns(bur) == [*BASE_FEATURE_COLS, *BUREAU_FEATURE_COLS]
+    # Beklenmeyen yapı: temel listeye düşer
+    odd = Pipeline([("x", FunctionTransformer())])
+    assert calibrate.model_input_columns(odd) == list(BASE_FEATURE_COLS)
+
+
+@pytest.mark.parametrize("module_name", ["src.models.calibrate", "src.models.train_bureau"])
+def test_script_does_not_touch_locked_data(module_name):
+    import importlib
+    src = Path(importlib.import_module(module_name).__file__).read_text(encoding="utf-8")
     for bad in ("data/locked", "locked", "test_2015"):
         assert bad not in src
