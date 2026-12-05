@@ -42,6 +42,13 @@ test.describe("erişilebilirlik ve dar ekran", () => {
     await audit(page);
   });
 
+  test("başvuru geçmişi", async ({ page }) => {
+    await submitSample(page);
+    await page.goto("/gecmis");
+    await expect(page.getByRole("region", { name: "Başvuru geçmişi tablosu" })).toBeVisible();
+    await audit(page);
+  });
+
   test("model karşılaştırma", async ({ page }) => {
     await page.goto("/modeller");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

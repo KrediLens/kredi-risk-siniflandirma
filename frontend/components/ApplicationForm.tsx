@@ -16,7 +16,6 @@ import {
 } from "@/lib/applicationForm";
 import { clearDraft, parseDraft, readDraftRaw, readDraftVersion, saveDraft, subscribeDraftVersion } from "@/lib/formDraft";
 import { empLengthLabel, HOME_OWNERSHIP_LABELS, PURPOSE_LABELS } from "@/lib/labels";
-import { saveResult } from "@/lib/resultStore";
 import ErrorNotice from "./ErrorNotice";
 
 const LABELS: Record<FormField, string> = {
@@ -96,8 +95,8 @@ function FormBody({ initial }: { initial: FormValues }) {
     setSubmitting(true);
     try {
       const result = await api.predict(checked.application);
-      saveResult({ application: checked.application, result });
-      router.push(`/sonuc/${result.prediction_id}`);
+      if (result.application_id === null) throw new ApiError("Başvuru kaydedilemedi; sonuç açılamıyor.", 0, null);
+      router.push(`/sonuc/${result.application_id}`);
     } catch (e) {
       const error = e instanceof ApiError ? e : new ApiError("Beklenmeyen bir hata oluştu.", 0, null);
       const serverErrors: FormErrors = {};

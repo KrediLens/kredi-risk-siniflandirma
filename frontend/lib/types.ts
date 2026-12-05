@@ -63,7 +63,10 @@ export interface Explanation {
 }
 
 export interface PredictionResponse {
-  prediction_id: number;
+  /** Kayıt yazılmadıysa (save=false) boştur. */
+  prediction_id: number | null;
+  application_id: number | null;
+  saved: boolean;
   probability_default: number;
   risk_group: RiskGroup;
   model_version: string;
@@ -72,6 +75,58 @@ export interface PredictionResponse {
   thresholds_provisional: boolean;
   explanation: Explanation | null;
   created_at: string;
+}
+
+// ---- Başvuru geçmişi (GET /applications, GET /applications/{id}) ----
+export interface PredictionBrief {
+  prediction_id: number;
+  probability_default: number;
+  risk_group: RiskGroup;
+  model_version: string;
+  is_mock_model: boolean;
+  created_at: string;
+}
+
+export interface ApplicationListItem {
+  id: number;
+  created_at: string;
+  loan_amnt: number;
+  purpose: string;
+  annual_inc: number;
+  fico_range_low: number;
+  fico_range_high: number;
+  prediction: PredictionBrief | null;
+}
+
+export interface ApplicationList {
+  total: number;
+  limit: number;
+  offset: number;
+  items: ApplicationListItem[];
+}
+
+/** Kaydedilmiş başvurunun girdileri; application_date her zaman doludur. */
+export type StoredApplication = Omit<LoanApplication, "application_date"> & { application_date: string };
+
+export interface StoredPrediction {
+  prediction_id: number;
+  probability_default: number;
+  risk_group: RiskGroup;
+  model_version: string;
+  is_mock_model: boolean;
+  thresholds: Record<string, number>;
+  /** Kayıtla birlikte saklanmaz; arka uç bilemiyorsa null döner. */
+  thresholds_provisional: boolean | null;
+  explanation: Explanation | null;
+  created_at: string;
+}
+
+export interface ApplicationDetail {
+  id: number;
+  created_at: string;
+  request_id: string | null;
+  application: StoredApplication;
+  prediction: StoredPrediction | null;
 }
 
 // ---- Portföy özeti (GET /stats/summary) ----

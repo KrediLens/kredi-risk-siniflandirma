@@ -1,30 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { use, useMemo, useSyncExternalStore } from "react";
+import { use } from "react";
 import { formatDateTime, formatDay, formatDecimal, formatDollar, formatInteger, formatPercent } from "@/lib/format";
 import { empLengthLabel, HOME_OWNERSHIP_LABELS, PURPOSE_LABELS } from "@/lib/labels";
-import { clearDraft } from "@/lib/formDraft";
+import { formValuesFrom } from "@/lib/applicationForm";
+import { clearDraft, replaceDraft } from "@/lib/formDraft";
 import { RESULT_TERMS } from "@/lib/glossary";
-import { parseResult, readResultRaw } from "@/lib/resultStore";
-import type { LoanApplication } from "@/lib/types";
+import type { ApplicationDetail, HomeOwnership, Purpose, StoredApplication } from "@/lib/types";
+import { useApiData } from "@/lib/useApiData";
 import ExplanationSection from "./ExplanationSection";
 import Glossary from "./Glossary";
 import ModelWarnings from "./ModelWarnings";
 import PrintButton from "./PrintButton";
 import ProbabilityScale from "./ProbabilityScale";
 import RiskBadge from "./RiskBadge";
+import { EmptyState, ErrorState, LoadingState } from "./StateViews";
 
-const noopSubscribe = () => () => {};
-
-function applicationRows(a: LoanApplication): [string, string][] {
+function applicationRows(a: StoredApplication): [string, string][] {
   return [
     ["Kredi tutarı", formatDollar(a.loan_amnt)],
-    ["Kredi amacı", PURPOSE_LABELS[a.purpose]],
+    ["Kredi amacı", PURPOSE_LABELS[a.purpose as Purpose] ?? a.purpose],
     ["Yıllık gelir", formatDollar(a.annual_inc)],
     ["Borç/gelir oranı", `%${formatDecimal(a.dti)}`],
     ["Çalışma süresi", empLengthLabel(a.emp_length)],
-    ["Ev sahipliği durumu", HOME_OWNERSHIP_LABELS[a.home_ownership]],
+    ["Ev sahipliği durumu", HOME_OWNERSHIP_LABELS[a.home_ownership as HomeOwnership] ?? a.home_ownership],
     [
       "FICO puanı",
       a.fico_range_low === a.fico_range_high ? String(a.fico_range_low) : `${a.fico_range_low}–${a.fico_range_high}`,
@@ -37,37 +37,46 @@ function applicationRows(a: LoanApplication): [string, string][] {
   ];
 }
 
-export default function ResultView({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  // Sunucuda ve ilk çizimde null; tarayıcıda oturum deposundaki kayıt okunur.
-  const raw = useSyncExternalStore(
-    noopSubscribe,
-    () => readResultRaw(id),
-    () => undefined,
-  );
-  const stored = useMemo(() => parseResult(raw ?? null), [raw]);
-
-  if (raw === undefined) return <p className="text-muted">Sonuç yükleniyor…</p>;
-
-  if (!stored) {
-    return (
-      <div className="rounded-lg border border-line bg-surface p-6">
-        <h1 className="text-xl font-semibold">Sonuç bulunamadı</h1>
-        <p className="mt-2 max-w-2xl text-muted">
-          {id} numaralı sonuç bu tarayıcı oturumunda yok. Sonuçlar şimdilik yalnızca değerlendirmenin yapıldığı
-          sekmede görüntülenebilir.
-        </p>
-        <Link
-          href="/basvuru"
-          className="mt-4 inline-block rounded-md bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark"
-        >
+function NotFound({ id }: { id: string }) {
+  return (
+    <div className="rounded-lg border border-line bg-surface p-6">
+      <h1 className="text-xl font-semibold">Sonuç bulunamadı</h1>
+      <p className="mt-2 max-w-2xl text-muted">{id} numaralı başvuru kayıtlı değil.</p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Link href="/gecmis" className="rounded-md border border-line bg-surface px-4 py-2 font-medium hover:bg-canvas">
+          Başvuru geçmişi
+        </Link>
+        <Link href="/basvuru" className="rounded-md bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark">
           Yeni başvuru
         </Link>
       </div>
+    </div>
+  );
+}
+
+/** Sonuç, kayıtlı başvurudan okunur (GET /applications/{id}); bağlantı başka sekmede ve sonradan da açılır. */
+export default function ResultView({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const numeric = /^\d+$/.test(id);
+  const { data, error, loading, reload } = useApiData<ApplicationDetail>(numeric ? `/applications/${id}` : null);
+
+  if (!numeric || error?.status === 404) return <NotFound id={id} />;
+  if (error) return <ErrorState error={error} onRetry={reload} title="Sonuç alınamadı" />;
+  if (loading || !data) return <LoadingState label="Sonuç yükleniyor…" />;
+
+  const { application, prediction: result } = data;
+  if (!result) {
+    return (
+      <EmptyState title="Bu başvurunun kayıtlı bir tahmini yok">
+        <p>
+          {id} numaralı başvuru kayıtlı, ancak tahmini bulunmuyor.{" "}
+          <Link href="/basvuru" className="font-medium text-brand underline">
+            Yeni başvuru
+          </Link>
+        </p>
+      </EmptyState>
     );
   }
-
-  const { application, result } = stored;
   const low = result.thresholds.low;
   const high = result.thresholds.high;
 
@@ -76,7 +85,7 @@ export default function ResultView({ params }: { params: Promise<{ id: string }>
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Başvuru sonucu</h1>
         <p className="mt-1 text-sm text-muted">
-          Tahmin no {result.prediction_id} · {formatDateTime(result.created_at)} · Model: {result.model_version}
+          Başvuru no {data.id} · {formatDateTime(result.created_at)} · Model: {result.model_version}
         </p>
       </header>
 
@@ -121,12 +130,19 @@ export default function ResultView({ params }: { params: Promise<{ id: string }>
 
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         <PrintButton />
-        {/* Form değerleri bu sekmede saklanır: "düzenle" onları korur, "yeni başvuru" siler. */}
+        {/* "Düzenle" formu bu başvurunun değerleriyle açar; "yeni başvuru" boş form açar. */}
         <Link
           href="/basvuru"
+          onClick={() => replaceDraft(formValuesFrom(application))}
           className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
         >
           Bilgileri düzenle
+        </Link>
+        <Link
+          href="/gecmis"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
+        >
+          Başvuru geçmişi
         </Link>
         <Link
           href="/basvuru"

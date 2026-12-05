@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fillSample, submitSample } from "./helpers";
+import { fillSample, patchStoredResult, submitSample } from "./helpers";
 
 test.describe("tutar alanlarında binlik ayırıcı", () => {
   test("tutar odaktan çıkınca binlik ayırıcıyla yazılır ve sayı olarak gönderilir", async ({ page }) => {
@@ -82,7 +82,7 @@ test.describe("yazdırma görünümü", () => {
     await expect(page.getByText("Terimlerin açıklaması", { exact: true })).toBeHidden();
 
     await expect(page.getByText(new RegExp(`${result.risk_group} risk$`))).toBeVisible();
-    await expect(page.getByText(`Tahmin no ${result.prediction_id}`)).toBeVisible();
+    await expect(page.getByText(`Başvuru no ${result.application_id}`)).toBeVisible();
     await expect(page.getByRole("region", { name: "Girilen bilgiler" })).toBeVisible();
     await expect(page.getByText("onay ya da red kararı değildir").first()).toBeVisible();
     if (result.is_mock_model || result.thresholds_provisional) {
@@ -103,13 +103,12 @@ test.describe("yazdırma görünümü", () => {
   });
 
   test("beşten fazla etken varsa kalanlar yazdırmada açık basılır", async ({ page }) => {
-    await page.route("**/api/predict", async (route) => {
-      const response = await route.fetch();
-      const body = await response.json();
-      if (!body.explanation) return route.fulfill({ response, json: body });
-      const base = body.explanation.factors[0];
+    await patchStoredResult(page, (d) => {
+      const explanation = d.prediction?.explanation;
+      if (!d.prediction || !explanation) return d;
+      const base = explanation.factors[0];
       const factors = Array.from({ length: 8 }, (_, i) => ({ ...base, feature: `etken_${i}`, label: `Deneme etkeni ${i + 1}` }));
-      await route.fulfill({ response, json: { ...body, explanation: { ...body.explanation, factors } } });
+      return { ...d, prediction: { ...d.prediction, explanation: { ...explanation, factors } } };
     });
     const result = await submitSample(page);
     test.skip(!result.explanation, "arka uç gerekçe üretmedi");
