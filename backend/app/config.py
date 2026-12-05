@@ -43,7 +43,7 @@ class Settings:
     # Model ölçütleri dosyası (Tunahan'ın eğitim betiği üretir; GET /models/metrics)
     metrics_path: Path = field(
         default_factory=lambda: Path(
-            os.getenv("METRICS_PATH", str(PROJECT_ROOT / "reports" / "gbm_metrics.json"))
+            os.getenv("METRICS_PATH", str(PROJECT_ROOT / "reports" / "bureau_metrics.json"))
         )
     )
     low_threshold: float = field(default_factory=lambda: _env_float("RISK_LOW_THRESHOLD", PROVISIONAL_LOW_THRESHOLD))

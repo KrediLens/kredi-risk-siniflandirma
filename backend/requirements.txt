@@ -5,12 +5,15 @@ uvicorn[standard]>=0.30
 pydantic>=2.7
 sqlalchemy>=2.0
 psycopg[binary]>=3.1
-pandas>=2.1
-# Gerçek model (.joblib Pipeline) yüklemek için
-joblib>=1.3
-scikit-learn>=1.4
-lightgbm>=4.1
-xgboost>=2.0
+pandas==3.1.2
+numpy==2.5.5
+# Gerçek model (.joblib Pipeline) yüklemek için. Sürümler modelin kaydedildiği sürümlere SABİTTİR
+# (reports/calibration_metrics.json "versions"): joblib dosyası sürüme duyarlıdır ve kalibre model
+# scikit-learn >= 1.6 ister (FrozenEstimator). Model yeniden eğitilip kaydedilmeden yükseltmeyin.
+joblib==1.6.0
+scikit-learn==1.9.1
+lightgbm==4.7.0
+xgboost==3.4.1
 # Sınamalar
 pytest>=8
 httpx>=0.27

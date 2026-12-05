@@ -172,6 +172,16 @@ def test_metrics_active_model_matching(names, version, expected):
     assert MetricsStore._active_name(names, version) == expected
 
 
+def test_default_metrics_path_is_served(tmp_path, monkeypatch):
+    """Varsayılan METRICS_PATH depoda bulunan bir dosyayı gösterir ve uç nokta onu sunar."""
+    monkeypatch.delenv("METRICS_PATH", raising=False)
+    default = Settings().metrics_path
+    assert default == PROJECT_ROOT / "reports" / "bureau_metrics.json" and default.is_file()
+    with _client(tmp_path, metrics_path=default) as c:
+        body = c.get("/models/metrics").json()
+    assert body["source"] == "reports/bureau_metrics.json" and body["main_model"]["name"] == "lgbm_bureau20"
+
+
 def test_metrics_missing_file_returns_503(tmp_path):
     with _client(tmp_path) as c:
         r = c.get("/models/metrics")
