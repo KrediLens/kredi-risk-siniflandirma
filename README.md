@@ -77,6 +77,35 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+## Docker ile çalıştırma (web uygulaması)
+
+Üç servis tek komutla ayağa kalkar: PostgreSQL (`db`), FastAPI (`api`) ve Next.js (`web`).
+
+**Başlamadan önce:** kurulum Docker'a 4 GB bellek ayrılmış bir makinede denendi; daha azıyla denenmedi.
+İlk derleme, Python paketleri indirildiği için birkaç dakika sürer.
+
+```bash
+cp .env.example .env            # portları ya da parolayı değiştirmek isterseniz düzenleyin
+docker compose up --build       # arka planda çalıştırmak için: docker compose up --build -d --wait
+```
+
+| Adres | İçerik |
+|---|---|
+| http://localhost:3000 | Web uygulaması |
+| http://localhost:8000/docs | API belgeleri |
+
+- **Başlatma sırası:** `api`, veritabanı sağlık denetiminden geçince; `web`, API'nin `/health` yanıtı
+  veritabanını "ok" gösterince başlar.
+- **Model dosyası:** eğitilmiş model git'e girmez. Dosyayı `models/artifacts/` altına koyun; klasör `api`
+  konteynerine salt okunur bağlanır. Dosya yoksa API **sahte modelle** açılır ve arayüz bunu uyarı olarak gösterir.
+- **Adresler:** tarayıcı yalnızca web servisiyle konuşur; web servisi API'ye Compose ağı içinden
+  `http://api:8000` adresiyle ulaşır (`API_INTERNAL_URL`). Bu yüzden API'de CORS ayarı gerekmez.
+- **Veri:** başvurular `pgdata` adlı birimde tutulur ve `docker compose down` sonrasında kalır.
+  Sıfırlamak için: `docker compose down -v`.
+- **Konteynerde arka uç sınamaları:** `docker compose exec api python -m pytest backend/tests -q -p no:cacheprovider`
+
+Ön yüzü Docker olmadan geliştirmek için: [`frontend/README.md`](frontend/README.md).
+
 ## Veri hazırlama (İP 2)
 
 ```bash

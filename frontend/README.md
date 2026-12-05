@@ -17,6 +17,9 @@ npm run dev                    # http://localhost:3000
 
 Üretim derlemesi: `npm run build && npm start`. Denetimler: `npm run lint`, `npm run typecheck`.
 
+Docker ile üç servisin birlikte çalıştırılması depo kökündeki `README.md` dosyasında anlatılır
+(`frontend/Dockerfile`, çok aşamalı derleme; `next.config.ts` içindeki `output: "standalone"` bunun içindir).
+
 ## Arka uca erişim
 
 Tarayıcı arka uca doğrudan gitmez. İstekler aynı kökenli `/api/*` yoluna atılır; Next.js sunucusu bunları
