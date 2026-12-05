@@ -33,6 +33,8 @@ ve adres istek anında okunur.
 | `lib/api.ts` | API istemcisi ve hata türü |
 | `lib/types.ts` | Arka uç yanıt türleri |
 | `lib/nav.ts` | Gezinme çubuğundaki sayfalar |
+| `lib/useApiData.ts` | GET uç noktaları için yükleme / hata / yeniden deneme kancası |
+| `lib/risk.ts` | Risk grubu renkleri ve simgeleri (grafikler) |
 
 ## Sayfalar
 
@@ -41,6 +43,8 @@ ve adres istek anında okunur.
 | Ana sayfa | `/` | Hazır |
 | Yeni başvuru | `/basvuru` | Hazır |
 | Sonuç | `/sonuc/[id]` | Hazır (aşağıdaki nota bakın) |
+| Portföy paneli | `/portfoy` | Hazır |
+| Model karşılaştırma | `/modeller` | Hazır (doğrulama ölçütleri) |
 
 Sonuç sayfası `/predict` yanıtını tarayıcı oturumundan (sessionStorage) okur: arka uçta kayıtlı bir
 tahmini numarasıyla geri getiren uç nokta henüz yok. Bu yüzden sonuç yalnızca değerlendirmenin yapıldığı
