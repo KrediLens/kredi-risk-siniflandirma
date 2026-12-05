@@ -120,6 +120,38 @@ pytest tests/ -q
 Betik aynı girdiyle her çalıştırmada aynı çıktıyı üretir ve kayıt sayılarını `data/prep_summary.json`
 dosyasına yazar.
 
+## Tek komutla eğitim ve sınama
+
+`run_pipeline.sh`, depodaki eğitim betiklerini sırayla çalıştırır ve ardından sınamaları koşturur:
+veri hazırlama (gerekirse) → lojistik regresyon → XGBoost / LightGBM → Optuna araması ve ayarlı eğitim →
+ek büro değişkenleri → kalibrasyon → `tests/` ve `backend/tests/`.
+
+```bash
+./run_pipeline.sh plan     # hiçbir şey çalıştırmadan adımları ve eksik ön koşulları yazar
+./run_pipeline.sh          # hepsi
+./run_pipeline.sh train    # yalnızca eğitim adımları
+./run_pipeline.sh test     # yalnızca sınamalar (veri gerekmez)
+```
+
+| Değişken | Varsayılan | Anlamı |
+|---|---|---|
+| `PYTHON` | `.venv/bin/python`, yoksa `python3` | Kullanılacak yorumlayıcı (3.10 ya da üstü) |
+| `RAW` | `data/raw/accepted_2007_to_2018Q4.csv` | Ham Kaggle dosyası |
+| `TUNE` | `1` | `0`: Optuna araması ve ayarlı eğitim atlanır |
+| `TRIALS` | `10` | Model başına Optuna deneme sayısı |
+| `EXT_FEATURES` | `1` | `0`: ek büro değişkenleri atlanır, 13 değişkenli model kalibre edilir |
+| `N_BOOT` | `1000` | Güven aralıkları için yeniden örnekleme sayısı |
+| `N_JOBS` | `4` | Çekirdek sayısı |
+
+Örnek: `TRIALS=5 EXT_FEATURES=0 ./run_pipeline.sh train`
+
+- Betik ilk hatada durur. Her adımın çıktısı ve süre özeti `logs/pipeline_<zaman>/` altına yazılır (git'e girmez).
+- `data/processed/` hazırsa veri hazırlama, `data/interim/` hazırsa aday değişken çıkarma adımı atlanır;
+  ham dosya yalnızca bu iki adım için gerekir.
+- **Eğitim adımları `reports/` altındaki izlenen dosyaları yeniden üretir.** Çalıştırmadan sonra
+  `git status reports/` ile neyin değiştiğine bakın; istemediğiniz değişikliği commit'lemeyin.
+- Kilitli test kümesini (`data/locked/`) okuyan hiçbir adım yoktur.
+
 ## Değerlendirme ölçütleri
 
 ROC-AUC, KS istatistiği, Yüksek risk sınıfının duyarlılığı, Brier puanı, model ile kurum notu
