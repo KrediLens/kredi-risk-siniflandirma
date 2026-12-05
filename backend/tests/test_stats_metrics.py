@@ -125,6 +125,53 @@ def test_metrics_from_real_report_file(tmp_path):
     assert not any(m["is_active"] for m in body["models"])
 
 
+def test_metrics_gbm_file_has_no_new_fields(tmp_path):
+    """T4.1 dosyasında yeni alanlar boş kalır; eski yanıt aynen durur."""
+    with _client(tmp_path, metrics_path=REAL_METRICS) as c:
+        body = c.get("/models/metrics").json()
+    assert body["main_model"] is None
+    assert all(m["diff_vs_main"] is None and m["n_input_columns"] is None for m in body["models"])
+
+
+@pytest.mark.parametrize("fname", ["tuned_metrics.json", "bureau_metrics.json"])
+def test_metrics_from_later_report_files(tmp_path, fname):
+    """T5.1 ve T5.2 dosyaları: ana model "main_model" altından okunur, sayılar değiştirilmez."""
+    path = PROJECT_ROOT / "reports" / fname
+    src = json.loads(path.read_text(encoding="utf-8"))
+    with _client(tmp_path, metrics_path=path) as c:
+        r = c.get("/models/metrics")
+    assert r.status_code == 200
+    body = r.json()
+
+    assert body["source"] == f"reports/{fname}" and body["test_set_opened"] is False
+    by_name = {m["name"]: m for m in body["models"]}
+    assert set(by_name) == set(src["metrics"])
+    for name, sets in src["metrics"].items():
+        assert by_name[name]["metrics"]["valid_B"]["roc_auc"] == sets["valid_B"]["roc_auc"]
+        assert by_name[name]["diff_vs_main"] == src["valid_B_paired_diff_vs_current_main"].get(name)
+        assert by_name[name]["source_task"] == src["models"][name].get("source")
+        assert by_name[name]["n_input_columns"] == src["models"][name].get("n_input_columns")
+    assert body["main_model_candidate"] is None
+    assert body["main_model"]["name"] == src["main_model"]["selected"]
+    assert body["main_model"]["previous"] == src["main_model"]["current"]
+    assert body["main_model"]["changed"] == src["main_model"]["changed"]
+    assert body["main_model"]["name"] in by_name
+
+
+@pytest.mark.parametrize("names, version, expected", [
+    (["lr", "lgbm_bureau20"], "lgbm_bureau20", "lgbm_bureau20"),           # tam eşleşme
+    (["lr", "lgbm_bureau20"], "lgbm_bureau20_platt", "lgbm_bureau20"),     # kalibre sürüm temel modele bağlanır
+    (["lgbm", "lgbm_bureau20"], "lgbm_bureau20_platt", "lgbm_bureau20"),   # en uzun uyan ad
+    (["lr", "lgbm_bureau20"], "lgbm_bureau200", None),                     # ad yalnızca "_" sınırında eşleşir
+    (["lr", "lgbm_bureau20"], "mock-0", None),
+    (["lr", "lgbm_bureau20"], None, None),
+])
+def test_metrics_active_model_matching(names, version, expected):
+    from backend.app.metrics import MetricsStore
+
+    assert MetricsStore._active_name(names, version) == expected
+
+
 def test_metrics_missing_file_returns_503(tmp_path):
     with _client(tmp_path) as c:
         r = c.get("/models/metrics")

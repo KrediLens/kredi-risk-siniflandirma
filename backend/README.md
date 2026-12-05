@@ -10,7 +10,7 @@ Bu bir **iskelet**. Çalışan kısımlar:
 |---|---|
 | `GET /health` | Servis, veritabanı ve model durumu |
 | `GET /stats/summary` | Portföy özeti: risk grubu sayıları/payları, ortalama olasılıklar, günlük sayılar, model sürümü dağılımı. Süzgeçler: `start`, `end` (gün, UTC, dahil), `model_version`, `include_mock` |
-| `GET /models/metrics` | Tunahan'ın ölçüt dosyasındaki (`METRICS_PATH`, varsayılan `reports/gbm_metrics.json`) model ölçütleri; doğrulama B ROC-AUC'ye göre sıralı. Dosya yoksa **503** |
+| `GET /models/metrics` | Tunahan'ın ölçüt dosyasındaki (`METRICS_PATH`, varsayılan `reports/gbm_metrics.json`; `tuned_metrics.json` ve `bureau_metrics.json` da okunur) model ölçütleri; doğrulama B ROC-AUC'ye göre sıralı. Dosya yoksa **503** |
 | `POST /predict` | Başvuruyu alır; temerrüt olasılığını, risk grubunu ve Türkçe gerekçeyi döndürür; `applications` ve `predictions` tablolarına kaydeder |
 | `POST /predict?save=false` | Aynı hesabı yapar ama **veritabanına yazmaz** (simülatör için). Yanıtta `saved: false`, `prediction_id` ve `application_id` boş gelir; başvuru geçmişine ve portföy özetine girmez |
 | `GET /applications` | Kayıtlı başvurular, en yeniden eskiye; her biri son tahminiyle. Sayfalama: `limit` (1–200, varsayılan 50), `offset`. Yanıtta toplam kayıt sayısı (`total`) bulunur |

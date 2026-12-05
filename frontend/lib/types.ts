@@ -174,6 +174,9 @@ export interface ModelMetrics {
   metrics: Record<string, Record<string, number | null>>;
   ci: Record<string, IntervalEstimate> | null;
   diff_vs_lr: Record<string, DiffEstimate> | null;
+  diff_vs_main: Record<string, DiffEstimate> | null;
+  source_task: string | null;
+  n_input_columns: number | null;
   is_active: boolean;
 }
 
@@ -185,6 +188,8 @@ export interface ModelMetricsResponse {
   evaluation_set_description: string | null;
   test_set_opened: boolean;
   main_model_candidate: { name?: string; criterion?: string; note?: string } | null;
+  /** T5.1 sonrası ölçüt dosyalarında seçilen ana model; eski dosyalarda null. */
+  main_model: { name: string; previous: string | null; changed: boolean | null; rule: string | null; reason: string | null } | null;
   active_model_version: string | null;
   models: ModelMetrics[];
   notes: string[];

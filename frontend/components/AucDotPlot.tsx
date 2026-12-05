@@ -1,4 +1,4 @@
-import { modelLabel } from "@/lib/models";
+import { distinctModelLabels } from "@/lib/models";
 import type { ModelMetrics } from "@/lib/types";
 
 const f3 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -21,6 +21,7 @@ export default function AucDotPlot({ models, setKey }: { models: ModelMetrics[];
     .map((m) => ({ m, value: m.metrics[setKey]?.roc_auc ?? null, ci: m.ci?.roc_auc ?? null }))
     .filter((r): r is { m: ModelMetrics; value: number; ci: typeof r.ci } => r.value !== null);
   if (rows.length === 0) return null;
+  const labels = distinctModelLabels(models);
 
   const [lo, hi] = domain(rows.flatMap((r) => (r.ci ? [r.ci.ci_low, r.ci.ci_high, r.value] : [r.value])));
   const pos = (x: number) => `${((x - lo) / (hi - lo)) * 100}%`;
@@ -33,8 +34,8 @@ export default function AucDotPlot({ models, setKey }: { models: ModelMetrics[];
       <ul className="space-y-1">
         {rows.map(({ m, value, ci }) => {
           const text = ci
-            ? `${modelLabel(m)}: ROC-AUC ${f3.format(value)}, %95 aralık ${f3.format(ci.ci_low)}–${f3.format(ci.ci_high)}`
-            : `${modelLabel(m)}: ROC-AUC ${f3.format(value)}`;
+            ? `${labels.get(m.name)}: ROC-AUC ${f3.format(value)}, %95 aralık ${f3.format(ci.ci_low)}–${f3.format(ci.ci_high)}`
+            : `${labels.get(m.name)}: ROC-AUC ${f3.format(value)}`;
           return (
             <li
               key={m.name}
@@ -42,7 +43,7 @@ export default function AucDotPlot({ models, setKey }: { models: ModelMetrics[];
               className="grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-x-3 rounded py-1.5 hover:bg-canvas sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_3.5rem]"
             >
               {/* Dar ekranda ad kendi satırındadır; çubuk tam genişliği kullanır. */}
-              <span className="col-span-2 sm:col-span-1 sm:truncate">{modelLabel(m)}</span>
+              <span className="col-span-2 sm:col-span-1 sm:truncate">{labels.get(m.name)}</span>
               <span aria-hidden="true" className="relative mx-2 h-6">
                 {ticks.map((t) => (
                   <span key={t} className="absolute inset-y-0 w-px bg-[#e7e7e7]" style={{ left: pos(t) }} />
