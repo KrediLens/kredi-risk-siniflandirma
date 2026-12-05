@@ -72,6 +72,23 @@ Belgeler: http://localhost:8000/docs
 
 Bir PostgreSQL örneği gerekir (`DATABASE_URL`). Tablolar ilk açılışta otomatik oluşturulur.
 
+## Gösterim için tohum verisi
+
+```bash
+python -m backend.db.seed_demo                      # 60 yapay başvuru, son 14 güne yayılmış
+python -m backend.db.seed_demo --count 120 --days 30
+python -m backend.db.seed_demo --replace            # önceki tohum kayıtlarını silip yeniden ekle
+python -m backend.db.seed_demo --clear              # yalnızca tohum kayıtlarını sil
+docker compose exec api python -m backend.db.seed_demo   # Compose yığınında
+```
+
+- Başvurular betikte üretilir; gerçek kredi verisinden alınmaz, değer aralıkları gösterim için seçilmiştir.
+- Tahminler elle yazılmaz; her başvuru `/predict` ile aynı model servisinden geçer. Sahte model yüklüyse kayıtlar
+  `is_mock_model=true` olur ve portföy panelinde yalnızca "sahte model tahminlerini dahil et" ile görünür.
+- Tohum kayıtlarının `request_id` değeri `tohum-` ile başlar; `--replace` ve `--clear` yalnızca bunları siler.
+- Betik yeniden çalıştırılırsa kayıt eklemez (çift kayıt olmaz).
+- Tahminler betiğin çalıştığı andaki modelle üretilir; model değişince `--replace` ile yenileyin.
+
 ## Sınamalar
 
 ```bash
