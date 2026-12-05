@@ -98,7 +98,8 @@ Durum işaretleri: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti. Göre
   - Karar: dosyaya konan kalibratör yalnızca A'da uydurulan (2014 tamamında yeniden uydurulmaz). Seçilen: Platt → `models/artifacts/lgbm_unweighted_platt.joblib` + `models/artifacts/model_card.json` (eşiksiz; eşikler T5.3). Testler: `tests/test_calibrate.py`.
 
 ### Hafta 5 — İP 3 kapanış, İP 4 başlangıç
-- [ ] **T5.1** Hafif Optuna araması: model başına 10 deneme, 4 çekirdek, en çok 1.500 ağaç; en iyi parametrelerle yeniden eğit.
+- [x] **T5.1** Hafif Optuna araması: model başına 10 deneme, 4 çekirdek, en çok 1.500 ağaç; en iyi parametrelerle yeniden eğit.
+  - `src/models/train_tuned.py`, `reports/tuning/`, `reports/tuned_metrics.json`. Sonuç: ayarlı modeller B'de T4.1'den anlamlı farklı değil; kural gereği ana model `lgbm_unweighted` (+ Platt) kaldı, yeniden kalibrasyon gerekmedi.
 - [ ] **T5.2** Ek değişkenler: başvuru anında bilinen büro alanlarından aday seç (öneri: `total_acc`, `revol_bal`, `pub_rec`, `mths_since_last_record`; `open_acc` ve `revol_util` zaten temel kümede). Her aday için Bölüm 2'deki iki kontrol; `last_credit_pull_d` gibi kredi sonrası güncellenen alanlar elenir. Bileşimleri doğrulamada karşılaştır; ana modeli ve kalibrasyonu yenile.
 - [ ] **T5.3** Net kâr eğrisi ve eşikler → `src/evaluation/profit.py` *(ortak: Dila'yla; Tunahan'ın kısmı: eğri, eşik seçimi, grup tablosu, model kartı güncellemesi)*
   - Net kâr = kabul edilen sağlam kredilerin faiz geliri − kabul edilen batık kredilerin kaybı (1.000 $ anapara başına). Kayıp oranı varsayımı veriden ölçülür (batık kredilerde gerçekleşen kayıp; yalnızca değerlendirme dosyasından).

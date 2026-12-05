@@ -1,0 +1,21 @@
+{
+  "model": "lgbm",
+  "best_trial": 2,
+  "valid_A_roc_auc": 0.6544765539289763,
+  "weighting": "unweighted",
+  "scale_pos_weight": 1.0,
+  "n_trees": 289,
+  "hit_max_trees": false,
+  "params": {
+    "learning_rate": 0.03647316284911211,
+    "subsample": 0.645614570099021,
+    "colsample_bytree": 0.8059264473611898,
+    "reg_lambda": 0.02621087878265441,
+    "reg_alpha": 0.01474275315991467,
+    "num_leaves": 21,
+    "min_child_samples": 86,
+    "subsample_freq": 1
+  },
+  "n_trials_complete": 10,
+  "search_seconds": 51.8
+}

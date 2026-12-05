@@ -1,0 +1,216 @@
+{
+  "task": "T4.2 Optuna hiperparametre araması",
+  "git_commit": "c2f73b6943ffcfb3c6bc13e245134d72f5e27861",
+  "versions": {
+    "optuna": "5.1.0",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0"
+  },
+  "data": {
+    "n_train": 172988,
+    "n_valid_A": 71955,
+    "n_valid_B": 90615,
+    "valid_A": "Ocak–Haziran 2014 (erken durdurma ve Optuna amacı)",
+    "valid_B": "Temmuz–Aralık 2014 (bu betikte kullanılmadı)",
+    "test_set_opened": false
+  },
+  "setup": {
+    "sampler": "TPE",
+    "sampler_seed": 42,
+    "objective": "roc_auc",
+    "objective_set": "valid_A",
+    "direction": "maximize",
+    "n_trials_per_model": 10,
+    "timeout_seconds_per_model": null,
+    "max_trees": 1500,
+    "early_stopping_rounds": 100,
+    "early_stopping_set": "valid_A",
+    "n_jobs_model": 4,
+    "n_jobs_study": 1,
+    "random_state": 42,
+    "scale_pos_weight_ratio_train": 7.042960758787428,
+    "preprocessing": {
+      "scale": false,
+      "min_frequency": 200
+    }
+  },
+  "search_space": {
+    "xgb": {
+      "learning_rate": {
+        "type": "float",
+        "low": 0.01,
+        "high": 0.2,
+        "log": true
+      },
+      "subsample": {
+        "type": "float",
+        "low": 0.5,
+        "high": 1.0,
+        "log": false
+      },
+      "colsample_bytree": {
+        "type": "float",
+        "low": 0.5,
+        "high": 1.0,
+        "log": false
+      },
+      "reg_lambda": {
+        "type": "float",
+        "low": 0.01,
+        "high": 10.0,
+        "log": true
+      },
+      "reg_alpha": {
+        "type": "float",
+        "low": 0.001,
+        "high": 10.0,
+        "log": true
+      },
+      "max_depth": {
+        "type": "int",
+        "low": 2,
+        "high": 8,
+        "log": false
+      },
+      "min_child_weight": {
+        "type": "float",
+        "low": 1.0,
+        "high": 100.0,
+        "log": true
+      },
+      "gamma": {
+        "type": "float",
+        "low": 0.0,
+        "high": 5.0,
+        "log": false
+      },
+      "weighting": {
+        "type": "categorical",
+        "choices": [
+          "unweighted",
+          "weighted"
+        ]
+      },
+      "fixed": {
+        "tree_method": "hist"
+      }
+    },
+    "lgbm": {
+      "learning_rate": {
+        "type": "float",
+        "low": 0.01,
+        "high": 0.2,
+        "log": true
+      },
+      "subsample": {
+        "type": "float",
+        "low": 0.5,
+        "high": 1.0,
+        "log": false
+      },
+      "colsample_bytree": {
+        "type": "float",
+        "low": 0.5,
+        "high": 1.0,
+        "log": false
+      },
+      "reg_lambda": {
+        "type": "float",
+        "low": 0.01,
+        "high": 10.0,
+        "log": true
+      },
+      "reg_alpha": {
+        "type": "float",
+        "low": 0.001,
+        "high": 10.0,
+        "log": true
+      },
+      "num_leaves": {
+        "type": "int",
+        "low": 8,
+        "high": 128,
+        "log": true
+      },
+      "min_child_samples": {
+        "type": "int",
+        "low": 20,
+        "high": 500,
+        "log": true
+      },
+      "weighting": {
+        "type": "categorical",
+        "choices": [
+          "unweighted",
+          "weighted"
+        ]
+      },
+      "fixed": {
+        "subsample_freq": 1
+      }
+    }
+  },
+  "best": {
+    "xgb": {
+      "model": "xgb",
+      "best_trial": 3,
+      "valid_A_roc_auc": 0.6540207309474267,
+      "weighting": "unweighted",
+      "scale_pos_weight": 1.0,
+      "n_trees": 141,
+      "hit_max_trees": false,
+      "params": {
+        "learning_rate": 0.061721159481070736,
+        "subsample": 0.5852620618436457,
+        "colsample_bytree": 0.5325257964926398,
+        "reg_lambda": 7.025166339242156,
+        "reg_alpha": 7.2866537374910445,
+        "max_depth": 7,
+        "min_child_weight": 4.066563313514794,
+        "gamma": 0.48836057003191935,
+        "tree_method": "hist"
+      },
+      "n_trials_complete": 10,
+      "search_seconds": 145.5
+    },
+    "lgbm": {
+      "model": "lgbm",
+      "best_trial": 2,
+      "valid_A_roc_auc": 0.6544765539289763,
+      "weighting": "unweighted",
+      "scale_pos_weight": 1.0,
+      "n_trees": 289,
+      "hit_max_trees": false,
+      "params": {
+        "learning_rate": 0.03647316284911211,
+        "subsample": 0.645614570099021,
+        "colsample_bytree": 0.8059264473611898,
+        "reg_lambda": 0.02621087878265441,
+        "reg_alpha": 0.01474275315991467,
+        "num_leaves": 21,
+        "min_child_samples": 86,
+        "subsample_freq": 1
+      },
+      "n_trials_complete": 10,
+      "search_seconds": 51.8
+    }
+  },
+  "total_seconds": 197.8,
+  "notes": [
+    "Amaç değeri, ağaç sayısının da seçildiği A parçasında ölçüldüğü için iyimserdir; ayarlı modelin T4.1 modeliyle karşılaştırması B parçasında yapılmalıdır (T5.1).",
+    "Bu betik model dosyası yazmaz; en iyi parametrelerle yeniden eğitim T5.1'dedir."
+  ],
+  "outputs": {
+    "xgb": {
+      "trials": "xgb_trials.csv",
+      "best": "xgb_best.json",
+      "figure": "xgb_history.png"
+    },
+    "lgbm": {
+      "trials": "lgbm_trials.csv",
+      "best": "lgbm_best.json",
+      "figure": "lgbm_history.png"
+    }
+  }
+}

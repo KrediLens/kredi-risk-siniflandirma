@@ -47,6 +47,8 @@ VARIANT_LABELS = {"raw": "Ham (kalibrasyonsuz)", "platt": "Platt (A'da uydurulmu
                   "isotonic": "İzotonik (A'da uydurulmuş)"}
 VARIANT_COLORS = {"raw": "#898781", "platt": "#2a78d6", "isotonic": "#eb6834"}
 GBM_METRICS_PATH = REPORTS / "gbm_metrics.json"
+TUNED_METRICS_PATH = REPORTS / "tuned_metrics.json"
+METRICS_SOURCES = [GBM_METRICS_PATH, TUNED_METRICS_PATH]   # T4.1 ve T5.1 modelleri
 MODEL_CARD_MD = REPORTS.parent / "docs" / "model_karti.md"
 MODEL_CARD_JSON = ART_DIR / "model_card.json"
 SANITY_TOL = 1e-6   # yüklenen modelin B ROC-AUC'si T4.1 kaydıyla bu kadar uyuşmalı
@@ -71,17 +73,39 @@ def select_variant(metrics_b: dict[str, dict], candidates=("platt", "isotonic"))
 
 
 def check_against_t41(name: str, auc_b: float) -> dict:
-    """Yüklenen model dosyasının T4.1'de ölçülen modelle aynı olduğunu B ROC-AUC'sinden denetler."""
-    if not GBM_METRICS_PATH.exists():
-        return {"checked": False, "reason": "reports/gbm_metrics.json yok"}
-    rec = json.loads(GBM_METRICS_PATH.read_text(encoding="utf-8"))
-    ref = rec.get("metrics", {}).get(name, {}).get("valid_B", {}).get("roc_auc")
-    if ref is None:
-        return {"checked": False, "reason": f"gbm_metrics.json içinde {name} yok"}
-    if abs(ref - auc_b) > SANITY_TOL:
-        raise RuntimeError(f"{name}: yüklenen modelin B ROC-AUC'si ({auc_b:.6f}) T4.1 kaydıyla "
-                           f"({ref:.6f}) uyuşmuyor; model dosyası değişmiş olabilir.")
-    return {"checked": True, "t41_valid_B_roc_auc": ref, "recomputed": auc_b, "tolerance": SANITY_TOL}
+    """Yüklenen model dosyasının eğitim betiğinin (T4.1 ya da T5.1) ölçtüğü modelle aynı olduğunu
+    B ROC-AUC'sinden denetler."""
+    for src in METRICS_SOURCES:
+        if not src.exists():
+            continue
+        rec = json.loads(src.read_text(encoding="utf-8"))
+        ref = rec.get("metrics", {}).get(name, {}).get("valid_B", {}).get("roc_auc")
+        if ref is None:
+            continue
+        if abs(ref - auc_b) > SANITY_TOL:
+            raise RuntimeError(f"{name}: yüklenen modelin B ROC-AUC'si ({auc_b:.6f}) {src.name} kaydıyla "
+                               f"({ref:.6f}) uyuşmuyor; model dosyası değişmiş olabilir.")
+        return {"checked": True, "source": src.name, "recorded_valid_B_roc_auc": ref, "recomputed": auc_b,
+                "tolerance": SANITY_TOL}
+    return {"checked": False, "reason": f"{name} ölçüt dosyalarında bulunamadı"}
+
+
+def tuning_summary_note() -> str:
+    """T5.1 sonucunu (varsa) model kartı için tek cümleyle özetler; sayılar tuned_metrics.json'dan."""
+    if not TUNED_METRICS_PATH.exists():
+        return "Optuna araması (T4.2 betiği) henüz koşulmadı; koşu T5.1'de."
+    t = json.loads(TUNED_METRICS_PATH.read_text(encoding="utf-8"))
+    mm = t["main_model"]
+    parts = []
+    for n, d in t.get("valid_B_paired_diff_tuned_vs_t41", {}).items():
+        r = d["roc_auc"]
+        parts.append(f"`{n}` − T4.1 karşılığı {tr_num(r['diff'], 4)} [{tr_num(r['ci_low'], 4)}; "
+                     f"{tr_num(r['ci_high'], 4)}]")
+    trials = t.get("setup", {}).get("tuning_summary", "reports/tuning/tuning_summary.json")
+    return (f"T5.1 Optuna araması (model başına 10 deneme; `{trials}`) koşuldu. B ROC-AUC farkları: "
+            f"{'; '.join(parts)}. Kural (ayarlı model ancak %95 alt uç > 0 ise geçer) sonucu ana model: "
+            f"`{mm['selected']}`{' (değişmedi)' if not mm['changed'] else ' (değişti)'}. "
+            "Kaynak: `reports/tuned_metrics.json`.")
 
 
 def file_sha256(path: Path) -> str:
@@ -187,9 +211,10 @@ Girdiler (`src/data/leakage.py` FEATURE_COLS): {', '.join(f'`{c}`' for c in rep[
 
 ## 4. Model
 - Ön işleme: T3.1 hattı (`src/models/preprocessing.py`), ölçekleme kapalı; parametreler yalnızca eğitimden.
-- Sınıflandırıcı: `{base}`, sabit parametreler ({params}); ağaç sayısı {gbm.get('n_trees')} (A'da erken durdurma).
+- Sınıflandırıcı: `{base}`, {'Optuna ile seçilmiş' if gbm.get('source') == 'T5.1' else 'sabit'} parametreler ({params}); ağaç sayısı {gbm.get('n_trees')} (A'da erken durdurma).
 - Temel model, T4.1'de dört ağaç modeli arasından **doğrulama B ROC-AUC'sine göre** aday seçilmiştir; B bu
-  açıdan seçime bir kez girmiştir. Optuna araması (T4.2 betiği) henüz koşulmadı; koşu T5.1'de.
+  açıdan seçime bir kez girmiştir.
+- {rep['tuning_note']}
 
 ## 5. Kalibrasyon sonuçları (doğrulama B, {_int(rep['data']['n_valid_B'])} kayıt)
 | Olasılık | ROC-AUC | KS | Brier | Log kayıp | ECE (eşit genişlik) | ECE (eşit sayı) | Ort. tahmin |
@@ -280,8 +305,11 @@ def main(model_name: str, n_boot: int) -> None:
     plot_reliability(rel, probs["raw"]["valid_B"], float(y_b.mean()), FIG_DIR / "reliability.png")
 
     gbm_info = {}
-    if GBM_METRICS_PATH.exists():
-        gbm_info = json.loads(GBM_METRICS_PATH.read_text(encoding="utf-8")).get("models", {}).get(model_name, {})
+    for src in METRICS_SOURCES:
+        if src.exists():
+            found = json.loads(src.read_text(encoding="utf-8")).get("models", {}).get(model_name) or {}
+            gbm_info = {**found, **gbm_info}       # önceki (ayrıntılı) kaynağın alanları korunur
+    tuning_note = tuning_summary_note()
 
     mb = metrics["valid_B"]
     notes = [
@@ -332,6 +360,7 @@ def main(model_name: str, n_boot: int) -> None:
         "base_model": model_name,
         "base_model_file": f"models/artifacts/{model_name}.joblib",
         "base_model_info": gbm_info,
+        "tuning_note": tuning_note,
         "base_model_sanity_check": sanity,
         "metrics": metrics,
         "valid_B_paired_diff": diffs,
