@@ -97,7 +97,9 @@ class Explanation(BaseModel):
 
 
 class PredictionResponse(BaseModel):
-    prediction_id: int
+    prediction_id: Optional[int] = Field(..., description="Kayıtlı tahminin numarası; kayıt yazılmadıysa boş")
+    application_id: Optional[int] = Field(None, description="Kayıtlı başvurunun numarası; kayıt yazılmadıysa boş")
+    saved: bool = Field(True, description="Başvuru ve tahmin veritabanına yazıldı mı (save=false ise hayır)")
     probability_default: float = Field(..., description="Temerrüt olasılığı (0–1)")
     risk_group: RiskGroup
     model_version: str
@@ -106,6 +108,77 @@ class PredictionResponse(BaseModel):
     thresholds_provisional: bool
     explanation: Optional[Explanation] = Field(None, description="Gerekçe; üretilemezse boş")
     created_at: datetime
+
+
+# ---------------------------------------------------------------------------
+# Başvuru geçmişi
+# ---------------------------------------------------------------------------
+class PredictionBrief(BaseModel):
+    prediction_id: int
+    probability_default: float
+    risk_group: RiskGroup
+    model_version: str
+    is_mock_model: bool
+    created_at: datetime
+
+
+class ApplicationListItem(BaseModel):
+    id: int
+    created_at: datetime
+    loan_amnt: float
+    purpose: str
+    annual_inc: float
+    fico_range_low: int
+    fico_range_high: int
+    prediction: Optional[PredictionBrief] = Field(None, description="Başvurunun son tahmini")
+
+
+class ApplicationList(BaseModel):
+    total: int = Field(..., description="Kayıtlı başvuru sayısı (sayfalamadan bağımsız)")
+    limit: int
+    offset: int
+    items: list[ApplicationListItem] = Field(..., description="En yeniden eskiye")
+
+
+class StoredApplication(BaseModel):
+    """Kaydedilmiş başvurunun girdileri (LoanApplication alanları; application_date her zaman doludur)."""
+
+    loan_amnt: float
+    annual_inc: float
+    dti: float
+    emp_length: Optional[int] = None
+    home_ownership: str
+    purpose: str
+    fico_range_low: int
+    fico_range_high: int
+    open_acc: int
+    delinq_2yrs: int
+    revol_util: Optional[float] = None
+    inq_last_6mths: int
+    earliest_cr_line: date
+    application_date: date
+
+
+class StoredPrediction(BaseModel):
+    prediction_id: int
+    probability_default: float
+    risk_group: RiskGroup
+    model_version: str
+    is_mock_model: bool
+    thresholds: dict[str, float]
+    thresholds_provisional: Optional[bool] = Field(
+        None, description="Eşikler geçici mi; kayıtla birlikte saklanmadığı için bilinmiyorsa boş"
+    )
+    explanation: Optional[Explanation] = None
+    created_at: datetime
+
+
+class ApplicationDetail(BaseModel):
+    id: int
+    created_at: datetime
+    request_id: Optional[str] = None
+    application: StoredApplication
+    prediction: Optional[StoredPrediction] = Field(None, description="Başvurunun son tahmini")
 
 
 class HealthResponse(BaseModel):

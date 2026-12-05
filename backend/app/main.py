@@ -8,13 +8,16 @@ Uç noktalar:
     GET  /stats/summary   portföy özeti (risk grubu dağılımı, günlük sayılar)
     GET  /models/metrics  model ölçütleri (Tunahan'ın reports/gbm_metrics.json dosyasından)
     POST /predict         başvuruyu alır, temerrüt olasılığı + risk grubu + Türkçe gerekçe döndürür ve kaydeder
+                          (?save=false: kaydetmeden yalnızca hesaplar)
+    GET  /applications        kayıtlı başvurular, en yeniden eskiye (limit, offset)
+    GET  /applications/{id}   tek başvurunun girdileri ve son tahmini
 """
 from __future__ import annotations
 
 import logging
 import uuid
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime, timezone
 
 from typing import Optional
 
@@ -25,9 +28,11 @@ from sqlalchemy.orm import Session
 
 from .config import Settings, get_settings
 from .db import Application, Prediction, init_db, make_engine, make_session_factory
+from .history import get_application, list_applications
 from .metrics import MetricsStore, MetricsUnavailable
 from .model_service import ModelService
-from .schemas import HealthResponse, LoanApplication, ModelMetricsResponse, PredictionResponse, StatsSummary
+from .schemas import (ApplicationDetail, ApplicationList, HealthResponse, LoanApplication, ModelMetricsResponse,
+                      PredictionResponse, StatsSummary)
 from .stats import portfolio_summary
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -87,13 +92,36 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
         )
 
     @app.post("/predict", response_model=PredictionResponse)
-    def predict(payload: LoanApplication, request: Request, db: Session = Depends(get_db)):
+    def predict(
+        payload: LoanApplication,
+        request: Request,
+        db: Session = Depends(get_db),
+        save: bool = Query(True, description="false: tahmin ve gerekçe üretilir, veritabanına yazılmaz (simülatör)"),
+    ):
         model: ModelService = request.app.state.model
         app_date = payload.application_date or date.today()
         if payload.earliest_cr_line > app_date:
             raise HTTPException(status_code=422, detail="earliest_cr_line başvuru tarihinden sonra olamaz")
 
         prob, group, explanation = model.predict(payload, app_date)
+
+        if not save:
+            # Kayıtsız kip: simülatörün denemeleri başvuru geçmişine ve portföy özetine girmez.
+            log.info("request_id=%s kayıtsız tahmin p=%.4f grup=%s model=%s",
+                     request.state.request_id, prob, group, model.version)
+            return PredictionResponse(
+                prediction_id=None,
+                application_id=None,
+                saved=False,
+                probability_default=prob,
+                risk_group=group,
+                model_version=model.version,
+                is_mock_model=model.is_mock,
+                thresholds=model.thresholds.as_dict(),
+                thresholds_provisional=model.thresholds.provisional,
+                explanation=explanation,
+                created_at=datetime.now(timezone.utc),
+            )
 
         application = Application(
             request_id=request.state.request_id,
@@ -118,6 +146,8 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
 
         return PredictionResponse(
             prediction_id=pred.id,
+            application_id=application.id,
+            saved=True,
             probability_default=prob,
             risk_group=group,
             model_version=model.version,
@@ -127,6 +157,21 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
             explanation=explanation,
             created_at=pred.created_at,
         )
+
+    @app.get("/applications", response_model=ApplicationList)
+    def applications_list(
+        db: Session = Depends(get_db),
+        limit: int = Query(50, ge=1, le=200, description="Sayfadaki kayıt sayısı"),
+        offset: int = Query(0, ge=0, description="Atlanacak kayıt sayısı"),
+    ):
+        return list_applications(db, limit, offset)
+
+    @app.get("/applications/{application_id}", response_model=ApplicationDetail)
+    def applications_detail(application_id: int, request: Request, db: Session = Depends(get_db)):
+        detail = get_application(db, application_id, request.app.state.model)
+        if detail is None:
+            raise HTTPException(status_code=404, detail="Başvuru bulunamadı")
+        return detail
 
     @app.get("/stats/summary", response_model=StatsSummary)
     def stats_summary(
