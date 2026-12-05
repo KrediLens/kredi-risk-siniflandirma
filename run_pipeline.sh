@@ -15,8 +15,9 @@
 #   N_BOOT        yeniden örnekleme sayısı            (varsayılan: 1000)
 #   N_JOBS        çekirdek sayısı                     (varsayılan: 4)
 #
-# Betik yalnızca depodaki eğitim betiklerini sırayla çağırır; kendisi veri okumaz. Kilitli test kümesini
-# (data/locked/) okuyan hiçbir adım yoktur. İlk hatada durur.
+# Betik yalnızca depodaki eğitim betiklerini sırayla çağırır; kendisi veri satırı okumaz (yalnızca işlenmiş
+# dosyaların sütun adlarına bakar). Kilitli test kümesini (data/locked/) okuyan hiçbir adım yoktur.
+# İlk hatada durur.
 #
 # DİKKAT: eğitim adımları reports/ altındaki ölçüt dosyalarını, tabloları ve şekilleri YENİDEN ÜRETİR.
 # Bu dosyalar depoda izlenir; çalıştırmadan sonra `git status reports/` ile neyin değiştiğine bakın.
@@ -94,6 +95,27 @@ fi
 if [ "$NEED_PREP" = "1" ] || [ "$NEED_CANDIDATES" = "1" ]; then
   if [ ! -f "$RAW" ]; then
     PROBLEMS+=("Ham veri yok: $RAW (Kaggle dosyasını buraya koyun ya da RAW değişkeniyle yolunu verin)")
+  fi
+fi
+
+# Eski işlenmiş veri: büro sütunları eklenmeden önce hazırlanmış dosyalar varsa veri hazırlama atlanır ve
+# büro modeli adımı saatler sonra hata verir. Yalnızca dosyanın sütun adları okunur; satır okunmaz.
+if [ "$MODE" != "test" ] && [ "$EXT_FEATURES" = "1" ] && [ "$NEED_PREP" = "0" ] && command -v "$PYTHON" >/dev/null 2>&1; then
+  set +e
+  MISSING_COLS=$("$PYTHON" - "$TRAIN_FILE" "$VALID_FILE" <<'PY' 2>/dev/null
+import sys
+import pyarrow.parquet as pq
+from src.data.leakage import BUREAU_FEATURE_COLS
+missing = sorted({c for path in sys.argv[1:] for c in BUREAU_FEATURE_COLS if c not in pq.read_schema(path).names})
+print(", ".join(missing))
+PY
+  )
+  SCHEMA_STATUS=$?
+  set -e
+  if [ "$SCHEMA_STATUS" -ne 0 ]; then
+    echo "  Uyarı: işlenmiş verinin sütunları denetlenemedi (pyarrow kurulu mu?); devam ediliyor." >&2
+  elif [ -n "$MISSING_COLS" ]; then
+    PROBLEMS+=("data/processed/ eski: büro sütunları yok ($MISSING_COLS). Eski dosyaları kendiniz kaldırıp ham veriyle yeniden çalıştırın ya da EXT_FEATURES=0 verin. Betik veri silmez.")
   fi
 fi
 
