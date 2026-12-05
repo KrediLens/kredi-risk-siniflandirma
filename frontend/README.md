@@ -62,6 +62,7 @@ E2E_BASE_URL=http://sunucu:3000 npm run e2e   # başka bir adrese karşı
 | `modeller.spec.ts` | Tablodaki sayıların ölçüt uç noktasıyla eşleşmesi, 503 durumu |
 | `erisilebilirlik.spec.ts` | Her sayfada axe taraması (WCAG 2.2 AA) ve yatay taşma denetimi |
 | `gecmis.spec.ts` | Yeni başvurunun geçmişte görünmesi, sonucun başka sekmede açılması, düzenleme, sayfalama, boş ve hata durumları |
+| `simulator.spec.ts` | Değer değişince sonucun ve karşılaştırmanın güncellenmesi, kayıtsız kip, tek istek (gecikme), geri alma, geçersiz değer, kayıtlı başvurudan açılış, hata |
 | `iyilestirmeler.spec.ts` | Binlik ayırıcı, form değerlerinin korunması, yazdırma görünümü, terim açıklamaları, 404 sayfası |
 
 - Senaryoları Compose yığınına (PostgreSQL) karşı çalıştırın. Arka uç yerelde SQLite ile çalışırken koşut
@@ -81,6 +82,7 @@ E2E_BASE_URL=http://sunucu:3000 npm run e2e   # başka bir adrese karşı
 | Yeni başvuru | `/basvuru` | Hazır |
 | Sonuç | `/sonuc/[id]` | Hazır; `id` başvuru numarasıdır |
 | Başvuru geçmişi | `/gecmis` | Hazır |
+| Senaryo simülatörü | `/simulator` | Hazır; `?basvuru=<no>` ile kayıtlı bir başvurudan başlar |
 | Portföy paneli | `/portfoy` | Hazır |
 | Model karşılaştırma | `/modeller` | Hazır (doğrulama ölçütleri) |
 
@@ -90,6 +92,12 @@ sonradan da açılır. Eşiklerin geçici olup olmadığı kayıtla saklanmadı�
 
 Başvuru geçmişi sayfası `GET /applications` uç noktasını 20'şerli sayfalarla okur. Simülatörün kayıtsız
 tahminleri (`save=false`) geçmişte görünmez.
+
+Simülatör, bir başvurunun değerlerini kaydırıcı ya da sayı kutusuyla değiştirir ve sonucu başlangıçla
+karşılaştırır. İstekler `POST /predict?save=false` ile gider; hiçbir şey kaydedilmez. Son değişiklikten 300 ms
+sonra tek istek atılır, yeni değişiklik önceki isteği iptal eder. Kaydırıcı aralıkları gezinmek içindir;
+sayı kutusu arka ucun kabul ettiği sınırlara kadar değer alır. Kayıtlı başvurudan açıldığında başvuru tarihi
+korunur, bu yüzden başlangıç sonucu kayıtlı sonuçla aynıdır.
 
 Form değerleri sekme oturumunda saklanır (sessionStorage): sayfa yenilendiğinde ya da sonuç sayfasından
 "Bilgileri düzenle" ile dönüldüğünde o başvurunun değerleriyle açılır; "Temizle" ve sonuç sayfasındaki "Yeni başvuru" siler.
