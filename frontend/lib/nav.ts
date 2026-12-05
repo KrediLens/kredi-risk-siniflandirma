@@ -7,4 +7,6 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Ana sayfa" },
   { href: "/basvuru", label: "Yeni başvuru" },
+  { href: "/portfoy", label: "Portföy paneli" },
+  { href: "/modeller", label: "Model karşılaştırma" },
 ];

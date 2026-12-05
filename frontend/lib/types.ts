@@ -73,3 +73,64 @@ export interface PredictionResponse {
   explanation: Explanation | null;
   created_at: string;
 }
+
+// ---- Portföy özeti (GET /stats/summary) ----
+export interface GroupStats {
+  risk_group: RiskGroup;
+  count: number;
+  share: number;
+  mean_probability: number | null;
+}
+
+export interface DailyCounts {
+  date: string;
+  total: number;
+  counts: Record<string, number>;
+}
+
+export interface StatsSummary {
+  filters: { start: string | null; end: string | null; model_version: string | null; include_mock: boolean };
+  total: number;
+  mock_predictions: number;
+  mean_probability: number | null;
+  groups: GroupStats[];
+  daily: DailyCounts[];
+  by_model_version: Record<string, number>;
+}
+
+// ---- Model ölçütleri (GET /models/metrics) ----
+export interface IntervalEstimate {
+  value: number;
+  ci_low: number;
+  ci_high: number;
+}
+
+export interface DiffEstimate {
+  diff: number;
+  ci_low: number;
+  ci_high: number;
+}
+
+export interface ModelMetrics {
+  name: string;
+  family: string;
+  weighting: string | null;
+  n_trees: number | null;
+  metrics: Record<string, Record<string, number | null>>;
+  ci: Record<string, IntervalEstimate> | null;
+  diff_vs_lr: Record<string, DiffEstimate> | null;
+  is_active: boolean;
+}
+
+export interface ModelMetricsResponse {
+  source: string;
+  task: string | null;
+  git_commit: string | null;
+  evaluation_set: string;
+  evaluation_set_description: string | null;
+  test_set_opened: boolean;
+  main_model_candidate: { name?: string; criterion?: string; note?: string } | null;
+  active_model_version: string | null;
+  models: ModelMetrics[];
+  notes: string[];
+}
