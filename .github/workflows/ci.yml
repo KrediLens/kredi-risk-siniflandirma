@@ -1,10 +1,11 @@
-# KrediLens sürekli bütünleştirme akışı — ön yüz kısmı.
+# KrediLens sürekli bütünleştirme akışı.
 #
 #   on-yuz     : lint, tür denetimi, üretim derlemesi
 #   uctan-uca  : üç servisli Compose yığını (PostgreSQL + API + web) ayağa kaldırılır ve Playwright
 #                senaryoları ona karşı koşturulur. Model dosyası depoda olmadığı için API sahte modelle açılır.
 #
-# Arka uç ve model sınamaları (pytest) için iş burada YOK; ortak görevin o kısmı ayrıca eklenecek.
+#   python     : arka uç sınamaları (backend/tests) ve model sınamaları (tests/), pytest ile.
+#                Veri ve model dosyası gerektirmez; arka uç sınamaları SQLite ve sahte modelle koşar.
 # Depo özel olduğu için dakikalar kotadan düşer: akış yalnızca ilgili dosyalar değişince çalışır ve
 # aynı dalın yeni gönderimi süren koşuyu iptal eder.
 name: CI
@@ -15,6 +16,9 @@ on:
       - "frontend/**"
       - "backend/**"
       - "src/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "pytest.ini"
       - "docker-compose.yml"
       - ".dockerignore"
       - ".github/workflows/ci.yml"
@@ -24,6 +28,9 @@ on:
       - "frontend/**"
       - "backend/**"
       - "src/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "pytest.ini"
       - "docker-compose.yml"
       - ".dockerignore"
       - ".github/workflows/ci.yml"
@@ -55,6 +62,28 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+
+  python:
+    name: Python (arka uç ve model sınamaları)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            backend/requirements.txt
+      - name: Bağımlılıkları kur
+        run: pip install -r requirements.txt -r backend/requirements.txt
+      - name: Kurulan sürümler
+        run: pip list --format=freeze | grep -iE "^(scikit-learn|lightgbm|xgboost|pandas|numpy|joblib|fastapi|pydantic|sqlalchemy|shap)=="
+      - name: Arka uç sınamaları
+        run: python -m pytest backend/tests -q
+      - name: Model sınamaları
+        run: python -m pytest tests -q
 
   uctan-uca:
     name: Uçtan uca (Compose + Playwright)
