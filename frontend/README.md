@@ -65,8 +65,8 @@ E2E_BASE_URL=http://sunucu:3000 npm run e2e   # başka bir adrese karşı
 | `simulator.spec.ts` | Değer değişince sonucun ve karşılaştırmanın güncellenmesi, kayıtsız kip, tek istek (gecikme), geri alma, geçersiz değer, kayıtlı başvurudan açılış, hata |
 | `iyilestirmeler.spec.ts` | Binlik ayırıcı, form değerlerinin korunması, yazdırma görünümü, terim açıklamaları, 404 sayfası |
 
-- Senaryoları Compose yığınına (PostgreSQL) karşı çalıştırın. Arka uç yerelde SQLite ile çalışırken koşut
-  isteklerde ara sıra 500 döndürür (tek bağlantı paylaşılıyor); bu durumda `--workers=1` kullanın.
+- Senaryolar Compose yığınına (PostgreSQL) karşı çalıştırılır; CI da böyle yapar. Arka uç yerelde bir SQLite
+  dosyasıyla da koşut istekleri karşılar, ama senaryolar o kurulumla düzenli olarak sınanmıyor.
 - Senaryolar gerçek arka uca başvuru gönderir; her çalıştırma veritabanına yeni tahmin kayıtları ekler.
   Gösterim veritabanına karşı çalıştırmayın.
 - Beklenen değerler arka ucun yanıtından okunur (model sürümü, risk grubu, olasılık, ölçütler); sahte modelle

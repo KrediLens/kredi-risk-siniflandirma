@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 
 from sqlalchemy import (JSON, Date, DateTime, Float, ForeignKey, Integer, String, create_engine)
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -67,8 +67,13 @@ class Prediction(Base):
 
 def make_engine(database_url: str) -> Engine:
     if database_url.startswith("sqlite"):
-        # Testler için bellek içi SQLite: tüm bağlantılar aynı veritabanını görsün
-        return create_engine(database_url, connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        if make_url(database_url).database in (None, "", ":memory:"):
+            # Testler için bellek içi SQLite: tüm bağlantılar aynı veritabanını görsün
+            return create_engine(database_url, connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        # Dosya tabanlı SQLite (yerel geliştirme): tek bağlantıyı iş parçacıkları arasında paylaşmak koşut
+        # isteklerde hataya yol açar. Her istek havuzdan kendi bağlantısını alır; aynı anda yazanlar
+        # "database is locked" hatası yerine kilidin açılmasını bekler (timeout, saniye).
+        return create_engine(database_url, connect_args={"check_same_thread": False, "timeout": 30})
     return create_engine(database_url, pool_pre_ping=True)
 
 
