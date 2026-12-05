@@ -4,10 +4,14 @@ import Link from "next/link";
 import { use, useMemo, useSyncExternalStore } from "react";
 import { formatDateTime, formatDay, formatDecimal, formatDollar, formatInteger, formatPercent } from "@/lib/format";
 import { empLengthLabel, HOME_OWNERSHIP_LABELS, PURPOSE_LABELS } from "@/lib/labels";
+import { clearDraft } from "@/lib/formDraft";
+import { RESULT_TERMS } from "@/lib/glossary";
 import { parseResult, readResultRaw } from "@/lib/resultStore";
 import type { LoanApplication } from "@/lib/types";
 import ExplanationSection from "./ExplanationSection";
+import Glossary from "./Glossary";
 import ModelWarnings from "./ModelWarnings";
+import PrintButton from "./PrintButton";
 import ProbabilityScale from "./ProbabilityScale";
 import RiskBadge from "./RiskBadge";
 
@@ -113,12 +117,25 @@ export default function ResultView({ params }: { params: Promise<{ id: string }>
         </dl>
       </section>
 
-      <Link
-        href="/basvuru"
-        className="inline-block rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
-      >
-        Yeni başvuru
-      </Link>
+      <Glossary terms={RESULT_TERMS} />
+
+      <div className="flex flex-wrap items-center gap-3 print:hidden">
+        <PrintButton />
+        {/* Form değerleri bu sekmede saklanır: "düzenle" onları korur, "yeni başvuru" siler. */}
+        <Link
+          href="/basvuru"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
+        >
+          Bilgileri düzenle
+        </Link>
+        <Link
+          href="/basvuru"
+          onClick={() => clearDraft()}
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
+        >
+          Yeni başvuru
+        </Link>
+      </div>
     </div>
   );
 }

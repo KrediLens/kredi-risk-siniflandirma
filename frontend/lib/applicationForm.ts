@@ -36,8 +36,8 @@ export const EMPTY_FORM: FormValues = {
 
 /** Arayüzü denemek için örnek başvuru (backend/README.md'deki örnek istek). */
 export const SAMPLE_FORM: FormValues = {
-  loan_amnt: "10000",
-  annual_inc: "60000",
+  loan_amnt: "10.000",
+  annual_inc: "60.000",
   dti: "15,5",
   emp_length: "5",
   home_ownership: "RENT",
@@ -50,18 +50,34 @@ export const SAMPLE_FORM: FormValues = {
   earliest_cr_line: "2005-03-01",
 };
 
-/** "15,5" ve "15.5" yazımlarının ikisini de kabul eder; sayı değilse NaN döner. */
-export function parseNumber(text: string): number {
-  const cleaned = text.trim().replace(",", ".");
+/**
+ * "15,5" ve "15.5" yazımlarının ikisini de kabul eder; sayı değilse NaN döner.
+ * grouping açıkken (tutar alanları) nokta binlik ayırıcı da olabilir: "10.000" → 10000, "1.250.000,50" → 1250000.5.
+ */
+export function parseNumber(text: string, grouping = false): number {
+  let cleaned = text.trim();
+  if (grouping && /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) cleaned = cleaned.replace(/\./g, "");
+  cleaned = cleaned.replace(",", ".");
   return /^-?\d+(\.\d+)?$/.test(cleaned) ? Number(cleaned) : NaN;
+}
+
+/** Tutar alanları: nokta binlik ayırıcı olarak yazılır ve okunur. */
+export const MONEY_FIELDS: ReadonlySet<FormField> = new Set<FormField>(["loan_amnt", "annual_inc"]);
+
+const grouped = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
+
+/** Geçerli bir tutarı binlik ayırıcıyla yazar ("10000" → "10.000"); geçersiz metne dokunmaz. */
+export function formatMoneyInput(text: string): string {
+  const n = parseNumber(text, true);
+  return Number.isNaN(n) ? text : grouped.format(n);
 }
 
 function numberField(
   text: string,
-  opts: { min: number; max: number; integer?: boolean; exclusiveMin?: boolean },
+  opts: { min: number; max: number; integer?: boolean; exclusiveMin?: boolean; grouping?: boolean },
 ): { value: number } | { error: string } {
   if (text.trim() === "") return { error: "Bu alan zorunludur." };
-  const n = parseNumber(text);
+  const n = parseNumber(text, opts.grouping);
   if (Number.isNaN(n)) return { error: "Geçerli bir sayı girin." };
   if (opts.integer && !Number.isInteger(n)) return { error: "Tam sayı girin." };
   if (opts.exclusiveMin ? n <= opts.min : n < opts.min) {
@@ -89,8 +105,8 @@ export function validateForm(v: FormValues): { application: LoanApplication } | 
     return r.value;
   };
 
-  const loan_amnt = num("loan_amnt", { min: 0, max: 1_000_000, exclusiveMin: true });
-  const annual_inc = num("annual_inc", { min: 0, max: 100_000_000 });
+  const loan_amnt = num("loan_amnt", { min: 0, max: 1_000_000, exclusiveMin: true, grouping: true });
+  const annual_inc = num("annual_inc", { min: 0, max: 100_000_000, grouping: true });
   const dti = num("dti", { min: 0, max: 1000 });
   const fico = num("fico", { min: 300, max: 850, integer: true });
   const open_acc = num("open_acc", { min: 0, max: 200, integer: true });

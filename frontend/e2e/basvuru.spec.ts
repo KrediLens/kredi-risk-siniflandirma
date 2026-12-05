@@ -42,6 +42,9 @@ test.describe("yeni başvuru formu", () => {
     await page.getByRole("button", { name: "Başvuruyu değerlendir" }).click();
     const body = (await requestPromise).postDataJSON();
     expect(body.dti).toBe(22.75);
+    // Binlik ayırıcıyla yazılan tutarlar sayı olarak gider.
+    expect(body.loan_amnt).toBe(10000);
+    expect(body.annual_inc).toBe(60000);
     expect(body.fico_range_low).toBe(692);
     expect(body.fico_range_high).toBe(692);
     expect(body.revol_util).toBe(55);
@@ -78,7 +81,7 @@ test.describe("yeni başvuru formu", () => {
     const alert = page.getByRole("alert").filter({ hasText: "Başvuru değerlendirilemedi" });
     await expect(alert).toContainText("Arka uç servisine ulaşılamadı.");
     await expect(alert).toContainText("e2e-istek-42");
-    await expect(page.getByLabel("Yıllık gelir ($)")).toHaveValue("60000");
+    await expect(page.getByLabel("Yıllık gelir ($)")).toHaveValue("60.000");
     await expect(page.getByRole("button", { name: "Başvuruyu değerlendir" })).toBeEnabled();
   });
 });
@@ -129,7 +132,7 @@ test.describe("sonuç sayfası", () => {
       await route.fulfill({ response, json: { ...body, explanation: null } });
     });
     await submitSample(page);
-    await expect(page.getByText("Geri ödenmeme olasılığı")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Risk değerlendirmesi" }).getByText("Geri ödenmeme olasılığı")).toBeVisible();
     await expect(page.getByRole("region", { name: "Sonucun gerekçesi" })).toContainText("gerekçe üretilemedi");
   });
 });

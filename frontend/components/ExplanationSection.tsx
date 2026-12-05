@@ -82,7 +82,7 @@ function ExplanationBody({ explanation }: { explanation: Explanation }) {
       </ul>
 
       {rest.length > 0 && (
-        <details className="mt-2">
+        <details className="mt-2 print:hidden">
           <summary className="cursor-pointer py-1 text-sm font-medium text-brand">
             Diğer {rest.length} etkeni göster
           </summary>
@@ -92,6 +92,14 @@ function ExplanationBody({ explanation }: { explanation: Explanation }) {
             ))}
           </ul>
         </details>
+      )}
+      {/* Yazdırmada kapalı bölüm açılamaz; kalan etkenler ayrıca basılır. */}
+      {rest.length > 0 && (
+        <ul className="hidden divide-y divide-line/60 border-t border-line/60 print:block">
+          {rest.map((f) => (
+            <FactorRow key={f.feature} factor={f} maxAbs={maxAbs} />
+          ))}
+        </ul>
       )}
 
       <p className="mt-4 text-xs text-muted">
