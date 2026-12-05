@@ -12,6 +12,9 @@ Bu bir **iskelet**. Çalışan kısımlar:
 | `GET /stats/summary` | Portföy özeti: risk grubu sayıları/payları, ortalama olasılıklar, günlük sayılar, model sürümü dağılımı. Süzgeçler: `start`, `end` (gün, UTC, dahil), `model_version`, `include_mock` |
 | `GET /models/metrics` | Tunahan'ın ölçüt dosyasındaki (`METRICS_PATH`, varsayılan `reports/gbm_metrics.json`) model ölçütleri; doğrulama B ROC-AUC'ye göre sıralı. Dosya yoksa **503** |
 | `POST /predict` | Başvuruyu alır; temerrüt olasılığını, risk grubunu ve Türkçe gerekçeyi döndürür; `applications` ve `predictions` tablolarına kaydeder |
+| `POST /predict?save=false` | Aynı hesabı yapar ama **veritabanına yazmaz** (simülatör için). Yanıtta `saved: false`, `prediction_id` ve `application_id` boş gelir; başvuru geçmişine ve portföy özetine girmez |
+| `GET /applications` | Kayıtlı başvurular, en yeniden eskiye; her biri son tahminiyle. Sayfalama: `limit` (1–200, varsayılan 50), `offset`. Yanıtta toplam kayıt sayısı (`total`) bulunur |
+| `GET /applications/{id}` | Tek başvurunun girdileri ve son tahmini (olasılık, risk grubu, eşikler, gerekçe). Yoksa **404** |
 
 Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık verilirse aynısı kullanılır. Hatalar istek numarasıyla günlüğe yazılır.
 
@@ -22,6 +25,15 @@ Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık
 - **Girdi sınırları:** şimdilik yalnızca anlamsız değerler (negatif gelir, 300–850 dışındaki FICO vb.) reddediliyor. T7.4 tablosu (`reports/input_ranges.json`) gelince veriden öğrenilen sınırlar eklenecek.
 - `/models/metrics` sayıları kendisi hesaplamaz; dosyadakini değiştirmeden sunar. Dosya güncellenince yeniden başlatmaya gerek kalmadan yeni hali okunur. Dosyada `test_set_opened: true` görülürse (T8.1) sunulmaz (503); test sonuçları ayrı bir akışla sunulacak.
 - `/stats/summary` içindeki risk grupları, tahmin anındaki eşiklerle kaydedilir. Eşikler değişince (geçici eşiklerden kalibre eşiklere geçince) eski kayıtlar `model_version` ya da tarih süzgeciyle ayrılabilir.
+
+### Başvuru geçmişi notları
+
+- `/predict` yanıtında `application_id` ve `saved` alanları vardır; `prediction_id` kayıtsız kipte boştur.
+- **`thresholds_provisional` kayıtla birlikte saklanmaz.** `GET /applications/{id}` bu alanı, kayıt şu an yüklü
+  modelle ve aynı eşiklerle üretilmişse yüklü modelden alır; aksi hâlde `null` (bilinmiyor) döner. Kesin bilgi
+  için `predictions` tablosuna bir sütun gerekir; tablo yapısı bu yüzden değiştirilmedi, karar bekliyor.
+- Kayıtlı gerekçe güncel biçime uymuyorsa (eski kayıt) `explanation: null` döner; yanıt bozulmaz.
+- Tarihler her zaman saat dilimiyle (UTC) döner.
 
 ## Gerekçe (SHAP)
 
