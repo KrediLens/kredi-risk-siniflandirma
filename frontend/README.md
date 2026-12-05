@@ -61,7 +61,10 @@ E2E_BASE_URL=http://sunucu:3000 npm run e2e   # başka bir adrese karşı
 | `portfoy.spec.ts` | Yeni başvurunun toplamı artırması, boş durum, süzgeçler, hata ve yeniden deneme |
 | `modeller.spec.ts` | Tablodaki sayıların ölçüt uç noktasıyla eşleşmesi, 503 durumu |
 | `erisilebilirlik.spec.ts` | Her sayfada axe taraması (WCAG 2.2 AA) ve yatay taşma denetimi |
+| `iyilestirmeler.spec.ts` | Binlik ayırıcı, form değerlerinin korunması, yazdırma görünümü, terim açıklamaları, 404 sayfası |
 
+- Senaryoları Compose yığınına (PostgreSQL) karşı çalıştırın. Arka uç yerelde SQLite ile çalışırken koşut
+  isteklerde ara sıra 500 döndürür (tek bağlantı paylaşılıyor); bu durumda `--workers=1` kullanın.
 - Senaryolar gerçek arka uca başvuru gönderir; her çalıştırma veritabanına yeni tahmin kayıtları ekler.
   Gösterim veritabanına karşı çalıştırmayın.
 - Beklenen değerler arka ucun yanıtından okunur (model sürümü, risk grubu, olasılık, ölçütler); sahte modelle
@@ -82,3 +85,10 @@ E2E_BASE_URL=http://sunucu:3000 npm run e2e   # başka bir adrese karşı
 Sonuç sayfası `/predict` yanıtını tarayıcı oturumundan (sessionStorage) okur: arka uçta kayıtlı bir
 tahmini numarasıyla geri getiren uç nokta henüz yok. Bu yüzden sonuç yalnızca değerlendirmenin yapıldığı
 sekmede açılır; uç nokta geldiğinde sayfa ona bağlanacak.
+
+Form değerleri de aynı sekmede saklanır (sessionStorage): sayfa yenilendiğinde ya da sonuç sayfasından
+"Bilgileri düzenle" ile dönüldüğünde korunur; "Temizle" ve sonuç sayfasındaki "Yeni başvuru" siler.
+Sunucuya yalnızca "Başvuruyu değerlendir" ile gönderilir.
+
+Sonuç sayfası "Yazdır / PDF olarak kaydet" düğmesiyle yazdırılabilir; yazdırmada gezinme, düğmeler ve terim
+açıklamaları yer almaz, sahte model / geçici eşik uyarısı ve "karar değildir" notu kalır.

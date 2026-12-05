@@ -150,6 +150,9 @@ ek büro değişkenleri → kalibrasyon → `tests/` ve `backend/tests/`.
   ham dosya yalnızca bu iki adım için gerekir.
 - **Eğitim adımları `reports/` altındaki izlenen dosyaları yeniden üretir.** Çalıştırmadan sonra
   `git status reports/` ile neyin değiştiğine bakın; istemediğiniz değişikliği commit'lemeyin.
+- **Eski işlenmiş veri:** `data/processed/` altındaki dosyalar büro sütunları eklenmeden önce hazırlanmışsa
+  betik başlamadan durur ve eksik sütunları yazar. Eski dosyaları kaldırıp ham veriyle yeniden çalıştırın
+  (betik veri silmez) ya da `EXT_FEATURES=0` ile 13 değişkenli akışı kullanın.
 - Kilitli test kümesini (`data/locked/`) okuyan hiçbir adım yoktur.
 
 ## Değerlendirme ölçütleri

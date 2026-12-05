@@ -48,6 +48,15 @@ test.describe("erişilebilirlik ve dar ekran", () => {
     await audit(page);
   });
 
+  test("terim açıklamaları açıkken ve bulunamayan sayfada", async ({ page }) => {
+    await page.goto("/basvuru");
+    await page.getByText("Formdaki terimlerin açıklaması").click();
+    await audit(page);
+    await page.goto("/boyle-bir-sayfa-yok");
+    await expect(page.getByRole("heading", { name: "Sayfa bulunamadı" })).toBeVisible();
+    await audit(page);
+  });
+
   test("geniş tablolar klavyeyle kaydırılabilen adlandırılmış bölgelerdir", async ({ page }) => {
     await page.goto("/modeller");
     const region = page.getByRole("region", { name: "Model ölçütleri tablosu" });

@@ -24,3 +24,33 @@ body {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
+
+/* Yazdırma: beyaz zemin, gezinme ve düğmeler yok (print:hidden), renkli rozet ve çubuklar korunur. */
+@page {
+  margin: 16mm 14mm;
+}
+
+@media print {
+  body {
+    background: #fff;
+    font-size: 11pt;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Bir kutu iki sayfaya bölünmesin; başlık, ait olduğu içerikten ayrılmasın. */
+  section,
+  li,
+  dl > div {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

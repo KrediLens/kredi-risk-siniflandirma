@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { api, ApiError, fieldErrorsFrom } from "@/lib/api";
 import {
   EMPTY_FORM,
+  formatMoneyInput,
+  MONEY_FIELDS,
   SAMPLE_FORM,
   toFormField,
   validateForm,
@@ -12,6 +14,7 @@ import {
   type FormField,
   type FormValues,
 } from "@/lib/applicationForm";
+import { clearDraft, parseDraft, readDraftRaw, readDraftVersion, saveDraft, subscribeDraftVersion } from "@/lib/formDraft";
 import { empLengthLabel, HOME_OWNERSHIP_LABELS, PURPOSE_LABELS } from "@/lib/labels";
 import { saveResult } from "@/lib/resultStore";
 import ErrorNotice from "./ErrorNotice";
@@ -32,6 +35,8 @@ const LABELS: Record<FormField, string> = {
 };
 
 const HINTS: Partial<Record<FormField, string>> = {
+  loan_amnt: "Örnek: 10.000",
+  annual_inc: "Başvuranın beyan ettiği yıllık gelir. Örnek: 60.000",
   dti: "Aylık borç ödemelerinin aylık gelire oranı.",
   fico: "300 ile 850 arasında.",
   revol_util: "Bilinmiyorsa boş bırakın.",
@@ -41,16 +46,36 @@ const HINTS: Partial<Record<FormField, string>> = {
 const inputClass =
   "mt-1 block w-full rounded-md border bg-surface px-3 py-2 text-base shadow-sm aria-[invalid=true]:border-risk-high border-line";
 
+/**
+ * Bu sekmede daha önce girilen değerler varsa form onlarla açılır. Sunucuda ve ilk çizimde form boştur;
+ * tarayıcıda saklanan taslak okununca form o değerlerle yeniden kurulur. Taslak silindiğinde (Temizle ya da
+ * sonuç sayfasındaki "Yeni başvuru") sürüm değişir ve form boş olarak yeniden kurulur.
+ */
 export default function ApplicationForm() {
+  const version = useSyncExternalStore(subscribeDraftVersion, readDraftVersion, () => null);
+  return version === null ? (
+    <FormBody key="bos" initial={EMPTY_FORM} />
+  ) : (
+    <FormBody key={`taslak-${version}`} initial={parseDraft(readDraftRaw())} />
+  );
+}
+
+function FormBody({ initial }: { initial: FormValues }) {
   const router = useRouter();
-  const [values, setValues] = useState<FormValues>(EMPTY_FORM);
+  const [values, setValues] = useState<FormValues>(initial);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState<ApiError | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const summaryRef = useRef<HTMLDivElement>(null);
 
+  /** Değerleri hem ekrana hem oturum taslağına yazar. */
+  const replaceValues = (next: FormValues) => {
+    setValues(next);
+    saveDraft(next);
+  };
+
   const set = (field: FormField, value: string) => {
-    setValues((prev) => ({ ...prev, [field]: value }));
+    replaceValues({ ...values, [field]: value });
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
@@ -132,6 +157,15 @@ export default function ApplicationForm() {
           autoComplete="off"
           value={values[name]}
           onChange={(e) => set(name, e.target.value)}
+          // Tutar alanları odaktan çıkınca binlik ayırıcıyla yazılır; yazarken imleç yerinden oynamaz.
+          onBlur={
+            MONEY_FIELDS.has(name)
+              ? (e) => {
+                  const formatted = formatMoneyInput(e.target.value);
+                  if (formatted !== e.target.value) set(name, formatted);
+                }
+              : undefined
+          }
         />
       ),
       required,
@@ -240,7 +274,7 @@ export default function ApplicationForm() {
         <button
           type="button"
           onClick={() => {
-            setValues(SAMPLE_FORM);
+            replaceValues(SAMPLE_FORM);
             setErrors({});
           }}
           className="rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-medium hover:bg-canvas"
@@ -250,9 +284,8 @@ export default function ApplicationForm() {
         <button
           type="button"
           onClick={() => {
-            setValues(EMPTY_FORM);
-            setErrors({});
-            setSubmitError(null);
+            // Taslağın silinmesi formu boş olarak yeniden kurar (hata iletileri de gider).
+            clearDraft();
           }}
           className="rounded-md px-3 py-2.5 text-sm font-medium text-muted hover:text-ink"
         >
