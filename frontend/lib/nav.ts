@@ -1,0 +1,7 @@
+/** Gezinme çubuğundaki sayfalar. Yeni sayfa eklendikçe bu listeye yazılır. */
+export interface NavItem {
+  href: string;
+  label: string;
+}
+
+export const NAV_ITEMS: NavItem[] = [{ href: "/", label: "Ana sayfa" }];
