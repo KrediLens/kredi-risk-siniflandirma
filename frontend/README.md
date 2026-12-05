@@ -39,3 +39,9 @@ ve adres istek anında okunur.
 | Sayfa | Yol | Durum |
 |---|---|---|
 | Ana sayfa | `/` | Hazır |
+| Yeni başvuru | `/basvuru` | Hazır |
+| Sonuç | `/sonuc/[id]` | Hazır (aşağıdaki nota bakın) |
+
+Sonuç sayfası `/predict` yanıtını tarayıcı oturumundan (sessionStorage) okur: arka uçta kayıtlı bir
+tahmini numarasıyla geri getiren uç nokta henüz yok. Bu yüzden sonuç yalnızca değerlendirmenin yapıldığı
+sekmede açılır; uç nokta geldiğinde sayfa ona bağlanacak.

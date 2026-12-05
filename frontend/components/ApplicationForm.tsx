@@ -1,0 +1,264 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { api, ApiError, fieldErrorsFrom } from "@/lib/api";
+import {
+  EMPTY_FORM,
+  SAMPLE_FORM,
+  toFormField,
+  validateForm,
+  type FormErrors,
+  type FormField,
+  type FormValues,
+} from "@/lib/applicationForm";
+import { empLengthLabel, HOME_OWNERSHIP_LABELS, PURPOSE_LABELS } from "@/lib/labels";
+import { saveResult } from "@/lib/resultStore";
+import ErrorNotice from "./ErrorNotice";
+
+const LABELS: Record<FormField, string> = {
+  loan_amnt: "Kredi tutarı ($)",
+  annual_inc: "Yıllık gelir ($)",
+  dti: "Borç/gelir oranı (%)",
+  emp_length: "Çalışma süresi",
+  home_ownership: "Ev sahipliği durumu",
+  purpose: "Kredi amacı",
+  fico: "FICO puanı",
+  open_acc: "Açık kredi hesabı sayısı",
+  delinq_2yrs: "Son 2 yıldaki gecikme sayısı",
+  revol_util: "Kart limiti kullanım oranı (%)",
+  inq_last_6mths: "Son 6 aydaki kredi sorgusu sayısı",
+  earliest_cr_line: "En eski kredi hesabının açılış tarihi",
+};
+
+const HINTS: Partial<Record<FormField, string>> = {
+  dti: "Aylık borç ödemelerinin aylık gelire oranı.",
+  fico: "300 ile 850 arasında.",
+  revol_util: "Bilinmiyorsa boş bırakın.",
+  emp_length: "Bilinmiyorsa “Bilinmiyor” seçin.",
+};
+
+const inputClass =
+  "mt-1 block w-full rounded-md border bg-surface px-3 py-2 text-base shadow-sm aria-[invalid=true]:border-risk-high border-line";
+
+export default function ApplicationForm() {
+  const router = useRouter();
+  const [values, setValues] = useState<FormValues>(EMPTY_FORM);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState<ApiError | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const summaryRef = useRef<HTMLDivElement>(null);
+
+  const set = (field: FormField, value: string) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  const showErrors = (next: FormErrors) => {
+    setErrors(next);
+    // Hata özeti ekran okuyucuya duyurulsun ve klavye odağı oraya gelsin.
+    requestAnimationFrame(() => summaryRef.current?.focus());
+  };
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setSubmitError(null);
+    const checked = validateForm(values);
+    if ("errors" in checked) {
+      showErrors(checked.errors);
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const result = await api.predict(checked.application);
+      saveResult({ application: checked.application, result });
+      router.push(`/sonuc/${result.prediction_id}`);
+    } catch (e) {
+      const error = e instanceof ApiError ? e : new ApiError("Beklenmeyen bir hata oluştu.", 0, null);
+      const serverErrors: FormErrors = {};
+      if (error.status === 422) {
+        for (const [apiField, message] of Object.entries(fieldErrorsFrom(error))) {
+          const field = toFormField(apiField);
+          if (field) serverErrors[field] = message;
+        }
+      }
+      if (Object.keys(serverErrors).length > 0) showErrors(serverErrors);
+      else setSubmitError(error);
+      setSubmitting(false);
+    }
+  }
+
+  const errorEntries = (Object.keys(LABELS) as FormField[]).filter((f) => errors[f]);
+
+  /** Etiket, ipucu ve hata iletisiyle sarılmış alan. */
+  const field = (name: FormField, control: (props: Record<string, unknown>) => React.ReactNode, required = true) => {
+    const hintId = HINTS[name] ? `${name}-ipucu` : undefined;
+    const errorId = errors[name] ? `${name}-hata` : undefined;
+    return (
+      <div>
+        <label htmlFor={name} className="block text-sm font-medium">
+          {LABELS[name]}
+          {!required && <span className="font-normal text-muted"> (isteğe bağlı)</span>}
+        </label>
+        {control({
+          id: name,
+          name,
+          "aria-invalid": errors[name] ? true : undefined,
+          "aria-describedby": [hintId, errorId].filter(Boolean).join(" ") || undefined,
+          className: inputClass,
+        })}
+        {hintId && (
+          <p id={hintId} className="mt-1 text-xs text-muted">
+            {HINTS[name]}
+          </p>
+        )}
+        {errorId && (
+          <p id={errorId} className="mt-1 text-sm text-risk-high">
+            {errors[name]}
+          </p>
+        )}
+      </div>
+    );
+  };
+
+  const numeric = (name: FormField, mode: "numeric" | "decimal", required = true) =>
+    field(
+      name,
+      (props) => (
+        <input
+          {...props}
+          type="text"
+          inputMode={mode}
+          autoComplete="off"
+          value={values[name]}
+          onChange={(e) => set(name, e.target.value)}
+        />
+      ),
+      required,
+    );
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
+      {errorEntries.length > 0 && (
+        <div
+          ref={summaryRef}
+          tabIndex={-1}
+          role="alert"
+          className="rounded-md border border-risk-high/50 bg-red-50 px-4 py-3 text-sm text-risk-high"
+        >
+          <p className="font-semibold">Form gönderilemedi: {errorEntries.length} alan düzeltilmeli</p>
+          <ul className="mt-1 list-disc pl-5">
+            {errorEntries.map((f) => (
+              <li key={f}>
+                <a href={`#${f}`} className="underline">
+                  {LABELS[f]}
+                </a>
+                : {errors[f]}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {submitError && <ErrorNotice error={submitError} title="Başvuru değerlendirilemedi" />}
+
+      <fieldset className="rounded-lg border border-line bg-surface p-5">
+        <legend className="px-1 text-base font-semibold">Kredi</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {numeric("loan_amnt", "decimal")}
+          {field("purpose", (props) => (
+            <select {...props} value={values.purpose} onChange={(e) => set("purpose", e.target.value)}>
+              <option value="">Seçin…</option>
+              {Object.entries(PURPOSE_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="rounded-lg border border-line bg-surface p-5">
+        <legend className="px-1 text-base font-semibold">Başvuran</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {numeric("annual_inc", "decimal")}
+          {numeric("dti", "decimal")}
+          {field(
+            "emp_length",
+            (props) => (
+              <select {...props} value={values.emp_length} onChange={(e) => set("emp_length", e.target.value)}>
+                <option value="">{empLengthLabel(null)}</option>
+                {Array.from({ length: 11 }, (_, years) => (
+                  <option key={years} value={years}>
+                    {empLengthLabel(years)}
+                  </option>
+                ))}
+              </select>
+            ),
+            false,
+          )}
+          {field("home_ownership", (props) => (
+            <select {...props} value={values.home_ownership} onChange={(e) => set("home_ownership", e.target.value)}>
+              <option value="">Seçin…</option>
+              {Object.entries(HOME_OWNERSHIP_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="rounded-lg border border-line bg-surface p-5">
+        <legend className="px-1 text-base font-semibold">Kredi geçmişi</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {numeric("fico", "numeric")}
+          {field("earliest_cr_line", (props) => (
+            <input
+              {...props}
+              type="date"
+              value={values.earliest_cr_line}
+              onChange={(e) => set("earliest_cr_line", e.target.value)}
+            />
+          ))}
+          {numeric("open_acc", "numeric")}
+          {numeric("revol_util", "decimal", false)}
+          {numeric("delinq_2yrs", "numeric")}
+          {numeric("inq_last_6mths", "numeric")}
+        </div>
+      </fieldset>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="rounded-md bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+        >
+          {submitting ? "Değerlendiriliyor…" : "Başvuruyu değerlendir"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setValues(SAMPLE_FORM);
+            setErrors({});
+          }}
+          className="rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-medium hover:bg-canvas"
+        >
+          Örnek değerlerle doldur
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setValues(EMPTY_FORM);
+            setErrors({});
+            setSubmitError(null);
+          }}
+          className="rounded-md px-3 py-2.5 text-sm font-medium text-muted hover:text-ink"
+        >
+          Temizle
+        </button>
+      </div>
+    </form>
+  );
+}

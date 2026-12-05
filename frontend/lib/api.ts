@@ -5,7 +5,7 @@
  * isteği arka uca iletir (app/api/[...path]/route.ts). Böylece tarayıcıda CORS gerekmez ve arka ucun
  * adresi yalnızca sunucu tarafında (API_INTERNAL_URL) bilinir.
  */
-import type { HealthResponse } from "./types";
+import type { HealthResponse, LoanApplication, PredictionResponse } from "./types";
 
 const API_BASE = "/api";
 
@@ -38,6 +38,18 @@ function messageFromBody(body: unknown, status: number): string {
   return `İstek başarısız oldu (HTTP ${status}).`;
 }
 
+/** 422 yanıtındaki alan hatalarını {alan: ileti} biçimine çevirir; alanı belli olmayanlar atlanır. */
+export function fieldErrorsFrom(error: ApiError): Record<string, string> {
+  const detail = (error.detail as { detail?: unknown } | null)?.detail;
+  const out: Record<string, string> = {};
+  if (!Array.isArray(detail)) return out;
+  for (const d of detail as { loc?: unknown[]; msg?: string }[]) {
+    const field = Array.isArray(d.loc) ? d.loc.find((p) => p !== "body") : undefined;
+    if (typeof field === "string" && d.msg && !(field in out)) out[field] = d.msg;
+  }
+  return out;
+}
+
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
@@ -64,4 +76,6 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
 
 export const api = {
   health: () => apiFetch<HealthResponse>("/health"),
+  predict: (application: LoanApplication) =>
+    apiFetch<PredictionResponse>("/predict", { method: "POST", body: JSON.stringify(application) }),
 };

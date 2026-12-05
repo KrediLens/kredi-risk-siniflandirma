@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ApiStatus from "@/components/ApiStatus";
 
 export default function HomePage() {
@@ -12,6 +13,12 @@ export default function HomePage() {
           risk grubuna ayırır ve sonucun gerekçesini Türkçe açıklar. Kurumun kendi notu, faiz oranı ve kredi
           verildikten sonra oluşan bilgiler modele girdi olarak verilmez.
         </p>
+        <Link
+          href="/basvuru"
+          className="mt-5 inline-block rounded-md bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark"
+        >
+          Yeni başvuru değerlendir
+        </Link>
       </section>
 
       <ApiStatus />
