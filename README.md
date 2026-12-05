@@ -113,6 +113,19 @@ Gösterimde geçmiş ve portföy panelinin dolu açılması için yapay başvuru
 docker compose exec api python -m backend.db.seed_demo
 ```
 
+### Veritabanı yedeği
+
+```bash
+scripts/backup_db.sh                                   # backups/kredilens_<UTC zamanı>.dump
+scripts/restore_db.sh backups/kredilens_<zaman>.dump   # onay sorar; --yes ile sormaz
+```
+
+- Yedek, Compose yığınındaki PostgreSQL'den `pg_dump` (custom biçim) ile alınır; uygulama çalışırken alınabilir.
+- **Geri yükleme mevcut başvuru ve tahminleri siler**, yerine yedektekileri koyar. Tek işlemdir: yedek bozuksa
+  ya da yükleme yarıda kalırsa veritabanı değişmez. Yükleme sırasında API durdurulur, sonra yeniden başlatılır.
+- Boş bir veritabanına da yüklenir (ör. `docker compose down -v` sonrası).
+- Yedek dosyaları başvuru kayıtlarını içerir; `backups/` klasörü git'e girmez.
+
 ## Veri hazırlama (İP 2)
 
 ```bash

@@ -1,0 +1,3 @@
+# Veritabanı yedekleri git'e girmez (başvuru kayıtları içerir).
+*
+!.gitignore
