@@ -110,7 +110,7 @@ export default function HistoryView() {
                       {/* Erişilebilir ad görünen metinle başlar (sesle denetim); hangi başvuru olduğu ek olarak okunur. */}
                       <Link
                         href={`/sonuc/${item.id}`}
-                        className="inline-block rounded-md px-2 py-1 font-medium whitespace-nowrap text-brand underline"
+                        className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-medium whitespace-nowrap text-brand underline"
                       >
                         Sonucu aç<span className="sr-only"> (başvuru {item.id})</span>
                       </Link>

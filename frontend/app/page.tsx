@@ -15,7 +15,7 @@ export default function HomePage() {
         </p>
         <Link
           href="/basvuru"
-          className="mt-5 inline-block rounded-md bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark"
+          className="mt-5 inline-flex min-h-11 items-center rounded-md bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark"
         >
           Yeni başvuru değerlendir
         </Link>

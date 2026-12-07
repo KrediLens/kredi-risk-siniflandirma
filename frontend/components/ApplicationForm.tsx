@@ -193,7 +193,7 @@ function FormBody({ initial }: { initial: FormValues }) {
           <ul className="mt-1 list-disc pl-5">
             {errorEntries.map((f) => (
               <li key={f}>
-                <a href={`#${f}`} className="inline-block py-1 underline">
+                <a href={`#${f}`} className="inline-flex min-h-11 items-center underline">
                   {LABELS[f]}
                 </a>
                 : {errors[f]}

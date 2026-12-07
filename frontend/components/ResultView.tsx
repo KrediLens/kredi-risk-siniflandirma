@@ -49,10 +49,10 @@ function NotFound({ id }: { id: string }) {
       <h1 className="text-xl font-semibold">Sonuç bulunamadı</h1>
       <p className="mt-2 max-w-2xl text-muted">{id} numaralı başvuru kayıtlı değil.</p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <Link href="/gecmis" className="rounded-md border border-line bg-surface px-4 py-2 font-medium hover:bg-canvas">
+        <Link href="/gecmis" className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 py-2 font-medium hover:bg-canvas">
           Başvuru geçmişi
         </Link>
-        <Link href="/basvuru" className="rounded-md bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark">
+        <Link href="/basvuru" className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark">
           Yeni başvuru
         </Link>
       </div>
@@ -156,26 +156,26 @@ export default function ResultView({ params }: { params: Promise<{ id: string }>
         <Link
           href="/basvuru"
           onClick={() => replaceDraft(formValuesFrom(application))}
-          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
+          className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
         >
           Bilgileri düzenle
         </Link>
         <Link
           href={`/simulator?basvuru=${data.id}`}
-          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
+          className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
         >
           Simülatörde aç
         </Link>
         <Link
           href="/gecmis"
-          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
+          className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
         >
           Başvuru geçmişi
         </Link>
         <Link
           href="/basvuru"
           onClick={() => clearDraft()}
-          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
+          className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
         >
           Yeni başvuru
         </Link>
