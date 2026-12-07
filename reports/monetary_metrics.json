@@ -1,0 +1,311 @@
+{
+  "task": "T6.2 Parasal etki (doğrulamada prova)",
+  "git_commit": "4b6dbbbdb62225d4e61bdf57e22b498b31b68e59",
+  "generated_on": "2026-12-07",
+  "model": {
+    "version": "lgbm_bureau20_platt",
+    "file": "models/artifacts/lgbm_bureau20_platt.joblib",
+    "sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c"
+  },
+  "frozen": {
+    "thresholds": {
+      "low": 0.1075,
+      "high": 0.2643
+    },
+    "lgd": {
+      "frozen": 0.5211886749007657,
+      "recomputed": 0.5211886749007657,
+      "tolerance": 1e-09
+    }
+  },
+  "definitions": {
+    "interest_income": "kabul edilen sağlam kredilerde total_pymnt − funded_amnt",
+    "loss_assumed": "kabul edilen batık kredilerde LGD × funded_amnt (LGD eğitimden)",
+    "loss_realized": "kabul edilen batık kredilerde funded − total_rec_prncp − recoveries + collection_recovery_fee",
+    "avoided_loss": "reddedilen batık kredilerin kaybı (varsayımla / gerçekleşen)",
+    "foregone_income": "reddedilen sağlam kredilerin faiz geliri",
+    "identity": "net(model) − net(tümünü kabul) = kaçınılan kayıp − vazgeçilen gelir",
+    "per_1000": "1.000 $ başına: toplam $ × 1000 / kümedeki tüm funded_amnt"
+  },
+  "setup": {
+    "n_boot": 1000,
+    "random_state": 42,
+    "paired": true,
+    "grade_rule": "model red oranında, G'den A'ya, sınır sınıfta orantılı pay; her örneklemde yeniden"
+  },
+  "results": {
+    "valid_A": {
+      "policies": {
+        "accept_all": {
+          "n": 71955,
+          "principal_total": 914338375.0,
+          "reject_rate": 0.0,
+          "principal_rejected": 0.0,
+          "n_rejected_bad": 0.0,
+          "n_rejected_good": 0.0,
+          "interest_income": 129719438.24466155,
+          "loss_assumed": 60029925.23781093,
+          "loss_realized": 57874678.211199895,
+          "avoided_loss_assumed": 0.0,
+          "avoided_loss_realized": 0.0,
+          "foregone_income": 0.0,
+          "net_profit_assumed": 69689513.00685063,
+          "net_profit_realized": 71844760.03346166,
+          "per_1000": {
+            "interest_income": 141.8724640586824,
+            "loss_assumed": 65.65394921525734,
+            "loss_realized": 63.29678354711941,
+            "avoided_loss_assumed": 0.0,
+            "avoided_loss_realized": 0.0,
+            "foregone_income": 0.0,
+            "net_profit_assumed": 76.21851484342504,
+            "net_profit_realized": 78.57568051156296
+          },
+          "accepted_default_rate": 0.13223542491835175
+        },
+        "model": {
+          "n": 71955,
+          "principal_total": 914338375.0,
+          "reject_rate": 0.05800847752067264,
+          "principal_rejected": 47251200.0,
+          "n_rejected_bad": 1243.0,
+          "n_rejected_good": 2931.0,
+          "interest_income": 122035088.48495439,
+          "loss_assumed": 52799201.12685829,
+          "loss_realized": 50518072.97990021,
+          "avoided_loss_assumed": 7230724.110952646,
+          "avoided_loss_realized": 7356605.231299683,
+          "foregone_income": 7684349.759707183,
+          "net_profit_assumed": 69235887.3580961,
+          "net_profit_realized": 71517015.50505418,
+          "per_1000": {
+            "interest_income": 133.46819057545778,
+            "loss_assumed": 57.74580020975088,
+            "loss_realized": 55.25095999596452,
+            "avoided_loss_assumed": 7.908149005506463,
+            "avoided_loss_realized": 8.045823551154882,
+            "foregone_income": 8.404273483224614,
+            "net_profit_assumed": 75.7223903657069,
+            "net_profit_realized": 78.21723057949325
+          },
+          "accepted_default_rate": 0.12204009973296351
+        },
+        "grade": {
+          "n": 71955,
+          "principal_total": 914338375.0,
+          "reject_rate": 0.05800847752067264,
+          "principal_rejected": 41512153.24481182,
+          "n_rejected_bad": 1054.9542736545902,
+          "n_rejected_good": 3119.04572634541,
+          "interest_income": 121273709.10053208,
+          "loss_assumed": 54269602.5906174,
+          "loss_realized": 51665125.0477685,
+          "avoided_loss_assumed": 5760322.647193531,
+          "avoided_loss_realized": 6209553.163431389,
+          "foregone_income": 8445729.144129464,
+          "net_profit_assumed": 67004106.50991468,
+          "net_profit_realized": 69608584.05276358,
+          "per_1000": {
+            "interest_income": 132.63547983593284,
+            "loss_assumed": 59.353959184549595,
+            "loss_realized": 56.505475938017476,
+            "avoided_loss_assumed": 6.299990030707757,
+            "avoided_loss_realized": 6.791307609101924,
+            "foregone_income": 9.236984222749554,
+            "net_profit_assumed": 73.28152065138323,
+            "net_profit_realized": 76.13000389791534
+          },
+          "accepted_default_rate": 0.12481441298218394
+        }
+      },
+      "impact": {
+        "model_minus_accept_all": {
+          "net_profit_assumed": -453625.6487545371,
+          "net_profit_assumed_per_1000": -0.4961244777181406,
+          "net_profit_realized": -327744.5284074843,
+          "net_profit_realized_per_1000": -0.35844993206971765
+        },
+        "model_minus_grade": {
+          "net_profit_assumed": 2231780.8481814116,
+          "net_profit_assumed_per_1000": 2.440869714323668,
+          "net_profit_realized": 1908431.4522905946,
+          "net_profit_realized_per_1000": 2.087226681577903
+        }
+      },
+      "bootstrap_per_1000": {
+        "model_minus_accept_all_assumed": {
+          "ci_low": -1.145892470906587,
+          "ci_high": 0.1186939924663505,
+          "share_le_0": 0.936,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_accept_all_realized": {
+          "ci_low": -0.981093274456947,
+          "ci_high": 0.2930778722158301,
+          "share_le_0": 0.846,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_grade_assumed": {
+          "ci_low": 1.7659198738040947,
+          "ci_high": 3.195915795173111,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_grade_realized": {
+          "ci_low": 1.3787710303666152,
+          "ci_high": 2.8933357751118476,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      }
+    },
+    "valid_B": {
+      "policies": {
+        "accept_all": {
+          "n": 90615,
+          "principal_total": 1131702375.0,
+          "reject_rate": 0.0,
+          "principal_rejected": 0.0,
+          "n_rejected_bad": 0.0,
+          "n_rejected_good": 0.0,
+          "interest_income": 147604372.12793064,
+          "loss_assumed": 81160477.68431267,
+          "loss_realized": 79067612.04000963,
+          "avoided_loss_assumed": 0.0,
+          "avoided_loss_realized": 0.0,
+          "foregone_income": 0.0,
+          "net_profit_assumed": 66443894.44361797,
+          "net_profit_realized": 68536760.08792101,
+          "per_1000": {
+            "interest_income": 130.42684665915863,
+            "loss_assumed": 71.7153904393924,
+            "loss_realized": 69.86608297964351,
+            "avoided_loss_assumed": 0.0,
+            "avoided_loss_realized": 0.0,
+            "foregone_income": 0.0,
+            "net_profit_assumed": 58.71145621976624,
+            "net_profit_realized": 60.56076367951513
+          },
+          "accepted_default_rate": 0.141256966285935
+        },
+        "model": {
+          "n": 90615,
+          "principal_total": 1131702375.0,
+          "reject_rate": 0.07446890691386636,
+          "principal_rejected": 78233300.0,
+          "n_rejected_bad": 2109.0,
+          "n_rejected_good": 4639.0,
+          "interest_income": 135909864.7721591,
+          "loss_assumed": 68111398.65252095,
+          "loss_realized": 65053253.58850971,
+          "avoided_loss_assumed": 13049079.031791706,
+          "avoided_loss_realized": 14014358.451499935,
+          "foregone_income": 11694507.355771577,
+          "net_profit_assumed": 67798466.11963814,
+          "net_profit_realized": 70856611.18364939,
+          "per_1000": {
+            "interest_income": 120.09329287849123,
+            "loss_assumed": 60.18490387326523,
+            "loss_realized": 57.482651822224646,
+            "avoided_loss_assumed": 11.530486566127164,
+            "avoided_loss_realized": 12.38343115741887,
+            "foregone_income": 10.333553780667446,
+            "net_profit_assumed": 59.90838900522599,
+            "net_profit_realized": 62.610641056266566
+          },
+          "accepted_default_rate": 0.12747564596325134
+        },
+        "grade": {
+          "n": 90615,
+          "principal_total": 1131702375.0,
+          "reject_rate": 0.07446890691386635,
+          "principal_rejected": 74400243.10575077,
+          "n_rejected_bad": 1884.6951005759117,
+          "n_rejected_good": 4863.304899424087,
+          "interest_income": 134291035.6352186,
+          "loss_assumed": 69671103.90827584,
+          "loss_realized": 66187638.66253552,
+          "avoided_loss_assumed": 11489373.776036846,
+          "avoided_loss_realized": 12879973.377474116,
+          "foregone_income": 13313336.492712073,
+          "net_profit_assumed": 64619931.72694275,
+          "net_profit_realized": 68103396.97268307,
+          "per_1000": {
+            "interest_income": 118.66285571347201,
+            "loss_assumed": 61.563097725473845,
+            "loss_realized": 58.48502232093974,
+            "avoided_loss_assumed": 10.152292713918575,
+            "avoided_loss_realized": 11.381060658703765,
+            "foregone_income": 11.763990945686645,
+            "net_profit_assumed": 57.09975798799817,
+            "net_profit_realized": 60.17783339253227
+          },
+          "accepted_default_rate": 0.13015017705920193
+        }
+      },
+      "impact": {
+        "model_minus_accept_all": {
+          "net_profit_assumed": 1354571.6760201752,
+          "net_profit_assumed_per_1000": 1.196932785459751,
+          "net_profit_realized": 2319851.0957283825,
+          "net_profit_realized_per_1000": 2.0498773767514393
+        },
+        "model_minus_grade": {
+          "net_profit_assumed": 3178534.392695397,
+          "net_profit_assumed_per_1000": 2.8086310172278246,
+          "net_profit_realized": 2753214.210966319,
+          "net_profit_realized_per_1000": 2.4328076637342946
+        }
+      },
+      "bootstrap_per_1000": {
+        "model_minus_accept_all_assumed": {
+          "ci_low": 0.4933942111272806,
+          "ci_high": 1.8799775315557037,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_accept_all_realized": {
+          "ci_low": 1.306007893866116,
+          "ci_high": 2.8316296327343236,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_grade_assumed": {
+          "ci_low": 2.0327409570026,
+          "ci_high": 3.5805141600113206,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_grade_realized": {
+          "ci_low": 1.6137953279188957,
+          "ci_high": 3.2548775515621307,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      }
+    }
+  },
+  "notes": [
+    "Doğrulama B eşiklerin seçildiği kümedir; B'deki kazanç iyimser yanlıdır.",
+    "Model − kurum notu farkı (varsayımla) T6.1'deki net kâr farkıyla aynı tanımdır.",
+    "Gerçekleşen kayıp yalnızca bilgi içindir; eşik seçimi ve karar kuralı LGD varsayımıyla yapılır."
+  ],
+  "data": {
+    "test_set_opened": false
+  },
+  "outputs": {
+    "policies": "reports/tables/monetary_policies.csv",
+    "figures": [
+      "reports/figures/monetary_impact_A.png",
+      "reports/figures/monetary_impact_B.png"
+    ]
+  }
+}

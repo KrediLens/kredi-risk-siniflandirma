@@ -104,3 +104,21 @@ Seçilen eşikte B'de net kâr 59,91 $ (hiç red yapılmazsa
   not %13,02. Nokta tahminidir; güven aralıkları T6.1'de.
 - Şekiller: `reports/figures/profit_curve.png`, `reports/figures/risk_groups.png`.
 <!-- T5.3 bitiş -->
+
+<!-- T6.2 başlangıç -->
+## 9. Dondurma (T6.2)
+> Bu bölüm `python -m src.evaluation.freeze` tarafından yazılır. Kaynak: `reports/freeze/freeze_manifest.json`.
+
+| Alan | Değer |
+|---|---|
+| Dondurma zamanı | 2026-12-07T17:45:40+03:00 |
+| Manifesto SHA-256 | `7134f1bcf43438dc986251687dbb6ca1fe838675ce972e883a82dd5335800bee` |
+| Model dosyası SHA-256 | `1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c` |
+| Eşikler | düşük 0,1075, yüksek 0,2643 |
+| LGD varsayımı | 0.5212 (eğitim; anapara kaybı) |
+| Önerilen git etiketi | `model-v1-frozen` (manifestoyu içeren commit'e) |
+
+- Manifesto; model, protokol kodu (10 dosya) ve veri dosyalarının (5)
+  özetlerini tutar. Kilitli test dosyası açılmadı; yalnızca boyutu ve değişiklik zamanı kaydedildi.
+- Test açılışından önce `python -m src.evaluation.freeze --verify` uyuşmalıdır (docs/test_acilis_plani.md).
+<!-- T6.2 bitiş -->

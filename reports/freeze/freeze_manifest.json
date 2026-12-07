@@ -1,0 +1,60 @@
+{
+  "task": "T6.2 Dondurma",
+  "frozen_at": "2026-12-07T17:45:40+03:00",
+  "tag_suggestion": "model-v1-frozen",
+  "snapshot": {
+    "model": {
+      "version": "lgbm_bureau20_platt",
+      "file": "models/artifacts/lgbm_bureau20_platt.joblib",
+      "sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c",
+      "base_model_file": "models/artifacts/lgbm_bureau20.joblib",
+      "base_model_sha256": "7ce918d55877bd33cd26b987a72a3f3503946b0278dee057ec8f3829157e9e99",
+      "card_model_sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c"
+    },
+    "thresholds": {
+      "low": 0.1075,
+      "high": 0.2643
+    },
+    "lgd": {
+      "assumption": 0.5211886749007657,
+      "definition": "anapara kaybı (funded − total_rec_prncp − recoveries + collection_recovery_fee) / funded",
+      "source": "train (2007–2013)"
+    },
+    "versions": {
+      "sklearn": "1.9.1",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.4.1",
+      "pandas": "3.1.2",
+      "numpy": "2.5.5",
+      "joblib": "1.6.0"
+    },
+    "code_sha256_lf": {
+      "src/data/leakage.py": "69705bd63ba8811712eacf30affa8dd7df28c462fd2294c9e5afa1357f48f720",
+      "src/data/prepare_data.py": "8e540820c1e7637ac236d5d58bb68771d5f9f9c80436709b427ed670d82eb2c7",
+      "src/data/eval_columns.py": "f62f54949b4776cf4c81cf7e04d2dbe7f2cf9b45e2218077d4ea67c3b0261683",
+      "src/models/preprocessing.py": "def47d075ff3ddb96c3bb0b49787a9983e4bd4baa212154f05418849295540e0",
+      "src/evaluation/metrics.py": "b25f129c50d8740996cc1f0d4bfe7c51dd0121bd54d5f6ed75df1349185c0d63",
+      "src/evaluation/grade_benchmark.py": "0df56c5ba08c3d9dd958937d65860019f814341ba07c80ba3725bc314d48bc36",
+      "src/evaluation/profit.py": "e9b63ae5033e2d6a967e6cd812c45c5c1def9b9371c22e78db9293d241588daa",
+      "src/evaluation/compare.py": "28f41d99cb0655f2d75997559cf5cd3898bee0a3296e6a2dea4b7009dbf0aaaa",
+      "src/evaluation/monetary.py": "1eff6ec069332a585c0a3c3406bfe73279a4be94ff4129f0525e239ed4aaad8c",
+      "src/evaluation/freeze.py": "98ed266bb7e25e79f2f7f79910ac0017cee701fd4265fea3fba817933c2b0f0f"
+    },
+    "data_sha256": {
+      "data/processed/train_2007_2013.parquet": "1ad3710567fc8d4ad38b8b715f8c7762d86df40bf5fcdc46ef00557681e9a1d3",
+      "data/processed/valid_2014.parquet": "0f315e39b6b08d62e3f15106014fe7c4da6255b01a3139627d33e0e2c58e0be4",
+      "data/benchmark/grade_benchmark.parquet": "3d0a060d8ba24e986d687a9408faaea641a7fe8bc219449f133e3076ec9e53ef",
+      "data/benchmark/monetary_train.parquet": "15424e038a3afc8b5b02020e8518cc7c340d3afb7ec60e8df052bd0c4e877f24",
+      "data/benchmark/monetary_valid.parquet": "2da817ed51759fe06e0ab8e03716d6bc08ab3aef69a00f12a0dca24fb2df6e22"
+    },
+    "locked_stat_only": {
+      "data/locked/test_2015.parquet": {
+        "exists": true,
+        "size_bytes": 15408719,
+        "mtime_ns": 1796478273870728900
+      }
+    }
+  },
+  "history": [],
+  "test_set_opened": false
+}
