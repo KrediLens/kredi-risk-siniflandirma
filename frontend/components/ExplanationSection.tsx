@@ -83,7 +83,7 @@ function ExplanationBody({ explanation }: { explanation: Explanation }) {
 
       {rest.length > 0 && (
         <details className="mt-2 print:hidden">
-          <summary className="cursor-pointer py-1 text-sm font-medium text-brand">
+          <summary className="cursor-pointer text-sm font-medium text-brand">
             Diğer {rest.length} etkeni göster
           </summary>
           <ul className="mt-1 divide-y divide-line/60">

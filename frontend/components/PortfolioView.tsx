@@ -79,7 +79,7 @@ export default function PortfolioView() {
             ))}
           </select>
         </label>
-        <label className="flex min-h-10 items-center gap-2 text-sm font-medium">
+        <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
           <input
             type="checkbox"
             checked={filters.includeMock}
@@ -209,7 +209,7 @@ function Summary({ data }: { data: StatsSummary }) {
         <p className="mb-3 text-xs text-muted">Günler eşgüdümlü evrensel saate (UTC) göredir.</p>
         <DailyChart daily={data.daily} />
         <details className="mt-3">
-          <summary className="cursor-pointer py-1 text-sm font-medium text-brand">Tablo olarak göster</summary>
+          <summary className="cursor-pointer text-sm font-medium text-brand">Tablo olarak göster</summary>
           <ScrollRegion label="Günlere göre tahmin sayısı tablosu" className="mt-2">
             <table className="w-full min-w-[28rem] text-sm">
               <thead>

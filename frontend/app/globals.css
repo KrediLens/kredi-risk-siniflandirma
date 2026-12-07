@@ -20,6 +20,25 @@ body {
   color: var(--color-ink);
 }
 
+/*
+ * Dokunma hedefi: düğme, kutu, seçim listesi ve açılır başlıklar en az 44 piksel (2.75rem) yüksekliğindedir.
+ * Düğme gibi kullanılan bağlantılar aynı ölçüyü `inline-flex min-h-11 items-center` ile alır; metin içindeki
+ * bağlantılar kapsam dışıdır. Yazdırmada uygulanmaz. e2e/genislikler.spec.ts bunu denetler.
+ */
+@layer base {
+  @media screen {
+    button,
+    select,
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]) {
+      min-height: 2.75rem;
+    }
+
+    summary {
+      padding-block: 0.75rem;
+    }
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;

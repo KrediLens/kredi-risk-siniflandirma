@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { NavItem } from "@/lib/nav";
 
-const base = "rounded px-2 py-1 text-sm font-medium";
+const base = "inline-flex min-h-11 items-center rounded px-2 py-1 text-sm font-medium";
 const idle = "text-muted hover:bg-canvas hover:text-ink";
 const active = "bg-canvas text-brand-dark";
 
