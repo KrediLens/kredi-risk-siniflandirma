@@ -113,7 +113,9 @@ Durum işaretleri: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti. Göre
   - Dila'ya kalan: arka uçta `MODEL_PATH` varsayılanı hâlâ `lgbm_unweighted.joblib`; `lgbm_bureau20_platt.joblib` yapılmalı. Aksi hâlde kartta eşik bulununca bu eşikler kalibre edilmemiş eski modelin olasılıklarına uygulanır.
 
 ### Hafta 6 — İP 4 tamamlama
-- [ ] **T6.1** Karşılaştırma protokolü → `src/evaluation/compare.py`: model ile kurum notu, **aynı red oranında**; 1.000 **eşli** yeniden örnekleme ile ROC-AUC, KS ve net kâr farkının %95 aralığı; ROC-AUC için DeLong sınamasıyla denetim. Doğrulamada prova et.
+- [x] **T6.1** Karşılaştırma protokolü → `src/evaluation/compare.py`: model ile kurum notu, **aynı red oranında**; 1.000 **eşli** yeniden örnekleme ile ROC-AUC, KS ve net kâr farkının %95 aralığı; ROC-AUC için DeLong sınamasıyla denetim. Doğrulamada prova et.
+  - Protokol: eşikler ve LGD model kartından (dondurulmuş; LGD eğitimden yeniden hesaplanıp denetlenir); not tarafının red oranı her örneklemde modelinkine eşitlenir (sınır sınıfta orantılı pay); DeLong = Sun & Xu hızlı algoritması (bağlar orta sıra). Karar kuralı (test için önceden yazıldı): ROC-AUC ve net kâr farkının %95 alt ucu > 0 ve DeLong tek yönlü p < 0,05 → H4 desteklenir; KS raporlanır, karara girmez.
+  - Prova (B; eşikler B'de seçildiği için kâr farkı iyimser): ROC-AUC +0,0227 [+0,0182; +0,0272] (DeLong [+0,0183; +0,0271]), KS +0,0133 [+0,0040; +0,0237], net kâr +2,81 $ [+2,03; +3,58]. A'da (eşik seçimine girmedi) da üçü pozitif. Kaynak: `reports/compare_metrics.json`, `reports/tables/compare_summary.csv`, `compare_bootstrap_{A,B}.csv`, `reports/figures/compare_bootstrap_{A,B}.png`. Testler: `tests/test_compare.py`.
 - [ ] **T6.2** Parasal etki betiği → `src/evaluation/monetary.py`; modeli ve eşikleri dondur (dosya karmasını model kartına yaz, git etiketi önerisi), test açılış planı → `docs/test_acilis_plani.md` *(ortak: Dila'yla; Tunahan'ın kısmı: betik, dondurma, plan)*
 
 ### Hafta 7 — İP 4 ek ölçümler
