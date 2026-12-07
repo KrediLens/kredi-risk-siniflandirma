@@ -1,7 +1,8 @@
 /** Başvuru formunun alanları, başlangıç değerleri ve doğrulaması. Sınırlar backend/app/schemas.py ile aynıdır. */
-import type { HomeOwnership, LoanApplication, Purpose, StoredApplication } from "./types";
+import { BUREAU_SPECS, isInteger } from "./bureau";
+import { BUREAU_FIELDS, type BureauField, type HomeOwnership, type LoanApplication, type Purpose, type StoredApplication } from "./types";
 
-export interface FormValues {
+interface BaseFormValues {
   loan_amnt: string;
   annual_inc: string;
   dti: string;
@@ -16,8 +17,13 @@ export interface FormValues {
   earliest_cr_line: string;
 }
 
+/** Kredi raporu alanlarının hepsi isteğe bağlıdır; "" = bilinmiyor. */
+export type FormValues = BaseFormValues & Record<BureauField, string>;
+
 export type FormField = keyof FormValues;
 export type FormErrors = Partial<Record<FormField, string>>;
+
+const EMPTY_BUREAU = Object.fromEntries(BUREAU_FIELDS.map((f) => [f, ""])) as Record<BureauField, string>;
 
 export const EMPTY_FORM: FormValues = {
   loan_amnt: "",
@@ -32,6 +38,7 @@ export const EMPTY_FORM: FormValues = {
   revol_util: "",
   inq_last_6mths: "",
   earliest_cr_line: "",
+  ...EMPTY_BUREAU,
 };
 
 /** Arayüzü denemek için örnek başvuru (backend/README.md'deki örnek istek). */
@@ -48,6 +55,27 @@ export const SAMPLE_FORM: FormValues = {
   revol_util: "55",
   inq_last_6mths: "1",
   earliest_cr_line: "2005-03-01",
+  // Kredi raporu alanları: arayüzü denemek için seçilmiş yapay değerler (veriden alınmadı).
+  acc_open_past_24mths: "4",
+  bc_open_to_buy: "4.500",
+  mths_since_recent_bc: "14",
+  total_bc_limit: "12.000",
+  revol_bal: "8.200",
+  bc_util: "62,5",
+  avg_cur_bal: "3.100",
+  mo_sin_old_il_acct: "126",
+  tot_hi_cred_lim: "46.000",
+  mths_since_recent_inq: "5",
+  mo_sin_old_rev_tl_op: "180",
+  num_tl_op_past_12m: "2",
+  total_acc: "22",
+  num_il_tl: "8",
+  mo_sin_rcnt_tl: "6",
+  total_rev_hi_lim: "15.000",
+  total_bal_ex_mort: "31.000",
+  total_il_high_credit_limit: "31.000",
+  percent_bc_gt_75: "33,3",
+  mths_since_last_delinq: "", // boş = kayıtlı gecikme yok
 };
 
 /**
@@ -62,7 +90,11 @@ export function parseNumber(text: string, grouping = false): number {
 }
 
 /** Tutar alanları: nokta binlik ayırıcı olarak yazılır ve okunur. */
-export const MONEY_FIELDS: ReadonlySet<FormField> = new Set<FormField>(["loan_amnt", "annual_inc"]);
+export const MONEY_FIELDS: ReadonlySet<FormField> = new Set<FormField>([
+  "loan_amnt",
+  "annual_inc",
+  ...BUREAU_SPECS.filter((s) => s.kind === "money").map((s) => s.field),
+]);
 
 const grouped = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 
@@ -114,6 +146,13 @@ export function validateForm(v: FormValues): { application: LoanApplication } | 
   const inq_last_6mths = num("inq_last_6mths", { min: 0, max: 100, integer: true });
   const revol_util = v.revol_util.trim() === "" ? null : num("revol_util", { min: 0, max: 1000 });
 
+  // Kredi raporu alanları: boş = bilinmiyor (null gider); doluysa arka ucun sınırlarıyla denetlenir.
+  const bureau = {} as Record<BureauField, number | null>;
+  for (const s of BUREAU_SPECS) {
+    bureau[s.field] =
+      v[s.field].trim() === "" ? null : num(s.field, { min: 0, max: s.max, integer: isInteger(s), grouping: s.kind === "money" });
+  }
+
   if (v.home_ownership === "") errors.home_ownership = "Bir seçenek seçin.";
   if (v.purpose === "") errors.purpose = "Bir seçenek seçin.";
   if (v.earliest_cr_line === "") errors.earliest_cr_line = "Bu alan zorunludur.";
@@ -136,6 +175,7 @@ export function validateForm(v: FormValues): { application: LoanApplication } | 
       revol_util,
       inq_last_6mths,
       earliest_cr_line: v.earliest_cr_line,
+      ...bureau,
     },
   };
 }
@@ -143,6 +183,11 @@ export function validateForm(v: FormValues): { application: LoanApplication } | 
 /** Kayıtlı bir başvuruyu form değerlerine çevirir ("Bilgileri düzenle" için). */
 export function formValuesFrom(a: StoredApplication): FormValues {
   const text = (n: number) => String(n).replace(".", ",");
+  const bureau = {} as Record<BureauField, string>;
+  for (const s of BUREAU_SPECS) {
+    const value = a[s.field] ?? null;
+    bureau[s.field] = value === null ? "" : s.kind === "money" ? grouped.format(value) : text(value);
+  }
   return {
     loan_amnt: grouped.format(a.loan_amnt),
     annual_inc: grouped.format(a.annual_inc),
@@ -157,6 +202,7 @@ export function formValuesFrom(a: StoredApplication): FormValues {
     revol_util: a.revol_util === null ? "" : text(a.revol_util),
     inq_last_6mths: String(a.inq_last_6mths),
     earliest_cr_line: a.earliest_cr_line,
+    ...bureau,
   };
 }
 

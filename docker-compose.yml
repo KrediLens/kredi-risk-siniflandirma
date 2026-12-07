@@ -31,7 +31,7 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-kredilens}:${POSTGRES_PASSWORD:-kredilens}@db:5432/${POSTGRES_DB:-kredilens}
-      MODEL_PATH: ${MODEL_PATH:-models/artifacts/lgbm_unweighted.joblib}
+      MODEL_PATH: ${MODEL_PATH:-models/artifacts/lgbm_bureau20_platt.joblib}
       MODEL_CARD_PATH: ${MODEL_CARD_PATH:-models/artifacts/model_card.json}
       METRICS_PATH: ${METRICS_PATH:-reports/bureau_metrics.json}
       ALLOW_MOCK_MODEL: ${ALLOW_MOCK_MODEL:-1}

@@ -1,7 +1,8 @@
 /** Senaryo simülatörünün alan tanımları ve yardımcıları. */
 import { SAMPLE_FORM, validateForm } from "./applicationForm";
+import { bureauValuesOf } from "./bureau";
 import { formatDecimal, formatDollar, formatInteger } from "./format";
-import type { LoanApplication, StoredApplication } from "./types";
+import { BUREAU_FIELDS, type BureauField, type LoanApplication, type StoredApplication } from "./types";
 
 export type NumericField =
   | "loan_amnt"
@@ -13,8 +14,11 @@ export type NumericField =
   | "delinq_2yrs"
   | "inq_last_6mths";
 
-/** Simülatörün üzerinde çalıştığı değerler. FICO tek puandır (form ile aynı); revol_util boş olabilir. */
-export interface Scenario {
+/**
+ * Simülatörün üzerinde çalıştığı değerler. FICO tek puandır (form ile aynı); revol_util boş olabilir.
+ * Kredi raporu alanlarının 20'si de her zaman bulunur (null = bilinmiyor) ki senaryolar alan alan karşılaştırılabilsin.
+ */
+export interface Scenario extends Record<BureauField, number | null> {
   loan_amnt: number;
   annual_inc: number;
   dti: number;
@@ -73,6 +77,7 @@ export function scenarioFromStored(a: StoredApplication): Scenario {
     purpose: a.purpose,
     earliest_cr_line: a.earliest_cr_line,
     application_date: a.application_date,
+    ...bureauValuesOf(a),
   };
 }
 
@@ -98,6 +103,7 @@ export function toApplication(s: Scenario): LoanApplication {
     revol_util: s.revol_util,
     inq_last_6mths: s.inq_last_6mths,
     earliest_cr_line: s.earliest_cr_line,
+    ...Object.fromEntries(BUREAU_FIELDS.map((f) => [f, s[f]])),
     ...(s.application_date ? { application_date: s.application_date } : {}),
   };
 }

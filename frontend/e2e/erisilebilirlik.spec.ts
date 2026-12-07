@@ -28,6 +28,17 @@ test.describe("erişilebilirlik ve dar ekran", () => {
     await audit(page);
   });
 
+  test("yeni başvuru: kredi raporu bölümü açıkken ve hatalıyken", async ({ page }) => {
+    await page.goto("/basvuru");
+    await page.getByRole("button", { name: "Örnek değerlerle doldur" }).click();
+    await expect(page.locator("#total_bc_limit")).toBeVisible();
+    await audit(page);
+    await page.locator("#percent_bc_gt_75").fill("150");
+    await page.getByRole("button", { name: "Başvuruyu değerlendir" }).click();
+    await expect(page.locator("#percent_bc_gt_75-hata")).toBeVisible();
+    await audit(page);
+  });
+
   test("sonuç: gerekçe açıkken", async ({ page }) => {
     await submitSample(page);
     const more = page.getByText(/Diğer \d+ etkeni göster/);

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { parseNumber } from "@/lib/applicationForm";
+import { BUREAU_SPECS, formatBureau, hasBureauValue, inputLabel, isInteger, NO_DELINQ_FIELD, NO_DELINQ_TEXT, type BureauSpec } from "@/lib/bureau";
 import { formatDay, formatPercent } from "@/lib/format";
 import { empLengthLabel, HOME_OWNERSHIP_LABELS, PURPOSE_LABELS } from "@/lib/labels";
 import {
@@ -59,6 +60,8 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
   const [current, setCurrent] = useState<{ scenario: Scenario; result: PredictionResponse } | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [bureauOpen, setBureauOpen] = useState(() => hasBureauValue(base));
+  const [resets, setResets] = useState(0);
   const unchanged = sameScenario(scenario, base);
 
   // Başlangıç başvurusunun sonucu (karşılaştırmanın sabit ucu).
@@ -102,6 +105,9 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
   const changes = SLIDERS.filter((s) => scenario[s.field] !== base[s.field]).map(
     (s) => `${s.label.replace(/ \([^)]*\)$/, "")}: ${describe(s, base[s.field])} → ${describe(s, scenario[s.field])}`,
   );
+  for (const s of BUREAU_SPECS) {
+    if (scenario[s.field] !== base[s.field]) changes.push(`${s.label}: ${formatBureau(s, base[s.field])} → ${formatBureau(s, scenario[s.field])}`);
+  }
   if (scenario.purpose !== base.purpose) changes.push(`Kredi amacı: ${PURPOSE_LABELS[base.purpose]} → ${PURPOSE_LABELS[scenario.purpose]}`);
   if (scenario.home_ownership !== base.home_ownership)
     changes.push(`Ev sahipliği: ${HOME_OWNERSHIP_LABELS[base.home_ownership]} → ${HOME_OWNERSHIP_LABELS[scenario.home_ownership]}`);
@@ -188,6 +194,26 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
               </select>
             </label>
           </div>
+          <details open={bureauOpen} onToggle={(e) => setBureauOpen(e.currentTarget.open)} className="rounded-md border border-line p-4">
+            <summary className="cursor-pointer text-sm font-semibold">
+              Kredi raporu bilgileri <span className="font-normal text-muted">({BUREAU_SPECS.length} alan)</span>
+            </summary>
+            <p id="sim-kredi-raporu-aciklama" className="mt-2 text-xs text-muted">
+              Boş kutu “bilinmiyor” demektir. Değer yazıp Enter’a basın ya da kutudan çıkın.
+            </p>
+            <div role="group" aria-label="Kredi raporu bilgileri" aria-describedby="sim-kredi-raporu-aciklama" className="mt-3 grid gap-4 sm:grid-cols-2">
+              {BUREAU_SPECS.map((spec) => (
+                <BureauBox
+                  // Başlangıca dönüldüğünde kutudaki yarım kalmış metin de silinsin.
+                  key={`${spec.field}-${resets}`}
+                  spec={spec}
+                  value={scenario[spec.field]}
+                  baseValue={base[spec.field]}
+                  onChange={(v) => set(spec.field, v)}
+                />
+              ))}
+            </div>
+          </details>
           <p className="text-xs text-muted">
             En eski kredi hesabının açılış tarihi ({formatDay(base.earliest_cr_line)}) simülatörde değiştirilmez.
           </p>
@@ -197,6 +223,7 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
             onClick={() => {
               setScenario(base);
               setError(null);
+              setResets((n) => n + 1);
             }}
             className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -295,6 +322,70 @@ function Comparison({ baseline, current }: { baseline: PredictionResponse; curre
         <>; risk grubu aynı kaldı.</>
       )}
     </>
+  );
+}
+
+/** Kredi raporu alanı: boş bırakılabilen sayı kutusu. Geçersiz metin kutuda kalır ve senaryoya yansımaz. */
+function BureauBox({
+  spec,
+  value,
+  baseValue,
+  onChange,
+}: {
+  spec: BureauSpec;
+  value: number | null;
+  baseValue: number | null;
+  onChange: (value: number | null) => void;
+}) {
+  const money = spec.kind === "money";
+  const text = (n: number | null) => (n === null ? "" : money ? formatBureau(spec, n).replace(/ \$$/, "") : String(n).replace(".", ","));
+  const [draft, setDraft] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState(false);
+  const id = `sim-${spec.field}`;
+  const integer = isInteger(spec);
+
+  const commit = (raw: string) => {
+    const empty = raw.trim() === "";
+    const n = empty ? NaN : parseNumber(raw, true);
+    const ok = empty || (!Number.isNaN(n) && (!integer || Number.isInteger(n)) && n >= 0 && n <= spec.max);
+    setInvalid(!ok);
+    if (!ok) return;
+    setDraft(null);
+    onChange(empty ? null : n);
+  };
+
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium">
+        {inputLabel(spec)}
+      </label>
+      <input
+        id={id}
+        type="text"
+        inputMode={integer ? "numeric" : "decimal"}
+        autoComplete="off"
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? `${id}-hata` : undefined}
+        placeholder={spec.field === NO_DELINQ_FIELD ? NO_DELINQ_TEXT : "bilinmiyor"}
+        value={draft ?? text(value)}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={(e) => draft !== null && commit(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit(e.currentTarget.value);
+          }
+        }}
+        className="mt-1 block w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm tabular-nums aria-[invalid=true]:border-risk-high"
+      />
+      {invalid ? (
+        <p id={`${id}-hata`} className="mt-1 text-sm text-risk-high">
+          {integer ? "Tam sayı girin: " : "Sayı girin: "}0 ile {spec.max.toLocaleString("tr-TR")} arasında.
+        </p>
+      ) : (
+        value !== baseValue && <p className="mt-1 text-xs text-muted">Başlangıç: {formatBureau(spec, baseValue)}</p>
+      )}
+    </div>
   );
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useRef, useState, useSyncExternalStore } from "react";
 import { api, ApiError, fieldErrorsFrom } from "@/lib/api";
 import {
   EMPTY_FORM,
@@ -14,6 +14,7 @@ import {
   type FormField,
   type FormValues,
 } from "@/lib/applicationForm";
+import { BUREAU_SPECS, inputLabel, isInteger } from "@/lib/bureau";
 import { clearDraft, parseDraft, readDraftRaw, readDraftVersion, saveDraft, subscribeDraftVersion } from "@/lib/formDraft";
 import { empLengthLabel, HOME_OWNERSHIP_LABELS, PURPOSE_LABELS } from "@/lib/labels";
 import ErrorNotice from "./ErrorNotice";
@@ -31,6 +32,7 @@ const LABELS: Record<FormField, string> = {
   revol_util: "Kart limiti kullanım oranı (%)",
   inq_last_6mths: "Son 6 aydaki kredi sorgusu sayısı",
   earliest_cr_line: "En eski kredi hesabının açılış tarihi",
+  ...(Object.fromEntries(BUREAU_SPECS.map((s) => [s.field, inputLabel(s)])) as Record<(typeof BUREAU_SPECS)[number]["field"], string>),
 };
 
 const HINTS: Partial<Record<FormField, string>> = {
@@ -40,7 +42,11 @@ const HINTS: Partial<Record<FormField, string>> = {
   fico: "300 ile 850 arasında.",
   revol_util: "Bilinmiyorsa boş bırakın.",
   emp_length: "Bilinmiyorsa “Bilinmiyor” seçin.",
+  mths_since_last_delinq: "Kayıtlı gecikme yoksa boş bırakın.",
 };
+
+const hasBureauText = (v: FormValues) => BUREAU_SPECS.some((s) => v[s.field].trim() !== "");
+const hasBureauError = (e: FormErrors) => BUREAU_SPECS.some((s) => e[s.field]);
 
 const inputClass =
   "mt-1 block w-full rounded-md border bg-surface px-3 py-2 text-base shadow-sm aria-[invalid=true]:border-risk-high border-line";
@@ -65,6 +71,8 @@ function FormBody({ initial }: { initial: FormValues }) {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState<ApiError | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Kredi raporu bölümü kapalı açılır; içinde değer ya da hata varsa açık gelir.
+  const [bureauOpen, setBureauOpen] = useState(() => hasBureauText(initial));
   const summaryRef = useRef<HTMLDivElement>(null);
 
   /** Değerleri hem ekrana hem oturum taslağına yazar. */
@@ -80,6 +88,8 @@ function FormBody({ initial }: { initial: FormValues }) {
 
   const showErrors = (next: FormErrors) => {
     setErrors(next);
+    // Hatalı alan kapalı bölümde kalmasın: özetteki bağlantı alana gidebilsin.
+    if (hasBureauError(next)) setBureauOpen(true);
     // Hata özeti ekran okuyucuya duyurulsun ve klavye odağı oraya gelsin.
     requestAnimationFrame(() => summaryRef.current?.focus());
   };
@@ -262,6 +272,24 @@ function FormBody({ initial }: { initial: FormValues }) {
         </div>
       </fieldset>
 
+      <details
+        open={bureauOpen}
+        onToggle={(e) => setBureauOpen(e.currentTarget.open)}
+        className="rounded-lg border border-line bg-surface p-5"
+      >
+        <summary className="cursor-pointer text-base font-semibold">
+          Kredi raporu bilgileri <span className="font-normal text-muted">(isteğe bağlı, {BUREAU_SPECS.length} alan)</span>
+        </summary>
+        <p id="kredi-raporu-aciklama" className="mt-2 text-sm text-muted">
+          Başvuranın kredi raporundan alınan ek bilgiler. Hepsi isteğe bağlıdır; bilinmeyen alanı boş bırakın.
+        </p>
+        <div role="group" aria-label="Kredi raporu bilgileri" aria-describedby="kredi-raporu-aciklama" className="mt-4 grid gap-4 sm:grid-cols-2">
+          {BUREAU_SPECS.map((s) => (
+            <Fragment key={s.field}>{numeric(s.field, isInteger(s) ? "numeric" : "decimal")}</Fragment>
+          ))}
+        </div>
+      </details>
+
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
@@ -275,6 +303,7 @@ function FormBody({ initial }: { initial: FormValues }) {
           onClick={() => {
             replaceValues(SAMPLE_FORM);
             setErrors({});
+            setBureauOpen(true);
           }}
           className="rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-medium hover:bg-canvas"
         >
