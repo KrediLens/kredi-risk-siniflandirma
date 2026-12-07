@@ -12,6 +12,10 @@ hesaplanır. Kalibrasyon tekdüze olduğundan katkının yönü (riski artırıy
 
 Ön işleme 13 ham girdiyi ~30 sütuna çevirir (one-hot, türetilmiş sütunlar). Kullanıcıya anlamlı
 gerekçe için bu sütunların katkıları ham değişken gruplarına toplanır (FEATURE_GROUPS).
+
+T5.2 modeli (lgbm_bureau20) buna 20 kredi raporu alanını ekler. Her büro alanı kendi grubudur; ön işlemenin
+ürettiği eksiklik göstergesi (missingindicator_<alan>) aynı alanın grubuna toplanır. Böylece boş bırakılan
+bir alanın etkisi de o alanın satırında, değeri "bilinmiyor" olarak görünür.
 """
 from __future__ import annotations
 
@@ -23,7 +27,7 @@ from typing import Any, Callable
 import numpy as np
 import pandas as pd
 
-from .schemas import LoanApplication
+from .schemas import BUREAU_FIELDS, LoanApplication
 
 log = logging.getLogger("kredilens.explain")
 
@@ -48,8 +52,9 @@ FEATURE_GROUPS: dict[str, str] = {
     "feat_loan_to_income": "loan_to_income",
 }
 CATEGORICAL_PREFIXES = {"home_ownership_": "home_ownership", "purpose_": "purpose"}
+MISSING_INDICATOR_PREFIX = "missingindicator_"   # SimpleImputer(add_indicator=True) çıktısı
 
-GROUP_LABELS: dict[str, str] = {
+BASE_GROUP_LABELS: dict[str, str] = {
     "loan_amnt": "Kredi tutarı",
     "annual_inc": "Yıllık gelir",
     "dti": "Borç/gelir oranı",
@@ -65,6 +70,41 @@ GROUP_LABELS: dict[str, str] = {
     "purpose": "Kredi amacı",
 }
 
+# Kredi raporu alanları: etiketler reports/features/feature_decision.json "column_descriptions" ile aynıdır
+# (mths_since_last_delinq'teki "eksik = hiç gecikme yok" notu etikette değil, değer metninde verilir).
+BUREAU_LABELS: dict[str, str] = {
+    "acc_open_past_24mths": "Son 24 ayda açılan hesap",
+    "bc_open_to_buy": "Kredi kartlarında kullanılabilir limit",
+    "mths_since_recent_bc": "En yeni kredi kartından bu yana geçen ay",
+    "total_bc_limit": "Toplam kredi kartı limiti",
+    "revol_bal": "Toplam döner kredi bakiyesi",
+    "bc_util": "Kredi kartı kullanım oranı",
+    "avg_cur_bal": "Hesap başına ortalama bakiye",
+    "mo_sin_old_il_acct": "En eski taksitli hesabın yaşı (ay)",
+    "tot_hi_cred_lim": "Toplam kredi limiti",
+    "mths_since_recent_inq": "Son sorgudan bu yana geçen ay",
+    "mo_sin_old_rev_tl_op": "En eski döner hesabın yaşı (ay)",
+    "num_tl_op_past_12m": "Son 12 ayda açılan hesap",
+    "total_acc": "Kredi dosyasındaki toplam hesap sayısı",
+    "num_il_tl": "Taksitli hesap sayısı",
+    "mo_sin_rcnt_tl": "En yeni hesabın yaşı (ay)",
+    "total_rev_hi_lim": "Toplam döner kredi limiti",
+    "total_bal_ex_mort": "Konut kredisi hariç toplam bakiye",
+    "total_il_high_credit_limit": "Taksitli kredilerin toplam limiti",
+    "percent_bc_gt_75": "Kullanımı %75'i aşan kart payı",
+    "mths_since_last_delinq": "Son gecikmeden bu yana geçen ay",
+}
+GROUP_LABELS: dict[str, str] = {**BASE_GROUP_LABELS, **BUREAU_LABELS}
+
+# Büro alanlarının gösterim biçimi
+BUREAU_MONEY = {"bc_open_to_buy", "total_bc_limit", "revol_bal", "avg_cur_bal", "tot_hi_cred_lim",
+                "total_rev_hi_lim", "total_bal_ex_mort", "total_il_high_credit_limit"}
+BUREAU_PERCENT = {"bc_util", "percent_bc_gt_75"}
+BUREAU_MONTHS = {"mths_since_recent_bc", "mo_sin_old_il_acct", "mths_since_recent_inq", "mo_sin_old_rev_tl_op",
+                 "mo_sin_rcnt_tl", "mths_since_last_delinq"}
+UNKNOWN_TEXT = "bilinmiyor"
+NO_DELINQ_TEXT = "kayıtlı gecikme yok"   # mths_since_last_delinq boşsa (veri kümesindeki anlamı)
+
 HOME_TR = {"MORTGAGE": "ipotekli konut", "RENT": "kiracı", "OWN": "ev sahibi", "OTHER": "diğer"}
 PURPOSE_TR = {
     "car": "araç", "credit_card": "kredi kartı borcu", "debt_consolidation": "borç birleştirme",
@@ -79,6 +119,8 @@ def feature_group(column: str) -> str:
     """Ön işleme çıktı sütununu değişken grubuna eşler; bilinmeyen sütun kendi grubudur."""
     if column in FEATURE_GROUPS:
         return FEATURE_GROUPS[column]
+    if column.startswith(MISSING_INDICATOR_PREFIX):      # eksiklik göstergesi -> alanın kendi grubu
+        return column[len(MISSING_INDICATOR_PREFIX):]
     for prefix, group in CATEGORICAL_PREFIXES.items():
         if column.startswith(prefix):
             return group
@@ -93,6 +135,18 @@ def _tr_num(v: float, nd: int = 0) -> str:
 
 def _months_between(start: date, end: date) -> int:
     return (end.year - start.year) * 12 + (end.month - start.month)
+
+
+def _bureau_value(field: str, v: float | int | None) -> str:
+    if v is None:
+        return NO_DELINQ_TEXT if field == "mths_since_last_delinq" else UNKNOWN_TEXT
+    if field in BUREAU_MONEY:
+        return f"{_tr_num(v)} $"
+    if field in BUREAU_PERCENT:
+        return f"%{_tr_num(v, 1)}"
+    if field in BUREAU_MONTHS:
+        return f"{int(v)} ay"
+    return str(int(v))
 
 
 def display_values(app: LoanApplication, application_date: date) -> dict[str, str]:
@@ -116,6 +170,7 @@ def display_values(app: LoanApplication, application_date: date) -> dict[str, st
         "loan_to_income": "hesaplanamadı" if math.isnan(ratio) else _tr_num(ratio, 2),
         "home_ownership": HOME_TR.get(app.home_ownership.value, app.home_ownership.value),
         "purpose": PURPOSE_TR.get(app.purpose.value, app.purpose.value),
+        **{f: _bureau_value(f, getattr(app, f)) for f in BUREAU_FIELDS},
     }
 
 

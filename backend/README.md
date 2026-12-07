@@ -35,6 +35,31 @@ Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık
 - Kayıtlı gerekçe güncel biçime uymuyorsa (eski kayıt) `explanation: null` döner; yanıt bozulmaz.
 - Tarihler her zaman saat dilimiyle (UTC) döner.
 
+### Kredi raporu (büro) alanları
+
+T5.2 ile seçilen 20 kredi raporu alanı (`reports/features/feature_decision.json`) `/predict` girdisine eklendi.
+Adlar ve sıra `src/data/leakage.py` içindeki `BUREAU_FEATURE_COLS` ile aynıdır (`backend/app/schemas.py`,
+`BureauFields`).
+
+- **Hepsi isteğe bağlıdır.** Gönderilmeyen ya da `null` gönderilen alan modele eksik değer olarak gider;
+  doldurma (eğitim medyanı) ve eksiklik göstergesi ön işleme hattında yapılır. Bu alanları hiç göndermeyen
+  istemciler değişmeden çalışır.
+- `mths_since_last_delinq` boşsa veri kümesindeki anlamıyla "kayıtlı gecikme yok" demektir; gerekçede de böyle
+  görünür. Diğer boş alanlar gerekçede "bilinmiyor" olarak görünür.
+- Sınırlar yalnızca anlamsız değerleri eler (negatif tutar, negatif ay, %100'ü aşan kart payı). Seçilmeyen büro
+  adayları (ör. `pub_rec`) ve sızıntı sütunları gönderilirse istek **422** ile reddedilir.
+- **Modele her zaman 33 ham sütun verilir.** Hangilerinin kullanılacağı model dosyasında yazılıdır: 13 sütunlu
+  eski modeller (`lgbm_unweighted*`) büro alanlarını yok sayar, `lgbm_bureau20*` hepsini kullanır.
+- **Veritabanı:** `applications` tablosuna 20 boş bırakılabilir sütun eklendi. Daha önce oluşturulmuş bir
+  veritabanında (ör. Compose'un kalıcı PostgreSQL birimi) eksik sütunlar API açılırken `ALTER TABLE ... ADD
+  COLUMN` ile eklenir (`backend/app/db.py`, `add_missing_columns`); var olan kayıtlara dokunulmaz, eski
+  başvurularda bu alanlar boş döner. Yalnızca boş bırakılabilir sütun eklenir; başka tür şema değişikliği
+  için göç aracı (Alembic) gerekir.
+- `GET /applications/{id}` yanıtındaki `application` nesnesi bu 20 alanı da içerir.
+- Sınamalar: `backend/tests/test_bureau_fields.py`. Gerçek model dosyası depoda olmadığı için 33 sütunlu hat
+  sentetik veriyle kurulur; gerçek `lgbm_bureau20_platt.joblib` ve PostgreSQL üzerinde sütun ekleme ayrıca
+  denenmelidir.
+
 ## Gerekçe (SHAP)
 
 `/predict` yanıtındaki `explanation` alanı şu biçimdedir (`backend/app/explain.py`):
@@ -54,7 +79,7 @@ Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık
 
 - **Yöntem:** LightGBM ve XGBoost için modelin kendi TreeSHAP hesabı kullanılır (`pred_contrib`); bu, `shap.TreeExplainer` ile aynı sonucu verir ve ayrı bir paket gerektirmez. Lojistik regresyonda katkı, katsayı × değer olarak hesaplanır.
 - **Birim:** log-odds. `base_value` ile tüm katkıların toplamı, modelin ham log-odds çıktısına eşittir.
-- **Gruplama:** ön işlemenin ürettiği ~30 sütun (one-hot ve türetilmiş sütunlar), 13 anlaşılır değişken grubuna toplanır.
+- **Gruplama:** ön işlemenin ürettiği ~30 sütun (one-hot ve türetilmiş sütunlar), 13 anlaşılır değişken grubuna toplanır. Büro alanlı modelde her kredi raporu alanı kendi grubudur (toplam 33 grup); eksiklik göstergesi sütunları (`missingindicator_<alan>`) aynı alanın grubuna eklenir.
 - **`factors`:** tüm gruplar, etkisi büyükten küçüğe sıralı. **`summary`:** en etkili 5 gerekçenin Türkçe cümleleri.
 - **Kalibrasyon:** model dosyasına kalibratör eklenirse gerekçe, içteki ağaç modelinden hesaplanır. Kalibrasyon tekdüze olduğu için katkının yönü değişmez.
 - Sahte modelde `method: "mock_linear"` görünür. Model desteklenmiyorsa ya da gerekçe üretilemezse `explanation: null` döner, tahmin yine de yapılır.
