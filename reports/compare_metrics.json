@@ -1,0 +1,226 @@
+{
+  "task": "T6.1 Karşılaştırma protokolü (doğrulamada prova)",
+  "git_commit": "a949ad01acb73bc08d95c20cdaf775f54225b5f2",
+  "generated_on": "2026-12-07",
+  "model": {
+    "version": "lgbm_bureau20_platt",
+    "file": "models/artifacts/lgbm_bureau20_platt.joblib",
+    "sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c"
+  },
+  "frozen": {
+    "thresholds": {
+      "low": 0.1075,
+      "high": 0.2643
+    },
+    "lgd": {
+      "frozen": 0.5211886749007657,
+      "recomputed": 0.5211886749007657,
+      "tolerance": 1e-09
+    }
+  },
+  "protocol": {
+    "scorers": {
+      "model": "kalibre olasılık p",
+      "grade": "kurum notu A–G → 1..7 sıra puanı (ROC-AUC, KS)"
+    },
+    "same_reject_rate": "model p ≥ high; not G'den A'ya, sınır sınıfta orantılı pay; her örneklemde yeniden eşitlenir",
+    "metrics": [
+      "roc_auc",
+      "ks",
+      "net_profit"
+    ],
+    "diff": "model − kurum notu",
+    "n_boot": 1000,
+    "paired": true,
+    "random_state": 42,
+    "ci": "yüzdelik, %95",
+    "delong": "Sun & Xu (2014) hızlı DeLong; bağlar orta sıra; iki yönlü ve tek yönlü (model > not) p",
+    "decision_rule": {
+      "h4_supported_if": "roc_auc.ci_low > 0 VE net_profit.ci_low > 0 (eşli yeniden örnekleme, %95)",
+      "delong_check": "DeLong tek yönlü p < 0,05 (H1: model ROC-AUC > kurum notu ROC-AUC)",
+      "ks": "raporlanır; karar kuralına girmez",
+      "applies_to": "test kümesi (T8.1); doğrulamadaki sonuç yalnızca provadır"
+    }
+  },
+  "results": {
+    "valid_A": {
+      "n": 71955,
+      "default_rate": 0.13223542491835175,
+      "point": {
+        "reject_rate": 0.05800847752067264,
+        "model": {
+          "roc_auc": 0.6766200405778933,
+          "ks": 0.2589403325879128,
+          "reject_rate": 0.05800847752067264,
+          "net_profit": 75.7223903657069,
+          "accepted_default_rate": 0.12204009973296351,
+          "rejected_default_rate": 0.29779587925251555
+        },
+        "grade": {
+          "roc_auc": 0.6388643045826359,
+          "ks": 0.21940746143097167,
+          "reject_rate": 0.05800847752067264,
+          "net_profit": 73.28152065138325,
+          "accepted_default_rate": 0.12481441298218394,
+          "rejected_default_rate": 0.25274419589233116
+        }
+      },
+      "paired_bootstrap": {
+        "roc_auc": {
+          "model": 0.6766200405778933,
+          "grade": 0.6388643045826359,
+          "diff": 0.03775573599525739,
+          "ci_low": 0.0327991744805677,
+          "ci_high": 0.04306738970795282,
+          "share_diff_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "ks": {
+          "model": 0.2589403325879128,
+          "grade": 0.21940746143097167,
+          "diff": 0.03953287115694115,
+          "ci_low": 0.031068008686526535,
+          "ci_high": 0.051870420678796575,
+          "share_diff_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "net_profit": {
+          "model": 75.7223903657069,
+          "grade": 73.28152065138325,
+          "diff": 2.4408697143236537,
+          "ci_low": 1.7659198738040818,
+          "ci_high": 3.195915795173153,
+          "share_diff_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      },
+      "reject_rate_bootstrap": {
+        "mean": 0.05804715447154472,
+        "ci_low": 0.05631297338614412,
+        "ci_high": 0.059759571954693905
+      },
+      "delong_roc_auc": {
+        "auc_1": 0.6766200405778933,
+        "auc_2": 0.6388643045826358,
+        "diff": 0.0377557359952575,
+        "se": 0.002693397977378248,
+        "z": 14.017882359891319,
+        "p_two_sided": 1.211767611973829e-44,
+        "p_one_sided_greater": 6.058838059869144e-45,
+        "ci_low": 0.032476772963563105,
+        "ci_high": 0.043034699026951895,
+        "alpha": 0.05
+      },
+      "decision_rehearsal": {
+        "roc_auc_ci_low_gt_0": true,
+        "net_profit_ci_low_gt_0": true,
+        "delong_one_sided_lt_alpha": true,
+        "bootstrap_and_delong_agree": true,
+        "h4_supported": true
+      },
+      "seconds": 52.6
+    },
+    "valid_B": {
+      "n": 90615,
+      "default_rate": 0.141256966285935,
+      "point": {
+        "reject_rate": 0.07446890691386636,
+        "model": {
+          "roc_auc": 0.6808200338944933,
+          "ks": 0.26209165970571224,
+          "reject_rate": 0.07446890691386636,
+          "net_profit": 59.908389005225956,
+          "accepted_default_rate": 0.12747564596325134,
+          "rejected_default_rate": 0.31253704801422644
+        },
+        "grade": {
+          "roc_auc": 0.6581320324045814,
+          "ks": 0.2487715203929191,
+          "reject_rate": 0.07446890691386636,
+          "net_profit": 57.09975798799816,
+          "accepted_default_rate": 0.13015017705920193,
+          "rejected_default_rate": 0.27929684359453344
+        }
+      },
+      "paired_bootstrap": {
+        "roc_auc": {
+          "model": 0.6808200338944933,
+          "grade": 0.6581320324045814,
+          "diff": 0.022688001489911902,
+          "ci_low": 0.018176745236708144,
+          "ci_high": 0.027157687566890316,
+          "share_diff_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "ks": {
+          "model": 0.26209165970571224,
+          "grade": 0.2487715203929191,
+          "diff": 0.013320139312793133,
+          "ci_low": 0.004016070067067778,
+          "ci_high": 0.02370700945194997,
+          "share_diff_le_0": 0.003,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "net_profit": {
+          "model": 59.908389005225956,
+          "grade": 57.09975798799816,
+          "diff": 2.808631017227796,
+          "ci_low": 2.0327409570026,
+          "ci_high": 3.580514160011307,
+          "share_diff_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      },
+      "reject_rate_bootstrap": {
+        "mean": 0.07447399437179275,
+        "ci_low": 0.07285714285714286,
+        "ci_high": 0.07613529768802074
+      },
+      "delong_roc_auc": {
+        "auc_1": 0.6808200338944934,
+        "auc_2": 0.6581320324045813,
+        "diff": 0.022688001489912124,
+        "se": 0.002241361565846267,
+        "z": 10.122419263197214,
+        "p_two_sided": 4.394176428762504e-24,
+        "p_one_sided_greater": 2.197088214381252e-24,
+        "ci_low": 0.018295013544521142,
+        "ci_high": 0.027080989435303106,
+        "alpha": 0.05
+      },
+      "decision_rehearsal": {
+        "roc_auc_ci_low_gt_0": true,
+        "net_profit_ci_low_gt_0": true,
+        "delong_one_sided_lt_alpha": true,
+        "bootstrap_and_delong_agree": true,
+        "h4_supported": true
+      },
+      "seconds": 66.1
+    }
+  },
+  "notes": [
+    "Doğrulama B eşiklerin seçildiği kümedir; net kâr farkı B'de iyimser yanlıdır. A eşik seçimine girmemiştir (Platt kalibratörü A'da uyduruldu; tekdüze olduğundan ROC-AUC ve KS'yi etkilemez).",
+    "Bu sonuçlar H4 için kanıt değildir; protokol testte (T8.1) aynen uygulanır.",
+    "KS'nin yeniden örnekleme dağılımı en büyük farkın seçilmesi nedeniyle yanlı olabilir; karar kuralına girmez."
+  ],
+  "data": {
+    "test_set_opened": false
+  },
+  "outputs": {
+    "summary": "reports/tables/compare_summary.csv",
+    "bootstrap": [
+      "reports/tables/compare_bootstrap_A.csv",
+      "reports/tables/compare_bootstrap_B.csv"
+    ],
+    "figures": [
+      "reports/figures/compare_bootstrap_A.png",
+      "reports/figures/compare_bootstrap_B.png"
+    ]
+  }
+}
