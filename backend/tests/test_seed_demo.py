@@ -51,6 +51,32 @@ def test_generate_is_deterministic_and_valid():
     assert all(t <= NOW for _, t in seed_demo.generate(200, 3, 1, NOW))
 
 
+def test_generate_bureau_fields_all_or_none_and_consistent():
+    from backend.app.schemas import BUREAU_FIELDS
+
+    apps = [app for app, _ in seed_demo.generate(300, 14, 42, NOW)]
+    always = [f for f in BUREAU_FIELDS if f not in ("mo_sin_old_il_acct", "mths_since_recent_inq", "mths_since_last_delinq")]
+    with_bureau = [a for a in apps if a.total_acc is not None]
+    without = [a for a in apps if a.total_acc is None]
+    # İki durum da gösterimde bulunur: alanları dolu ve tümü boş başvurular.
+    assert len(with_bureau) > 100 and len(without) > 50
+    for a in without:
+        assert all(getattr(a, f) is None for f in BUREAU_FIELDS)
+    for a in with_bureau:
+        assert all(getattr(a, f) is not None for f in always)
+        assert a.total_acc >= a.open_acc and a.num_tl_op_past_12m <= a.acc_open_past_24mths
+        assert a.bc_open_to_buy <= a.total_bc_limit <= a.total_rev_hi_lim <= a.tot_hi_cred_lim
+        assert a.revol_bal <= a.total_bal_ex_mort
+        if a.delinq_2yrs > 0:       # son 2 yılda gecikme varsa son gecikme 24 aydan yenidir
+            assert a.mths_since_last_delinq is not None and a.mths_since_last_delinq < 24
+        if a.inq_last_6mths > 0:
+            assert a.mths_since_recent_inq is not None and a.mths_since_recent_inq < 6
+        assert (a.mo_sin_old_il_acct is None) == (a.num_il_tl == 0)
+    # Aynı tohumda diğer alanlar büro eki öncesindeki değerleriyle kalır (ayrı üreteç).
+    assert apps[0].model_dump(exclude=set(BUREAU_FIELDS)) == seed_demo.generate(300, 14, 42, NOW)[0][0].model_dump(
+        exclude=set(BUREAU_FIELDS))
+
+
 def test_seed_appears_in_history_and_stats(tmp_path):
     settings = _settings(tmp_path)
     text = _run(settings)

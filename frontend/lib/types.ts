@@ -25,8 +25,37 @@ export type Purpose =
   | "vacation"
   | "wedding";
 
+/** T5.2 ile eklenen 20 kredi raporu (büro) alanı; adlar ve sıra backend/app/schemas.py BureauFields ile aynıdır. */
+export const BUREAU_FIELDS = [
+  "acc_open_past_24mths",
+  "bc_open_to_buy",
+  "mths_since_recent_bc",
+  "total_bc_limit",
+  "revol_bal",
+  "bc_util",
+  "avg_cur_bal",
+  "mo_sin_old_il_acct",
+  "tot_hi_cred_lim",
+  "mths_since_recent_inq",
+  "mo_sin_old_rev_tl_op",
+  "num_tl_op_past_12m",
+  "total_acc",
+  "num_il_tl",
+  "mo_sin_rcnt_tl",
+  "total_rev_hi_lim",
+  "total_bal_ex_mort",
+  "total_il_high_credit_limit",
+  "percent_bc_gt_75",
+  "mths_since_last_delinq",
+] as const;
+
+export type BureauField = (typeof BUREAU_FIELDS)[number];
+
+/** Hepsi isteğe bağlıdır; null (ya da alanın hiç olmaması) = bilinmiyor. */
+export type BureauValues = { [K in BureauField]?: number | null };
+
 /** POST /predict gövdesi. Alanlar başvuru anında bilinen bilgilerdir. */
-export interface LoanApplication {
+export interface LoanApplication extends BureauValues {
   loan_amnt: number;
   annual_inc: number;
   dti: number;

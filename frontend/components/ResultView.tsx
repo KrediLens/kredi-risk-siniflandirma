@@ -5,6 +5,7 @@ import { use } from "react";
 import { formatDateTime, formatDay, formatDecimal, formatDollar, formatInteger, formatPercent } from "@/lib/format";
 import { empLengthLabel, HOME_OWNERSHIP_LABELS, PURPOSE_LABELS } from "@/lib/labels";
 import { formValuesFrom } from "@/lib/applicationForm";
+import { BUREAU_SPECS, formatBureau, hasBureauValue } from "@/lib/bureau";
 import { clearDraft, replaceDraft } from "@/lib/formDraft";
 import { RESULT_TERMS } from "@/lib/glossary";
 import type { ApplicationDetail, HomeOwnership, Purpose, StoredApplication } from "@/lib/types";
@@ -35,6 +36,11 @@ function applicationRows(a: StoredApplication): [string, string][] {
     ["Son 2 yıldaki gecikme", formatInteger(a.delinq_2yrs)],
     ["Son 6 aydaki kredi sorgusu", formatInteger(a.inq_last_6mths)],
   ];
+}
+
+/** Kredi raporu alanları: hiçbiri girilmediyse bölüm gösterilmez; girildiyse 20 alanın hepsi yazılır. */
+function bureauRows(a: StoredApplication): [string, string][] {
+  return hasBureauValue(a) ? BUREAU_SPECS.map((s) => [s.label, formatBureau(s, a[s.field])]) : [];
 }
 
 function NotFound({ id }: { id: string }) {
@@ -78,6 +84,7 @@ export default function ResultView({ params }: { params: Promise<{ id: string }>
     );
   }
   const low = result.thresholds.low;
+  const bureau = bureauRows(application);
   const high = result.thresholds.high;
 
   return (
@@ -124,6 +131,21 @@ export default function ResultView({ params }: { params: Promise<{ id: string }>
             </div>
           ))}
         </dl>
+        {bureau.length > 0 ? (
+          <>
+            <h3 className="mt-5 text-sm font-semibold">Kredi raporu bilgileri</h3>
+            <dl className="mt-2 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2" data-testid="kredi-raporu-girdileri">
+              {bureau.map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 border-b border-line/60 py-1">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="text-right font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        ) : (
+          <p className="mt-4 text-sm text-muted">Kredi raporu bilgisi girilmedi.</p>
+        )}
       </section>
 
       <Glossary terms={RESULT_TERMS} />

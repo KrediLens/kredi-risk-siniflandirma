@@ -17,6 +17,8 @@ Kurallar:
   kayıtlar is_mock_model=true olur ve portföy panelinde ancak "sahte model tahminlerini dahil et" ile görünür.
 - Tohum kayıtlarının request_id değeri "tohum-" ile başlar. --replace ve --clear YALNIZCA bu kayıtları
   siler; arayüzden girilen başvurulara dokunulmaz.
+- Başvuruların yaklaşık üçte ikisine 20 kredi raporu (büro) alanı da üretilir; kalanında bu alanlar boştur
+  (bilinmiyor) ki iki durum da gösterimde görünsün.
 - Aynı --seed, --count ve --days ile üretilen başvurular aynıdır; kayıt zamanları çalıştırma anına göredir.
 """
 from __future__ import annotations
@@ -48,9 +50,63 @@ def _pick(rng: random.Random, weighted):
     return rng.choices(values, weights=weights, k=1)[0]
 
 
+# Kredi raporu alanları üretilen başvuruların payı; kalanında 20 alan da boş kalır.
+BUREAU_SHARE = 0.65
+
+
+def _bureau(rng: random.Random, *, open_acc: int, revol_util: float | None, delinq_2yrs: int, inq_last_6mths: int,
+            mortgage: bool, credit_age_months: int) -> dict:
+    """Bir başvurunun 20 kredi raporu alanı. Değerler başvurunun diğer alanlarıyla çelişmeyecek biçimde üretilir
+    (ör. döner bakiye = limit x kullanım oranı); gösterim içindir, veriden türetilmedi."""
+    util = 50.0 if revol_util is None else revol_util
+    total_rev_hi_lim = rng.randrange(4, 81) * 500
+    revol_bal = round(total_rev_hi_lim * util / 100)
+    total_bc_limit = int(total_rev_hi_lim * rng.uniform(0.5, 0.9)) // 100 * 100
+    bc_util = round(min(100.0, max(0.0, rng.gauss(util, 12))), 1)
+    num_il_tl = rng.randrange(0, 13)
+    il_limit = rng.randrange(4, 81) * 500 if num_il_tl else 0
+    il_balance = int(il_limit * rng.uniform(0.3, 0.9))
+    mortgage_limit = rng.randrange(80, 401) * 1000 if mortgage else 0
+    mortgage_balance = int(mortgage_limit * rng.uniform(0.4, 0.95))
+    opened_24 = rng.randrange(0, 9)
+    opened_12 = rng.randrange(0, opened_24 + 1)
+    if inq_last_6mths > 0:
+        since_inq = rng.randrange(0, 6)
+    else:
+        since_inq = None if rng.random() < 0.3 else rng.randrange(6, 25)
+    if delinq_2yrs > 0:
+        since_delinq = rng.randrange(0, 24)
+    else:
+        since_delinq = None if rng.random() < 0.6 else rng.randrange(24, 84)   # boş = kayıtlı gecikme yok
+    return dict(
+        acc_open_past_24mths=opened_24,
+        bc_open_to_buy=round(total_bc_limit * (1 - bc_util / 100)),
+        mths_since_recent_bc=rng.randrange(1, 61),
+        total_bc_limit=total_bc_limit,
+        revol_bal=revol_bal,
+        bc_util=bc_util,
+        avg_cur_bal=round((revol_bal + il_balance + mortgage_balance) / max(1, open_acc)),
+        mo_sin_old_il_acct=rng.randrange(6, credit_age_months + 1) if num_il_tl else None,
+        tot_hi_cred_lim=total_rev_hi_lim + il_limit + mortgage_limit,
+        mths_since_recent_inq=since_inq,
+        mo_sin_old_rev_tl_op=rng.randrange(max(6, credit_age_months - 36), credit_age_months + 1),
+        num_tl_op_past_12m=opened_12,
+        total_acc=open_acc + num_il_tl + rng.randrange(0, 10),
+        num_il_tl=num_il_tl,
+        mo_sin_rcnt_tl=rng.randrange(1, 13) if opened_12 else rng.randrange(13, 25) if opened_24 else rng.randrange(25, 61),
+        total_rev_hi_lim=total_rev_hi_lim,
+        total_bal_ex_mort=revol_bal + il_balance,
+        total_il_high_credit_limit=il_limit,
+        percent_bc_gt_75=rng.choice([0.0, 0.0, 25.0, 33.3] if bc_util < 60 else [33.3, 50.0, 66.7, 100.0]),
+        mths_since_last_delinq=since_delinq,
+    )
+
+
 def generate(count: int, days: int, seed: int, now: datetime) -> list[tuple[LoanApplication, datetime]]:
     """Yapay başvurular ve kayıt zamanları (UTC), eskiden yeniye sıralı. Hiçbir kayıt `now`dan sonra değildir."""
     rng = random.Random(seed)
+    # Kredi raporu alanları ayrı bir üreteçten gelir: aynı --seed için diğer alanlar bu ekten önceki değerleriyle kalır.
+    bureau_rng = random.Random(f"buro-{seed}")
     today = now.date()
     out = []
     for _ in range(count):
@@ -61,7 +117,7 @@ def generate(count: int, days: int, seed: int, now: datetime) -> list[tuple[Loan
             start = datetime.combine(today, time.min, tzinfo=timezone.utc)
             created = start + (now - start) * rng.random()
         fico = min(850, max(600, int(rng.gauss(700, 35)) // 5 * 5))
-        application = LoanApplication(
+        base = dict(
             loan_amnt=rng.randrange(2, 71) * 500,
             annual_inc=rng.randrange(25, 181) * 1000,
             dti=round(min(45.0, max(1.0, rng.gauss(18, 8))), 1),
@@ -77,6 +133,15 @@ def generate(count: int, days: int, seed: int, now: datetime) -> list[tuple[Loan
             earliest_cr_line=date(app_date.year - rng.randrange(4, 31), rng.randrange(1, 13), 1),
             application_date=app_date,
         )
+        bureau = {}
+        if bureau_rng.random() < BUREAU_SHARE:
+            first = base["earliest_cr_line"]
+            bureau = _bureau(
+                bureau_rng, open_acc=base["open_acc"], revol_util=base["revol_util"], delinq_2yrs=base["delinq_2yrs"],
+                inq_last_6mths=base["inq_last_6mths"], mortgage=base["home_ownership"] is HomeOwnership.MORTGAGE,
+                credit_age_months=(app_date.year - first.year) * 12 + app_date.month - first.month,
+            )
+        application = LoanApplication(**base, **bureau)
         out.append((application, created))
     out.sort(key=lambda pair: pair[1])
     return out

@@ -144,6 +144,54 @@ test.describe("senaryo simülatörü", () => {
     await expect(page.getByText("Kart limiti kullanım oranı: %55 → bilinmiyor")).toBeVisible();
   });
 
+  test("kredi raporu alanı değişince yeni tahmin istenir; boşaltılınca boş gider", async ({ page }) => {
+    await openSimulator(page);
+    const box = page.getByLabel("Toplam döner kredi bakiyesi ($)");
+    await expect(box).toHaveValue("8.200"); // örnek başvuru kredi raporu alanlarını da taşır; bölüm açık gelir
+
+    let responsePromise = page.waitForResponse((r) => isPredict(r.request()));
+    await box.fill("9.500");
+    await box.press("Enter");
+    let sent = (await responsePromise).request().postDataJSON();
+    expect(sent.revol_bal).toBe(9500);
+    expect(sent.total_bc_limit).toBe(12000); // değişmeyen alanlar da gönderilir
+    expect(sent.mths_since_last_delinq).toBeNull();
+    const result = page.getByRole("region", { name: "Senaryonun sonucu" });
+    await expect(result.getByText("Toplam döner kredi bakiyesi: 8.200 $ → 9.500 $")).toBeVisible();
+    await expect(page.getByTestId("karsilastirma")).toContainText("Başlangıç:");
+
+    responsePromise = page.waitForResponse((r) => isPredict(r.request()));
+    await box.fill("");
+    await box.press("Enter");
+    sent = (await responsePromise).request().postDataJSON();
+    expect(sent.revol_bal).toBeNull();
+    await expect(result.getByText("Toplam döner kredi bakiyesi: 8.200 $ → bilinmiyor")).toBeVisible();
+
+    await page.getByRole("button", { name: "Başlangıç değerlerine dön" }).click();
+    await expect(box).toHaveValue("8.200");
+    await expect(page.getByTestId("karsilastirma")).toContainText("henüz değişiklik yok");
+  });
+
+  test("geçersiz kredi raporu değeri senaryoya yansımaz ve istek atılmaz", async ({ page }) => {
+    await openSimulator(page);
+    const requests = collectPredicts(page);
+    const box = page.getByLabel("Taksitli hesap sayısı");
+    for (const bad of ["abc", "2,5", "-1", "1001"]) {
+      await box.fill(bad);
+      await box.press("Enter");
+      await expect(page.locator("#sim-num_il_tl-hata")).toContainText("0 ile 1.000 arasında");
+      await expect(box).toHaveValue(bad);
+    }
+    await page.waitForTimeout(600); // gecikme süresinden uzun
+    expect(requests).toHaveLength(0);
+    // Başlangıca dönülünce yarım kalan metin de silinir (düğme etkin olsun diye önce geçerli bir değişiklik yapılır).
+    await page.getByLabel("FICO puanı, sayı olarak").fill("700");
+    await page.getByLabel("FICO puanı, sayı olarak").press("Enter");
+    await page.getByRole("button", { name: "Başlangıç değerlerine dön" }).click();
+    await expect(box).toHaveValue("8");
+    await expect(page.locator("#sim-num_il_tl-hata")).toHaveCount(0);
+  });
+
   test("sonuç sayfasından açılınca o başvurunun değerleriyle başlar", async ({ page }) => {
     await page.goto("/basvuru");
     await page.getByRole("button", { name: "Örnek değerlerle doldur" }).click();
@@ -162,6 +210,8 @@ test.describe("senaryo simülatörü", () => {
     await expect(page.getByRole("link", { name: `${saved.application_id} numaralı başvuru` })).toBeVisible();
     await expect(page.getByLabel("Kredi tutarı ($), sayı olarak")).toHaveValue("18500");
     await expect(page.getByLabel("FICO puanı, sayı olarak")).toHaveValue("655");
+    // Kimlikle seçilir: Next.js önceki sayfayı (formu) bellekte tuttuğu için aynı etiket iki kez bulunabilir.
+    await expect(page.locator("#sim-total_bc_limit")).toHaveValue("12.000");
     // Kayıtlı başvuru aynı tarihle yeniden hesaplanır: simülatörün başlangıcı kayıtlı sonuçla aynıdır.
     expect(baseline.probability_default).toBeCloseTo(saved.probability_default, 10);
     expect(baseline.risk_group).toBe(saved.risk_group);

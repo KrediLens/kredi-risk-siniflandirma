@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { fillSample, formatPercent, patchStoredResult, submitSample } from "./helpers";
+import { BUREAU_FIELDS } from "../lib/types";
 
 test.describe("yeni başvuru formu", () => {
   test("boş form gönderilmez; hata özeti odağı alır ve alanlara bağlanır", async ({ page }) => {
@@ -83,6 +84,78 @@ test.describe("yeni başvuru formu", () => {
     await expect(alert).toContainText("e2e-istek-42");
     await expect(page.getByLabel("Yıllık gelir ($)")).toHaveValue("60.000");
     await expect(page.getByRole("button", { name: "Başvuruyu değerlendir" })).toBeEnabled();
+  });
+});
+
+test.describe("kredi raporu alanları", () => {
+  test("bölüm kapalı açılır; alanlar boşken başvuru gönderilir ve hepsi boş gider", async ({ page }) => {
+    await page.goto("/basvuru");
+    const limit = page.getByLabel("Toplam kredi kartı limiti ($)");
+    await expect(limit).toBeHidden();
+    await page.getByText("Kredi raporu bilgileri").click();
+    await expect(limit).toBeVisible();
+
+    await fillSample(page);
+    for (const field of BUREAU_FIELDS) await page.locator(`#${field}`).fill("");
+    const requestPromise = page.waitForRequest((r) => r.url().endsWith("/api/predict"));
+    await page.getByRole("button", { name: "Başvuruyu değerlendir" }).click();
+    const body = (await requestPromise).postDataJSON();
+    for (const field of BUREAU_FIELDS) expect(body[field], field).toBeNull();
+
+    await expect(page.getByRole("heading", { name: "Başvuru sonucu" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Girilen bilgiler" })).toContainText("Kredi raporu bilgisi girilmedi.");
+  });
+
+  test("doldurulan alanlar sayı olarak gider; sonuçta ve düzenlemede geri gelir", async ({ page }) => {
+    await fillSample(page);
+    await expect(page.getByLabel("Toplam kredi kartı limiti ($)")).toHaveValue("12.000");
+    const requestPromise = page.waitForRequest((r) => r.url().endsWith("/api/predict"));
+    await page.getByRole("button", { name: "Başvuruyu değerlendir" }).click();
+    const body = (await requestPromise).postDataJSON();
+    expect(body.total_bc_limit).toBe(12000);
+    expect(body.bc_util).toBe(62.5);
+    expect(body.acc_open_past_24mths).toBe(4);
+    expect(body.mo_sin_old_il_acct).toBe(126);
+    expect(body.mths_since_last_delinq).toBeNull(); // boş = kayıtlı gecikme yok
+
+    await expect(page.getByRole("heading", { name: "Başvuru sonucu" })).toBeVisible();
+    const rows = page.getByTestId("kredi-raporu-girdileri");
+    await expect(rows.locator("div").filter({ hasText: "Toplam kredi kartı limiti" })).toContainText("12.000 $");
+    await expect(rows.locator("div").filter({ hasText: "Kredi kartı kullanım oranı" })).toContainText("%62,5");
+    await expect(rows.locator("div").filter({ hasText: "En eski taksitli hesabın yaşı" })).toContainText("126 ay");
+    await expect(rows.locator("div").filter({ hasText: "Son gecikmeden bu yana geçen ay" })).toContainText("kayıtlı gecikme yok");
+
+    await page.getByRole("link", { name: "Bilgileri düzenle" }).click();
+    await expect(page).toHaveURL(/\/basvuru$/);
+    // Değer taşıyan bölüm açık gelir.
+    await expect(page.getByLabel("Toplam kredi kartı limiti ($)")).toHaveValue("12.000");
+    await expect(page.getByLabel("Kredi kartı kullanım oranı (%)")).toHaveValue("62,5");
+    await expect(page.getByLabel("Son gecikmeden bu yana geçen ay")).toHaveValue("");
+  });
+
+  test("geçersiz değer gönderilmez; bölüm kapalıysa açılır ve hata alanın altında yazar", async ({ page }) => {
+    let called = false;
+    await page.route("**/api/predict", (route) => {
+      called = true;
+      return route.continue();
+    });
+    await fillSample(page);
+    const share = page.getByLabel("Kullanımı %75'i aşan kart payı (%)");
+    await share.fill("150");
+    await page.getByLabel("Taksitli hesap sayısı").fill("2,5");
+    await page.getByText("Kredi raporu bilgileri").first().click(); // bölümü kapat
+    await expect(share).toBeHidden();
+    await page.getByRole("button", { name: "Başvuruyu değerlendir" }).click();
+
+    const summary = page.getByRole("alert").filter({ hasText: "Form gönderilemedi" });
+    await expect(summary).toContainText("2 alan düzeltilmeli");
+    await expect(share).toBeVisible();
+    await expect(page.locator("#percent_bc_gt_75-hata")).toHaveText("En çok 100 olabilir.");
+    await expect(page.locator("#num_il_tl-hata")).toHaveText("Tam sayı girin.");
+    expect(called, "geçersiz form arka uca gönderilmemeli").toBe(false);
+
+    await share.fill("50");
+    await expect(page.locator("#percent_bc_gt_75-hata")).toHaveCount(0);
   });
 });
 
