@@ -85,9 +85,24 @@ pip install -r requirements.txt
 İlk derleme, Python paketleri indirildiği için birkaç dakika sürer.
 
 ```bash
-cp .env.example .env            # portları ya da parolayı değiştirmek isterseniz düzenleyin
-docker compose up --build       # arka planda çalıştırmak için: docker compose up --build -d --wait
+scripts/baslat.sh               # derler, arka planda başlatır, hazır olunca adresleri yazar
+scripts/baslat.sh --tohum       # ayrıca gösterim için yapay başvuruları ekler
+docker compose down             # durdurur (veriler kalır)
 ```
+
+Betik `.env` yoksa `.env.example`'dan oluşturur (portları ya da parolayı değiştirmek için düzenleyin) ve
+`docker compose up --build -d --wait` çalıştırır. Aynı işi elle yapmak için:
+
+```bash
+cp .env.example .env
+docker compose up --build       # arka planda: docker compose up --build -d --wait
+```
+
+> **Derleme "additional privileges requested: pass --allow=fs.read=..." diyerek duruyorsa:** depo yolunda
+> Türkçe karakter (ü, ğ, ö, ş, ç, İ) vardır ve kabuk klasöre bu harflerin ayrışık yazımıyla girmiştir (macOS).
+> `scripts/baslat.sh` bunu kendisi düzeltir; `docker compose` komutunu elle çalıştıracaksanız önce klasöre
+> bileşik yazımla yeniden girin:
+> `cd "$(pwd | iconv -f UTF-8-MAC -t UTF-8)"`
 
 | Adres | İçerik |
 |---|---|
