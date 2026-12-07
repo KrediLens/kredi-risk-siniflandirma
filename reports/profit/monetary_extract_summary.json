@@ -1,0 +1,33 @@
+{
+  "raw": "accepted_2007_to_2018Q4.csv",
+  "monetary_cols": [
+    "funded_amnt",
+    "int_rate",
+    "total_pymnt",
+    "recoveries",
+    "collection_recovery_fee",
+    "total_rec_prncp"
+  ],
+  "note": "Model girdisi değildir; yalnızca net kâr değerlendirmesi (T5.3) için.",
+  "n_train": 172988,
+  "missing_rate_train": {
+    "funded_amnt": 0.0,
+    "int_rate": 0.0,
+    "total_pymnt": 0.0,
+    "recoveries": 0.0,
+    "collection_recovery_fee": 0.0,
+    "total_rec_prncp": 0.0
+  },
+  "file_train": "data/benchmark/monetary_train.parquet",
+  "n_valid": 162570,
+  "missing_rate_valid": {
+    "funded_amnt": 0.0,
+    "int_rate": 0.0,
+    "total_pymnt": 0.0,
+    "recoveries": 0.0,
+    "collection_recovery_fee": 0.0,
+    "total_rec_prncp": 0.0
+  },
+  "file_valid": "data/benchmark/monetary_valid.parquet",
+  "test_set_opened": false
+}
