@@ -1,0 +1,205 @@
+{
+  "task": "T5.3 Net kâr eğrisi ve eşikler (Tunahan'ın kısmı)",
+  "git_commit": "165f94d932b56e6dfc573db1161154900629e101",
+  "generated_on": "2026-12-07",
+  "model": {
+    "version": "lgbm_bureau20_platt",
+    "file": "models/artifacts/lgbm_bureau20_platt.joblib",
+    "sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c"
+  },
+  "calibration_sanity_check": {
+    "checked": true,
+    "recorded_valid_B_roc_auc": 0.6808200338944933,
+    "recomputed": 0.6808200338944933,
+    "tolerance": 1e-06
+  },
+  "data": {
+    "n_train": 172988,
+    "n_valid_A": 71955,
+    "n_valid_B": 90615,
+    "monetary_files": [
+      "data/benchmark/monetary_train.parquet",
+      "data/benchmark/monetary_valid.parquet"
+    ],
+    "test_set_opened": false
+  },
+  "profit_definition": {
+    "unit": "$ / 1.000 $ anapara (payda: kümedeki tüm kredilerin funded_amnt toplamı)",
+    "good_income": "total_pymnt − funded_amnt (gerçekleşen)",
+    "bad_loss": "LGD × funded_amnt",
+    "lgd": "Σ[funded_amnt − total_rec_prncp − recoveries + collection_recovery_fee] / Σ funded_amnt, batık krediler (anapara kaybı; batık kredinin ödediği faiz gelir sayılmaz)",
+    "accept_rule": "p < high"
+  },
+  "lgd": {
+    "assumption": 0.5211886749007657,
+    "source": "train",
+    "valid_B": 0.50774890836634
+  },
+  "setup": {
+    "selection_set": "valid_B",
+    "grid_step": 0.0001,
+    "low_group_max_rate": 0.07,
+    "high_rule": "max net kâr (eşitlikte büyük eşik)",
+    "low_rule": "t ≤ high ve batık oranı(p < t) < low_group_max_rate olan en büyük t",
+    "group_rule": "p < low → Düşük; low ≤ p < high → Orta; p ≥ high → Yüksek"
+  },
+  "thresholds": {
+    "low": 0.1075,
+    "high": 0.2643
+  },
+  "selection": {
+    "net_profit_high": 59.90838900522505,
+    "net_profit_no_reject": 58.711456219764024,
+    "reject_rate": 0.07446890691386632,
+    "net_profit_realized_high": 62.610641056266054,
+    "accepted_default_rate": 0.12747564596325134,
+    "near_optimal_threshold_range": [
+      0.2266,
+      0.412
+    ],
+    "near_optimal_tolerance": 1.0
+  },
+  "groups": {
+    "valid_A": [
+      {
+        "group": "Düşük",
+        "n": 31514,
+        "share": 0.4379681746,
+        "observed_default_rate": 0.068064987,
+        "mean_pred": 0.0701363364,
+        "principal_share": 0.4808565811
+      },
+      {
+        "group": "Orta",
+        "n": 36267,
+        "share": 0.5040233479,
+        "observed_default_rate": 0.1689414619,
+        "mean_pred": 0.1654796742,
+        "principal_share": 0.4674653954
+      },
+      {
+        "group": "Yüksek",
+        "n": 4174,
+        "share": 0.0580084775,
+        "observed_default_rate": 0.2977958793,
+        "mean_pred": 0.3122358228,
+        "principal_share": 0.0516780235
+      }
+    ],
+    "valid_B": [
+      {
+        "group": "Düşük",
+        "n": 37918,
+        "share": 0.4184516912,
+        "observed_default_rate": 0.0699667704,
+        "mean_pred": 0.0698084669,
+        "principal_share": 0.4557146043
+      },
+      {
+        "group": "Orta",
+        "n": 45949,
+        "share": 0.5070794019,
+        "observed_default_rate": 0.174933078,
+        "mean_pred": 0.167044868,
+        "principal_share": 0.4751565313
+      },
+      {
+        "group": "Yüksek",
+        "n": 6748,
+        "share": 0.0744689069,
+        "observed_default_rate": 0.312537048,
+        "mean_pred": 0.3185563295,
+        "principal_share": 0.0691288644
+      }
+    ]
+  },
+  "h5_valid_B": {
+    "high_rate": 0.31253704801422644,
+    "low_rate": 0.06996677039928266,
+    "ratio": 4.46693546423047,
+    "required": 3.0,
+    "passed": true
+  },
+  "grade_same_reject_valid_B": {
+    "reject_rate": 0.07446890691386636,
+    "model": {
+      "reject_rate": 0.07446890691386636,
+      "net_profit": 59.908389005225956,
+      "accepted_default_rate": 0.12747564596325134,
+      "rejected_default_rate": 0.31253704801422644,
+      "net_profit_realized": 62.61064105626655
+    },
+    "grade": {
+      "reject_rate": 0.07446890691386636,
+      "net_profit": 57.09975798799816,
+      "accepted_default_rate": 0.13015017705920193,
+      "rejected_default_rate": 0.27929684359453344,
+      "net_profit_realized": 60.17783339253224
+    },
+    "diff_net_profit_model_minus_grade": 2.808631017227796,
+    "method": "not: G'den A'ya tam sınıf + sınır sınıfta orantılı pay",
+    "note": "Nokta tahmini; eşli yeniden örnekleme ve DeLong T6.1'de."
+  },
+  "grade_cut_points_valid_B": [
+    {
+      "label": "red yok",
+      "reject_rate": 0.0,
+      "net_profit": 58.7114562198,
+      "accepted_default_rate": 0.1412569663,
+      "rejected_default_rate": null
+    },
+    {
+      "label": "G",
+      "reject_rate": 0.0015891409,
+      "net_profit": 58.693009611,
+      "accepted_default_rate": 0.1408738712,
+      "rejected_default_rate": 0.3819444444
+    },
+    {
+      "label": "F–G",
+      "reject_rate": 0.0142360536,
+      "net_profit": 58.4504311652,
+      "accepted_default_rate": 0.1387405542,
+      "rejected_default_rate": 0.315503876
+    },
+    {
+      "label": "E–G",
+      "reject_rate": 0.0600783535,
+      "net_profit": 57.6448021775,
+      "accepted_default_rate": 0.1316410515,
+      "rejected_default_rate": 0.2916972814
+    },
+    {
+      "label": "D–G",
+      "reject_rate": 0.1922970811,
+      "net_profit": 52.6369996969,
+      "accepted_default_rate": 0.1159448012,
+      "rejected_default_rate": 0.2475753228
+    },
+    {
+      "label": "C–G",
+      "reject_rate": 0.4623848149,
+      "net_profit": 38.8641666307,
+      "accepted_default_rate": 0.0851260366,
+      "rejected_default_rate": 0.206520442
+    },
+    {
+      "label": "B–G",
+      "reject_rate": 0.7662528279,
+      "net_profit": 17.1297257778,
+      "accepted_default_rate": 0.053255276,
+      "rejected_default_rate": 0.1681020826
+    }
+  ],
+  "outputs": {
+    "curve": "reports/tables/profit_curve_B.csv",
+    "groups": "reports/tables/risk_groups.csv",
+    "grade": "reports/tables/grade_same_reject.csv",
+    "figures": [
+      "reports/figures/profit_curve.png",
+      "reports/figures/risk_groups.png"
+    ],
+    "model_card": "docs/model_karti.md",
+    "model_card_json": "models/artifacts/model_card.json"
+  }
+}

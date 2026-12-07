@@ -12,7 +12,7 @@
 | SHA-256 | `1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c` |
 | Temel model | `lgbm_bureau20` (T5.2) |
 | Kalibrasyon | Platt (A'da uydurulmuş); uydurma kümesi: doğrulama A (Oca–Haz 2014) |
-| Risk eşikleri | **Henüz yok** — T5.3'te net kâr eğrisinden seçilecek |
+| Risk eşikleri | Düşük < 0,1075 ≤ Orta < 0,2643 ≤ Yüksek (T5.3, Bölüm 8) |
 | Test kümesi | Açılmadı |
 
 ## 2. Amaç ve kapsam
@@ -65,7 +65,7 @@ Güvenilirlik eğrisi: `reports/figures/reliability.png`.
 - Platt dönüşümü tekdüze olduğundan ROC-AUC ve KS'yi değiştirmez; izotonik basamaklı olduğundan bağlar nedeniyle ROC-AUC'de çok küçük sapma olabilir.
 - Ağırlıksız model olasılıkları zaten gerçek batık oranına yakın ürettiği için kalibrasyonun etkisi küçüktür; farkların güven aralıkları Bölüm 5'tedir.
 - Gerekçeler (SHAP) arka uçta kalibratörün içindeki ham ağaç modelinden, log-oran ölçeğinde hesaplanır.
-- Eşikler bu sürümde yoktur; arka uç model kartında eşik bulamazsa geçici eşiklerle çalışır.
+- Eşikler T5.3'te doğrulama B'de seçildi (Bölüm 8); `model_card.json` içindeki `thresholds` anahtarından okunur.
 - ECE farkının yeniden örnekleme aralığı yaklaşıktır: ECE kutulamaya dayalı, yanlı bir ölçüttür.
 - Seçilen kalibratörün hama göre Brier kazancı istatistiksel olarak anlamlıdır ancak büyüklüğü çok küçüktür (-0,000049; ham Brier 0,11529).
 
@@ -73,3 +73,34 @@ Güvenilirlik eğrisi: `reports/figures/reliability.png`.
 Model bu sürümlerle kaydedildi; joblib dosyası sürüme duyarlıdır, arka uçta aynı sürümler kullanılmalıdır:
 scikit-learn 1.9.1, LightGBM 4.7.0, XGBoost 3.4.1, pandas 3.1.2,
 NumPy 2.5.5, joblib 1.6.0.
+
+<!-- T5.3 başlangıç -->
+## 8. Risk eşikleri ve net kâr (T5.3)
+> Bu bölüm `python -m src.evaluation.profit` tarafından eklenir (kaynak: `reports/profit_metrics.json`).
+> Kalibrasyon yeniden çalıştırılırsa bu betik de yeniden çalıştırılmalıdır. Son üretim: 2026-12-07.
+
+| Eşik | Değer | Kural (doğrulama B, Tem–Ara 2014) |
+|---|---|---|
+| Düşük | 0,1075 | Düşük grubun (p < eşik) batık oranı %7'nin altında kalan en büyük değer |
+| Yüksek | 0,2643 | Net kârı en yüksek yapan değer (p ≥ eşik → Yüksek, red) |
+
+Net kâr: kabul edilen sağlam kredilerin gerçekleşen geliri (toplam ödeme − anapara) − kabul edilen batık
+kredilerin kaybı (kayıp oranı × anapara), 1.000 $ anapara başına. Kayıp oranı, eğitimdeki batık kredilerde
+gerçekleşen anapara kaybıdır (geri alınmayan anapara − tahsilat + masraf; batık kredilerin ödediği faiz gelir
+sayılmaz): 0,5212 (doğrulama B'de gerçekleşen: 0,5077).
+Seçilen eşikte B'de net kâr 59,91 $ (hiç red yapılmazsa
+58,71 $); red oranı %7,4.
+
+| Grup | Kredi | Pay | Gözlenen batık oranı | Ort. kalibre olasılık | Anapara payı |
+|---|---|---|---|---|---|
+| Düşük | 37.918 | %41,8 | %7,00 | 0,0698 | %45,6 |
+| Orta | 45.949 | %50,7 | %17,49 | 0,1670 | %47,5 |
+| Yüksek | 6.748 | %7,4 | %31,25 | 0,3186 | %6,9 |
+
+- H5 provası (B): Yüksek / Düşük batık oranı = 4,47 (gerekli ≥ 3) →
+  sağlandı. Asıl sınama test kümesinde (T8.1).
+- Kurum notu, aynı red oranında (%7,4): net kâr model 59,91 $,
+  not 57,10 $; kabul edilenlerde batık oranı model %12,75,
+  not %13,02. Nokta tahminidir; güven aralıkları T6.1'de.
+- Şekiller: `reports/figures/profit_curve.png`, `reports/figures/risk_groups.png`.
+<!-- T5.3 bitiş -->
