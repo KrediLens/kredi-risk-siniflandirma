@@ -21,7 +21,7 @@ from sklearn.pipeline import Pipeline  # noqa: E402
 
 from backend.app.config import Settings  # noqa: E402
 from backend.app.db import Prediction  # noqa: E402
-from backend.app.explain import (GROUP_LABELS, Explainer, build_explainer, display_values,  # noqa: E402
+from backend.app.explain import (BASE_GROUP_LABELS, Explainer, build_explainer, display_values,  # noqa: E402
                                  feature_group)
 from backend.app.main import create_app  # noqa: E402
 from backend.app.model_service import ModelService, Thresholds, application_to_frame  # noqa: E402
@@ -30,7 +30,7 @@ from src.models.preprocessing import build_preprocessor  # noqa: E402
 
 from .test_api import VALID  # noqa: E402
 
-ALL_GROUPS = set(GROUP_LABELS)
+ALL_GROUPS = set(BASE_GROUP_LABELS)   # 13 sütunlu model; büro alanlı model: test_bureau_fields.py
 
 
 def _synthetic_train(n: int = 600):

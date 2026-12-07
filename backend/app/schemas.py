@@ -1,7 +1,12 @@
 """KrediLens arka uç — istek/yanıt şemaları (Pydantic).
 
-Girdi alanları src/data/leakage.py içindeki FEATURE_COLS ile birebir aynıdır; sızıntı sütunları
-(grade, int_rate, installment, kredi sonrası alanlar) şemada YOKTUR ve gönderilirse reddedilir.
+Girdi alanları src/data/leakage.py içindeki FEATURE_COLS ile birebir aynıdır (13 temel + 20 kredi raporu
+alanı); sızıntı sütunları (grade, int_rate, installment, kredi sonrası alanlar) şemada YOKTUR ve gönderilirse
+reddedilir.
+
+Kredi raporu (büro) alanlarının 20'si de isteğe bağlıdır (T5.2, reports/features/feature_decision.json):
+boş bırakılan alan modele eksik değer olarak gider (eğitim medyanı + eksiklik göstergesi). Bu alanları hiç
+göndermeyen eski istemciler değişmeden çalışır.
 
 Not: Buradaki sınırlar yalnızca "fiziksel olarak anlamsız" değerleri eler (ör. negatif gelir).
 Veriden öğrenilen makul/uyarı aralıkları T7.4'te (reports/input_ranges.json) gelince eklenecek.
@@ -42,7 +47,40 @@ class Purpose(str, Enum):
 RiskGroup = Literal["Düşük", "Orta", "Yüksek"]
 
 
-class LoanApplication(BaseModel):
+class BureauFields(BaseModel):
+    """T5.2 ile eklenen 20 kredi raporu alanı (src/data/leakage.py BUREAU_FEATURE_COLS ile aynı ad ve sıra).
+
+    Hepsi isteğe bağlıdır; boş (None) = bilinmiyor. `mths_since_last_delinq` boşsa veri kümesindeki anlamıyla
+    "kayıtlı gecikme yok" demektir. Sınırlar yalnızca anlamsız (negatif) değerleri eler.
+    """
+
+    acc_open_past_24mths: Optional[int] = Field(None, ge=0, le=1000, description="Son 24 ayda açılan hesap")
+    bc_open_to_buy: Optional[float] = Field(None, ge=0, le=1e9, description="Kredi kartlarında kullanılabilir limit ($)")
+    mths_since_recent_bc: Optional[int] = Field(None, ge=0, le=1200, description="En yeni kredi kartından bu yana geçen ay")
+    total_bc_limit: Optional[float] = Field(None, ge=0, le=1e9, description="Toplam kredi kartı limiti ($)")
+    revol_bal: Optional[float] = Field(None, ge=0, le=1e9, description="Toplam döner kredi bakiyesi ($)")
+    bc_util: Optional[float] = Field(None, ge=0, le=1000, description="Kredi kartı kullanım oranı (%)")
+    avg_cur_bal: Optional[float] = Field(None, ge=0, le=1e9, description="Hesap başına ortalama bakiye ($)")
+    mo_sin_old_il_acct: Optional[int] = Field(None, ge=0, le=1200, description="En eski taksitli hesabın yaşı (ay)")
+    tot_hi_cred_lim: Optional[float] = Field(None, ge=0, le=1e9, description="Toplam kredi limiti ($)")
+    mths_since_recent_inq: Optional[int] = Field(None, ge=0, le=1200, description="Son sorgudan bu yana geçen ay")
+    mo_sin_old_rev_tl_op: Optional[int] = Field(None, ge=0, le=1200, description="En eski döner hesabın yaşı (ay)")
+    num_tl_op_past_12m: Optional[int] = Field(None, ge=0, le=1000, description="Son 12 ayda açılan hesap")
+    total_acc: Optional[int] = Field(None, ge=0, le=1000, description="Kredi dosyasındaki toplam hesap sayısı")
+    num_il_tl: Optional[int] = Field(None, ge=0, le=1000, description="Taksitli hesap sayısı")
+    mo_sin_rcnt_tl: Optional[int] = Field(None, ge=0, le=1200, description="En yeni hesabın yaşı (ay)")
+    total_rev_hi_lim: Optional[float] = Field(None, ge=0, le=1e9, description="Toplam döner kredi limiti ($)")
+    total_bal_ex_mort: Optional[float] = Field(None, ge=0, le=1e9, description="Konut kredisi hariç toplam bakiye ($)")
+    total_il_high_credit_limit: Optional[float] = Field(None, ge=0, le=1e9, description="Taksitli kredilerin toplam limiti ($)")
+    percent_bc_gt_75: Optional[float] = Field(None, ge=0, le=100, description="Kullanımı %75'i aşan kart payı (%)")
+    mths_since_last_delinq: Optional[int] = Field(
+        None, ge=0, le=1200, description="Son gecikmeden bu yana geçen ay; boş = kayıtlı gecikme yok")
+
+
+BUREAU_FIELDS: tuple[str, ...] = tuple(BureauFields.model_fields)
+
+
+class LoanApplication(BureauFields):
     """Başvuru anında bilinen bilgiler."""
 
     model_config = ConfigDict(extra="forbid")  # bilinmeyen/sızıntı alanları reddedilir
@@ -140,8 +178,9 @@ class ApplicationList(BaseModel):
     items: list[ApplicationListItem] = Field(..., description="En yeniden eskiye")
 
 
-class StoredApplication(BaseModel):
-    """Kaydedilmiş başvurunun girdileri (LoanApplication alanları; application_date her zaman doludur)."""
+class StoredApplication(BureauFields):
+    """Kaydedilmiş başvurunun girdileri (LoanApplication alanları; application_date her zaman doludur).
+    Kredi raporu alanları eklenmeden önce kaydedilmiş başvurularda bu 20 alan boş döner."""
 
     loan_amnt: float
     annual_inc: float

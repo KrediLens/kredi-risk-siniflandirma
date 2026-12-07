@@ -4,6 +4,11 @@ Gerçek model: Tunahan'ın kaydettiği scikit-learn Pipeline'ı (ön işleme + s
 Pipeline ham FEATURE_COLS + issue_d alır; canlı başvuruda issue_d yerine başvuru tarihi verilir
 (src/models/preprocessing.py notu).
 
+Modele her zaman 33 ham sütun (13 temel + 20 kredi raporu alanı) verilir. Hangilerini kullanacağı model
+dosyasının içinde yazılıdır (FeatureDeriver.extra_cols): 13 sütunlu eski modeller büro sütunlarını yok sayar,
+lgbm_bureau20 hepsini kullanır. Boş bırakılan büro alanı eksik değer (NaN) olarak gider; doldurma ve eksiklik
+göstergesi ön işleme hattının işidir.
+
 Model dosyası yoksa (models/artifacts/ git'e girmez) ve ALLOW_MOCK_MODEL=1 ise SAHTE bir model kullanılır.
 Sahte modelin çıktısı anlamsızdır; yalnızca API'nin uçtan uca çalışmasını sağlar ve yanıtta
 is_mock_model=true olarak işaretlenir.
@@ -22,16 +27,19 @@ import pandas as pd
 
 from .config import PROJECT_ROOT, Settings
 from .explain import Explainer, build_explainer
-from .schemas import LoanApplication
+from .schemas import BUREAU_FIELDS, LoanApplication
 
 log = logging.getLogger("kredilens.model")
 
-# Pipeline'ın beklediği sütunlar (src/data/leakage.py FEATURE_COLS + issue_d)
-FEATURE_COLS = [
+# Pipeline'ın beklediği sütunlar (src/data/leakage.py BASE_FEATURE_COLS + BUREAU_FEATURE_COLS + issue_d).
+# Listelerin src/ ile aynı kaldığı backend/tests/test_bureau_fields.py içinde denetlenir.
+BASE_FEATURE_COLS = [
     "loan_amnt", "annual_inc", "dti", "emp_length", "home_ownership", "purpose",
     "fico_range_low", "fico_range_high", "open_acc", "delinq_2yrs", "revol_util",
     "inq_last_6mths", "earliest_cr_line",
 ]
+BUREAU_FEATURE_COLS = list(BUREAU_FIELDS)
+FEATURE_COLS = [*BASE_FEATURE_COLS, *BUREAU_FEATURE_COLS]
 DATE_COL = "issue_d"
 
 
@@ -68,6 +76,9 @@ def application_to_frame(app: LoanApplication, application_date) -> pd.DataFrame
         "earliest_cr_line": pd.Timestamp(app.earliest_cr_line),
         DATE_COL: pd.Timestamp(application_date),
     }
+    for col in BUREAU_FEATURE_COLS:               # boş alan -> NaN (sütun her durumda sayısal kalır)
+        value = getattr(app, col)
+        row[col] = float("nan") if value is None else float(value)
     return pd.DataFrame([row], columns=[*FEATURE_COLS, DATE_COL])
 
 

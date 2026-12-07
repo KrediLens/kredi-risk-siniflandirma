@@ -13,6 +13,7 @@ from backend.app.config import Settings
 from backend.app.db import Application, Prediction
 from backend.app.main import create_app
 from backend.app.model_service import ModelService, Thresholds
+from backend.app.schemas import BUREAU_FIELDS
 
 VALID = {
     "loan_amnt": 10000,
@@ -174,7 +175,9 @@ def test_application_detail_matches_prediction_response(client):
 
     assert detail["id"] == predicted["application_id"]
     assert detail["request_id"] == "gecmis-1"
-    assert detail["application"] == VALID
+    # Gönderilen alanlar aynen döner; gönderilmeyen 20 kredi raporu alanı boş döner.
+    assert {k: v for k, v in detail["application"].items() if k not in BUREAU_FIELDS} == VALID
+    assert all(detail["application"][f] is None for f in BUREAU_FIELDS)
     pred = detail["prediction"]
     assert pred["prediction_id"] == predicted["prediction_id"]
     for key in ("probability_default", "risk_group", "model_version", "is_mock_model", "thresholds", "explanation"):

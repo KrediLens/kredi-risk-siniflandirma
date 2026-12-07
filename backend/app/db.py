@@ -6,12 +6,16 @@ Tablolar:
 """
 from __future__ import annotations
 
+import logging
 from datetime import date, datetime, timezone
 
-from sqlalchemy import (JSON, Date, DateTime, Float, ForeignKey, Integer, String, create_engine)
+from sqlalchemy import (JSON, Date, DateTime, Float, ForeignKey, Integer, String, create_engine, inspect, text)
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 from sqlalchemy.pool import StaticPool
+
+
+log = logging.getLogger("kredilens.db")
 
 
 def _utcnow() -> datetime:
@@ -43,6 +47,28 @@ class Application(Base):
     inq_last_6mths: Mapped[int] = mapped_column(Integer, nullable=False)
     earliest_cr_line: Mapped[date] = mapped_column(Date, nullable=False)
     application_date: Mapped[date] = mapped_column(Date, nullable=False)
+
+    # T5.2 kredi raporu alanları (20 adet, hepsi boş bırakılabilir; schemas.BureauFields ile aynı ad ve sıra)
+    acc_open_past_24mths: Mapped[int | None] = mapped_column(Integer)
+    bc_open_to_buy: Mapped[float | None] = mapped_column(Float)
+    mths_since_recent_bc: Mapped[int | None] = mapped_column(Integer)
+    total_bc_limit: Mapped[float | None] = mapped_column(Float)
+    revol_bal: Mapped[float | None] = mapped_column(Float)
+    bc_util: Mapped[float | None] = mapped_column(Float)
+    avg_cur_bal: Mapped[float | None] = mapped_column(Float)
+    mo_sin_old_il_acct: Mapped[int | None] = mapped_column(Integer)
+    tot_hi_cred_lim: Mapped[float | None] = mapped_column(Float)
+    mths_since_recent_inq: Mapped[int | None] = mapped_column(Integer)
+    mo_sin_old_rev_tl_op: Mapped[int | None] = mapped_column(Integer)
+    num_tl_op_past_12m: Mapped[int | None] = mapped_column(Integer)
+    total_acc: Mapped[int | None] = mapped_column(Integer)
+    num_il_tl: Mapped[int | None] = mapped_column(Integer)
+    mo_sin_rcnt_tl: Mapped[int | None] = mapped_column(Integer)
+    total_rev_hi_lim: Mapped[float | None] = mapped_column(Float)
+    total_bal_ex_mort: Mapped[float | None] = mapped_column(Float)
+    total_il_high_credit_limit: Mapped[float | None] = mapped_column(Float)
+    percent_bc_gt_75: Mapped[float | None] = mapped_column(Float)
+    mths_since_last_delinq: Mapped[int | None] = mapped_column(Integer)
 
     predictions: Mapped[list["Prediction"]] = relationship(back_populates="application")
 
@@ -81,6 +107,38 @@ def make_session_factory(engine: Engine) -> sessionmaker:
     return sessionmaker(bind=engine, expire_on_commit=False)
 
 
+def add_missing_columns(engine: Engine) -> list[str]:
+    """Var olan tablolara, modelde tanımlı olup tabloda bulunmayan BOŞ BIRAKILABİLİR sütunları ekler.
+
+    `create_all` yalnızca eksik tabloları oluşturur; daha önce oluşturulmuş bir veritabanında (ör. Compose'un
+    kalıcı PostgreSQL birimi) yeni sütunlar kendiliğinden gelmez. Burada yalnızca sütun EKLENİR: hiçbir sütun
+    silinmez, türü değiştirilmez, var olan kayıtlara dokunulmaz (yeni sütunlar eski kayıtlarda boş kalır).
+    Zorunlu (NOT NULL) bir sütun eksikse eklenmez, hata verilir; o durum elle göç gerektirir.
+    Dönüş: eklenen sütunlar ("tablo.sütun").
+    """
+    added: list[str] = []
+    existing_tables = set(inspect(engine).get_table_names())
+    for table in Base.metadata.sorted_tables:
+        if table.name not in existing_tables:
+            continue
+        present = {c["name"] for c in inspect(engine).get_columns(table.name)}
+        for column in table.columns:
+            if column.name in present:
+                continue
+            if not column.nullable:
+                raise RuntimeError(f"Veritabanında zorunlu sütun eksik: {table.name}.{column.name}; "
+                                   "kendiliğinden eklenemez, elle göç gerekir.")
+            ddl_type = column.type.compile(dialect=engine.dialect)
+            with engine.begin() as conn:
+                conn.execute(text(f'ALTER TABLE "{table.name}" ADD COLUMN "{column.name}" {ddl_type}'))
+            added.append(f"{table.name}.{column.name}")
+    return added
+
+
 def init_db(engine: Engine) -> None:
-    """Tabloları oluşturur (yoksa). Şema göçleri (Alembic) ileride eklenebilir."""
+    """Tabloları oluşturur (yoksa) ve var olan tablolara sonradan eklenen isteğe bağlı sütunları ekler.
+    Kapsamlı şema göçleri (Alembic) ileride eklenebilir."""
     Base.metadata.create_all(engine)
+    added = add_missing_columns(engine)
+    if added:
+        log.info("Veritabanına %d sütun eklendi: %s", len(added), ", ".join(added))
