@@ -15,6 +15,7 @@ is_mock_model=true olarak işaretlenir.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import math
@@ -148,7 +149,6 @@ class ModelService:
 
     @classmethod
     def from_settings(cls, s: Settings) -> "ModelService":
-        thresholds = _load_thresholds(s)
         if s.model_path.exists():
             # Pipeline içindeki FeatureDeriver vb. sınıflar src.* altından içe aktarılır
             if str(PROJECT_ROOT) not in sys.path:
@@ -157,11 +157,12 @@ class ModelService:
 
             predictor = joblib.load(s.model_path)
             log.info("Model yüklendi: %s", s.model_path)
+            thresholds = _load_thresholds(s, model_sha256=_file_sha256(s.model_path))
             return cls(predictor, s.model_path.stem, False, thresholds)
         if not s.allow_mock_model:
             raise FileNotFoundError(f"Model dosyası yok: {s.model_path} (ALLOW_MOCK_MODEL=0)")
         log.warning("Model dosyası yok (%s); SAHTE model kullanılıyor.", s.model_path)
-        return cls(MockModel(), MockModel.version, True, thresholds)
+        return cls(MockModel(), MockModel.version, True, _load_thresholds(s))
 
     def predict(self, app: LoanApplication, application_date) -> tuple[float, str, dict | None]:
         X = application_to_frame(app, application_date)
@@ -176,15 +177,39 @@ class ModelService:
         return p, risk_group(p, self.thresholds), explanation
 
 
-def _load_thresholds(s: Settings) -> Thresholds:
-    """Model kartında eşik varsa onu kullanır; yoksa geçici (provisional) eşiklere düşer."""
+def _file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _load_thresholds(s: Settings, model_sha256: str | None = None) -> Thresholds:
+    """Model kartında eşik varsa onu kullanır; yoksa geçici (provisional) eşiklere düşer.
+
+    Karttaki eşikler kalibre edilmiş belirli bir modelin olasılıkları için seçilmiştir. Gerçek model
+    yüklendiyse (model_sha256 verilir) ve kartta model_sha256 varsa ikisi eşleşmelidir; eşleşmezse
+    (ör. MODEL_PATH başka bir model dosyasını gösteriyorsa) karttaki eşikler kullanılmaz.
+    """
     card: Path = s.model_card_path
     if card.exists():
         data = json.loads(card.read_text(encoding="utf-8"))
         th = data.get("thresholds") or {}
+        card_sha = data.get("model_sha256")
         if "low" in th and "high" in th:
-            return Thresholds(float(th["low"]), float(th["high"]), provisional=False)
-        log.warning("Model kartında 'thresholds.low/high' yok: %s", card)
+            if model_sha256 is not None and card_sha and card_sha != model_sha256:
+                log.error(
+                    "Model kartı başka bir model dosyası için (kart: %s, sha256 %s…; yüklenen: %s, sha256 %s…). "
+                    "Karttaki eşikler KULLANILMIYOR, geçici eşiklere düşülüyor. MODEL_PATH'i denetleyin.",
+                    data.get("model_file"), card_sha[:12], s.model_path, model_sha256[:12],
+                )
+            else:
+                if model_sha256 is not None and not card_sha:
+                    log.warning("Model kartında model_sha256 yok; eşiklerin modele ait olduğu denetlenemedi: %s", card)
+                return Thresholds(float(th["low"]), float(th["high"]), provisional=False)
+        else:
+            log.warning("Model kartında 'thresholds.low/high' yok: %s", card)
     if not 0 < s.low_threshold < s.high_threshold < 1:
         raise ValueError("Eşikler 0 < low < high < 1 olmalı")
     return Thresholds(s.low_threshold, s.high_threshold, provisional=True)

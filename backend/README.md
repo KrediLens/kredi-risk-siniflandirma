@@ -20,8 +20,8 @@ Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık
 
 ### Henüz gerçek olmayanlar
 
-- **Model:** `models/artifacts/lgbm_unweighted.joblib` git'e girmez. Dosya yoksa **sahte (mock) model** çalışır ve yanıtta `is_mock_model: true` görünür. Sahte modelin sayıları anlamsızdır.
-- **Eşikler:** kalibre eşikler (T4.3 + T5.3) gelene kadar geçici eşikler kullanılır ve yanıtta `thresholds_provisional: true` görünür. `model_card.json` içinde `{"thresholds": {"low": ..., "high": ...}}` olduğunda eşikler otomatik olarak oradan okunur.
+- **Model:** varsayılan `models/artifacts/lgbm_bureau20_platt.joblib` (dondurulmuş ana model, etiket `model-v1-frozen`); git'e girmez, Tunahan'dan alınır. Dosya yoksa **sahte (mock) model** çalışır ve yanıtta `is_mock_model: true` görünür. Sahte modelin sayıları anlamsızdır.
+- **Eşikler:** `model_card.json` içinde `{"thresholds": {"low": ..., "high": ...}}` varsa eşikler oradan okunur; yoksa geçici eşikler kullanılır ve yanıtta `thresholds_provisional: true` görünür. Karttaki eşikler kalibre edilmiş belirli bir model için seçildiğinden, gerçek model yüklendiğinde dosyanın SHA-256'sı kartın `model_sha256` alanıyla karşılaştırılır. **Eşleşmezse** (ör. `MODEL_PATH` başka bir modeli gösteriyorsa) karttaki eşikler kullanılmaz, geçici eşiklere düşülür ve günlüğe hata yazılır.
 - **Girdi sınırları:** şimdilik yalnızca anlamsız değerler (negatif gelir, 300–850 dışındaki FICO vb.) reddediliyor. T7.4 tablosu (`reports/input_ranges.json`) gelince veriden öğrenilen sınırlar eklenecek.
 - `/models/metrics` sayıları kendisi hesaplamaz; dosyadakini değiştirmeden sunar. Dosya güncellenince yeniden başlatmaya gerek kalmadan yeni hali okunur. Dosyada `test_set_opened: true` görülürse (T8.1) sunulmaz (503); test sonuçları ayrı bir akışla sunulacak.
 - `/stats/summary` içindeki risk grupları, tahmin anındaki eşiklerle kaydedilir. Eşikler değişince (geçici eşiklerden kalibre eşiklere geçince) eski kayıtlar `model_version` ya da tarih süzgeciyle ayrılabilir.

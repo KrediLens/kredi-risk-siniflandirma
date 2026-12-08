@@ -28,13 +28,15 @@ class Settings:
             "DATABASE_URL", "postgresql+psycopg://kredilens:kredilens@localhost:5432/kredilens"
         )
     )
-    # Eğitilmiş Pipeline (ön işleme + model). Dosya yoksa sahte (mock) modele düşülür.
+    # Eğitilmiş Pipeline (ön işleme + model). Varsayılan: dondurulmuş ana model (lgbm_bureau20 + Platt,
+    # git etiketi model-v1-frozen). Dosya yoksa sahte (mock) modele düşülür.
     model_path: Path = field(
         default_factory=lambda: Path(
-            os.getenv("MODEL_PATH", str(PROJECT_ROOT / "models" / "artifacts" / "lgbm_unweighted.joblib"))
+            os.getenv("MODEL_PATH", str(PROJECT_ROOT / "models" / "artifacts" / "lgbm_bureau20_platt.joblib"))
         )
     )
-    # Kalibre eşikleri içeren model kartı (henüz yok). Varsa eşikler buradan okunur.
+    # Kalibre eşikleri içeren model kartı. Eşikler yalnızca kartın model_sha256'sı yüklenen model
+    # dosyasıyla eşleşirse kullanılır (bkz. model_service._load_thresholds).
     model_card_path: Path = field(
         default_factory=lambda: Path(
             os.getenv("MODEL_CARD_PATH", str(PROJECT_ROOT / "models" / "artifacts" / "model_card.json"))
