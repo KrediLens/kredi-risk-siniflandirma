@@ -1,0 +1,1212 @@
+{
+  "task": "T7.2 PSI: skor (referans 2014 Ç1) ve değişkenler (referans eğitim)",
+  "git_commit": "864da05b9c2f77c0b070a908a7c71adfeb15ccce",
+  "generated_on": "2026-12-08",
+  "model": {
+    "version": "lgbm_bureau20_platt",
+    "file": "models/artifacts/lgbm_bureau20_platt.joblib",
+    "sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c",
+    "freeze_manifest_sha256": "7134f1bcf43438dc986251687dbb6ca1fe838675ce972e883a82dd5335800bee"
+  },
+  "protocol": {
+    "formula": "PSI = Σ (g − r) · ln(g / r); paylar en az EPS",
+    "eps": 0.0001,
+    "n_bins": 10,
+    "warn_threshold": 0.1,
+    "binning": "yalnızca referanstan: ≤ 10 farklı değer → değer başına kutu; aksi hâlde 10'luk dilimler; kategorik → referans seviyeleri; görülmemiş değer/seviye ve eksik ayrı kutu",
+    "score": {
+      "reference": "2014 Ç1",
+      "current": [
+        "Ç2",
+        "Ç3",
+        "Ç4"
+      ],
+      "score": "dondurulmuş modelin kalibre olasılığı"
+    },
+    "features": {
+      "reference": "eğitim 2007–2013",
+      "current": "2014 tamamı ve Ç1–Ç4",
+      "representation": "FeatureDeriver çıktısı + 20 büro alanı; ölçekleme/doldurma öncesi",
+      "categorical": [
+        "home_ownership",
+        "purpose"
+      ]
+    }
+  },
+  "score_psi": [
+    {
+      "reference": "Ç1",
+      "current": "Ç2",
+      "valid_part": "A",
+      "n_ref": 34074,
+      "n_cur": 37881,
+      "psi": 0.0015231653440995765,
+      "warn": false
+    },
+    {
+      "reference": "Ç1",
+      "current": "Ç3",
+      "valid_part": "B",
+      "n_ref": 34074,
+      "n_cur": 40595,
+      "psi": 0.003217696207953425,
+      "warn": false
+    },
+    {
+      "reference": "Ç1",
+      "current": "Ç4",
+      "valid_part": "B",
+      "n_ref": 34074,
+      "n_cur": 50020,
+      "psi": 0.014809999496862031,
+      "warn": false
+    }
+  ],
+  "score_reference_binning": {
+    "reference": "2014 Ç1",
+    "kind": "edges",
+    "edges": [
+      0.051353771886799376,
+      0.06914358484113443,
+      0.0853315218728123,
+      0.10113871133266547,
+      0.11780203728195096,
+      0.13703340666891317,
+      0.15952990261955083,
+      0.187779934505286,
+      0.231275086391786
+    ]
+  },
+  "features_psi": [
+    {
+      "feature": "num_tl_op_past_12m",
+      "kind": "edges",
+      "n_bins": 7,
+      "ref_missing_share": 0.2985525007514972,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 2.5163536575079477,
+      "psi_Ç1": 2.50857929310508,
+      "psi_Ç2": 2.51598207696869,
+      "psi_Ç3": 2.5175606713063727,
+      "psi_Ç4": 2.5339288688512944,
+      "psi_quarter_max": 2.5339288688512944,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.026293843910147455,
+      "psi_observed_quarter_max": 0.046611112457729656,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "total_il_high_credit_limit",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.2985525007514972,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 2.5122252234965052,
+      "psi_Ç1": 2.5050698274893266,
+      "psi_Ç2": 2.5081834997576875,
+      "psi_Ç3": 2.5256679037503416,
+      "psi_Ç4": 2.5123912807157796,
+      "psi_quarter_max": 2.5256679037503416,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.021458451872036963,
+      "psi_observed_quarter_max": 0.037240561827151505,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "mo_sin_rcnt_tl",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.2985525007514972,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 2.5090120958342856,
+      "psi_Ç1": 2.511354597858788,
+      "psi_Ç2": 2.512996658247486,
+      "psi_Ç3": 2.507350512217291,
+      "psi_Ç4": 2.5167957425442697,
+      "psi_quarter_max": 2.5167957425442697,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.017763552422157186,
+      "psi_observed_quarter_max": 0.02686354278307668,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "num_il_tl",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.2985525007514972,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 2.5061010528829453,
+      "psi_Ç1": 2.5043825038212306,
+      "psi_Ç2": 2.5052555146837685,
+      "psi_Ç3": 2.519047612858465,
+      "psi_Ç4": 2.501017952816313,
+      "psi_quarter_max": 2.519047612858465,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.014287467315188195,
+      "psi_observed_quarter_max": 0.029511433164155547,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "total_rev_hi_lim",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.2985525007514972,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 2.505823894692849,
+      "psi_Ç1": 2.4997604875300254,
+      "psi_Ç2": 2.5165837533712367,
+      "psi_Ç3": 2.5019808749185253,
+      "psi_Ç4": 2.509639685831144,
+      "psi_quarter_max": 2.5165837533712367,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.01390047543533385,
+      "psi_observed_quarter_max": 0.026442863600931267,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "mo_sin_old_rev_tl_op",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.29855828149929475,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 2.5040001015553264,
+      "psi_Ç1": 2.5103951528384845,
+      "psi_Ç2": 2.502105793137319,
+      "psi_Ç3": 2.501162693679739,
+      "psi_Ç4": 2.506929145529606,
+      "psi_quarter_max": 2.5103951528384845,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.011746461123944861,
+      "psi_observed_quarter_max": 0.019248841549609885,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "avg_cur_bal",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.29857562374268737,
+      "cur_missing_share_2014": 3.075598203850649e-05,
+      "psi_2014": 2.4977605371479643,
+      "psi_Ç1": 2.497087689738362,
+      "psi_Ç2": 2.498644444408764,
+      "psi_Ç3": 2.498028838892839,
+      "psi_Ç4": 2.500595100107515,
+      "psi_quarter_max": 2.500595100107515,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.004241253197557782,
+      "psi_observed_quarter_max": 0.007553972216816641,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "tot_hi_cred_lim",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.2985525007514972,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 2.4969480901085586,
+      "psi_Ç1": 2.4964452300932414,
+      "psi_Ç2": 2.4946481678159533,
+      "psi_Ç3": 2.5023722686847556,
+      "psi_Ç4": 2.49954587949821,
+      "psi_quarter_max": 2.5023722686847556,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.0035261519769150614,
+      "psi_observed_quarter_max": 0.009924008254451274,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "acc_open_past_24mths",
+      "kind": "edges",
+      "n_bins": 9,
+      "ref_missing_share": 0.20302564339722987,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 1.6193908873763898,
+      "psi_Ç1": 1.6093057506667803,
+      "psi_Ç2": 1.616878388073793,
+      "psi_Ç3": 1.6236913511996522,
+      "psi_Ç4": 1.6311869698619805,
+      "psi_quarter_max": 1.6311869698619805,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.03095893632299692,
+      "psi_observed_quarter_max": 0.04392976822256995,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "total_bc_limit",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.20302564339722987,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 1.6084063771367683,
+      "psi_Ç1": 1.6017702036844697,
+      "psi_Ç2": 1.6227843128413406,
+      "psi_Ç3": 1.6037142277028322,
+      "psi_Ç4": 1.6097791161864756,
+      "psi_quarter_max": 1.6227843128413406,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.018709141969780553,
+      "psi_observed_quarter_max": 0.03463184690849536,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "total_bal_ex_mort",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.20302564339722987,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 1.6062104133187884,
+      "psi_Ç1": 1.5996374777493103,
+      "psi_Ç2": 1.5999706880100701,
+      "psi_Ç3": 1.6179328219384914,
+      "psi_Ç4": 1.6104182900060424,
+      "psi_quarter_max": 1.6179328219384914,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.016291306755919728,
+      "psi_observed_quarter_max": 0.029304155016467624,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "mo_sin_old_il_acct",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.329652923902236,
+      "cur_missing_share_2014": 0.0364827458940764,
+      "psi_2014": 0.7598134307349572,
+      "psi_Ç1": 0.746903655366711,
+      "psi_Ç2": 0.7563664413976805,
+      "psi_Ç3": 0.8131885784055877,
+      "psi_Ç4": 0.7361005841845837,
+      "psi_quarter_max": 0.8131885784055877,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.009992814792002404,
+      "psi_observed_quarter_max": 0.014135785097099446,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "mths_since_recent_bc",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.20921104354059242,
+      "cur_missing_share_2014": 0.00990342621639909,
+      "psi_2014": 0.6778986208891283,
+      "psi_Ç1": 0.7226892386320974,
+      "psi_Ç2": 0.6994753383702671,
+      "psi_Ç3": 0.6928168270026702,
+      "psi_Ç4": 0.6361608775744846,
+      "psi_quarter_max": 0.7226892386320974,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.028376204766388767,
+      "psi_observed_quarter_max": 0.03566240599543163,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "percent_bc_gt_75",
+      "kind": "edges",
+      "n_bins": 10,
+      "ref_missing_share": 0.21011284019700788,
+      "cur_missing_share_2014": 0.01142892292550901,
+      "psi_2014": 0.6374966260401526,
+      "psi_Ç1": 0.6789177367262127,
+      "psi_Ç2": 0.6468704222799342,
+      "psi_Ç3": 0.6629761183562974,
+      "psi_Ç4": 0.5958515592177412,
+      "psi_quarter_max": 0.6789177367262127,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.01624377190059638,
+      "psi_observed_quarter_max": 0.025571295328345782,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "bc_open_to_buy",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.21010127870141282,
+      "cur_missing_share_2014": 0.010819954481146582,
+      "psi_2014": 0.6368783605139224,
+      "psi_Ç1": 0.6864463560039757,
+      "psi_Ç2": 0.6532358272149199,
+      "psi_Ç3": 0.6525631357410643,
+      "psi_Ç4": 0.5937693488077558,
+      "psi_quarter_max": 0.6864463560039757,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.001054503900843029,
+      "psi_observed_quarter_max": 0.005163675345021709,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "bc_util",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.21046546581265752,
+      "cur_missing_share_2014": 0.011613458817740051,
+      "psi_2014": 0.6337639693340944,
+      "psi_Ç1": 0.6767424843970324,
+      "psi_Ç2": 0.6580512391579582,
+      "psi_Ç3": 0.6453031874412046,
+      "psi_Ç4": 0.5923428818425945,
+      "psi_quarter_max": 0.6767424843970324,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.014603021630103134,
+      "psi_observed_quarter_max": 0.026387020779909943,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "mths_since_recent_inq",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.29655236201355006,
+      "cur_missing_share_2014": 0.09481454142830781,
+      "psi_2014": 0.2826924568100294,
+      "psi_Ç1": 0.3139602098666262,
+      "psi_Ç2": 0.3001631682771868,
+      "psi_Ç3": 0.2726714552311875,
+      "psi_Ç4": 0.2659511397405281,
+      "psi_quarter_max": 0.3139602098666262,
+      "warn_2014": true,
+      "warn_any_quarter": true,
+      "psi_observed_2014": 0.002217959825878925,
+      "psi_observed_quarter_max": 0.011180418228950035,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "purpose",
+      "kind": "categorical",
+      "n_bins": 16,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.07622818587794455,
+      "psi_Ç1": 0.09717896615657999,
+      "psi_Ç2": 0.07583034511202175,
+      "psi_Ç3": 0.07492944726064515,
+      "psi_Ç4": 0.07670384098538288,
+      "psi_quarter_max": 0.09717896615657999,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.07622818587794455,
+      "psi_observed_quarter_max": 0.09717896615657999,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "feat_fico_mean",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.07335385152284432,
+      "psi_Ç1": 0.07993438699403509,
+      "psi_Ç2": 0.06406251037525983,
+      "psi_Ç3": 0.05416447171393847,
+      "psi_Ç4": 0.0988966782777263,
+      "psi_quarter_max": 0.0988966782777263,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.07335385152284432,
+      "psi_observed_quarter_max": 0.0988966782777263,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "feat_credit_age_months",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.046306398675576975,
+      "psi_Ç1": 0.06570889991071717,
+      "psi_Ç2": 0.043447819226728725,
+      "psi_Ç3": 0.038027840031790154,
+      "psi_Ç4": 0.04617340630966773,
+      "psi_quarter_max": 0.06570889991071717,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.046306398675576975,
+      "psi_observed_quarter_max": 0.06570889991071717,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "mths_since_last_delinq",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.5845665595301408,
+      "cur_missing_share_2014": 0.48923540628652273,
+      "psi_2014": 0.042121915730890025,
+      "psi_Ç1": 0.041178960512232035,
+      "psi_Ç2": 0.035386075678137965,
+      "psi_Ç3": 0.037472263882534246,
+      "psi_Ç4": 0.05503914920095117,
+      "psi_quarter_max": 0.05503914920095117,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.011762320215139392,
+      "psi_observed_quarter_max": 0.015028240196052391,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "dti",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.03473858948434039,
+      "psi_Ç1": 0.02009079215926009,
+      "psi_Ç2": 0.014109006224630682,
+      "psi_Ç3": 0.03977852287803998,
+      "psi_Ç4": 0.06957579860945036,
+      "psi_quarter_max": 0.06957579860945036,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.03473858948434039,
+      "psi_observed_quarter_max": 0.06957579860945036,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "delinq_2yrs",
+      "kind": "edges",
+      "n_bins": 4,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.028524513890566608,
+      "psi_Ç1": 0.026214118531730307,
+      "psi_Ç2": 0.02987686470458284,
+      "psi_Ç3": 0.02499506482670193,
+      "psi_Ç4": 0.032327848364577125,
+      "psi_quarter_max": 0.032327848364577125,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.028524513890566608,
+      "psi_observed_quarter_max": 0.032327848364577125,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "open_acc",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.026682562536305347,
+      "psi_Ç1": 0.024139958419477997,
+      "psi_Ç2": 0.019051632901286752,
+      "psi_Ç3": 0.04149127216186266,
+      "psi_Ç4": 0.027984092471475815,
+      "psi_quarter_max": 0.04149127216186266,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.026682562536305347,
+      "psi_observed_quarter_max": 0.04149127216186266,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "revol_util",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.0008324276828450528,
+      "cur_missing_share_2014": 0.00047364212339299995,
+      "psi_2014": 0.02476733747000944,
+      "psi_Ç1": 0.027962930914714006,
+      "psi_Ç2": 0.03322085170581524,
+      "psi_Ç3": 0.027251350567541754,
+      "psi_Ç4": 0.022241167757697047,
+      "psi_quarter_max": 0.03322085170581524,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.024580945296547734,
+      "psi_observed_quarter_max": 0.03291662846406844,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "total_acc",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.02401003357750461,
+      "psi_Ç1": 0.03817393653653926,
+      "psi_Ç2": 0.022936348135028574,
+      "psi_Ç3": 0.03137669275542514,
+      "psi_Ç4": 0.014733801636248134,
+      "psi_quarter_max": 0.03817393653653926,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.02401003357750461,
+      "psi_observed_quarter_max": 0.03817393653653926,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "feat_emp_length_num",
+      "kind": "edges",
+      "n_bins": 10,
+      "ref_missing_share": 0.04354637315883183,
+      "cur_missing_share_2014": 0.059334440548686716,
+      "psi_2014": 0.018234666426576958,
+      "psi_Ç1": 0.023568280117794212,
+      "psi_Ç2": 0.0133237971250711,
+      "psi_Ç3": 0.014724504863851275,
+      "psi_Ç4": 0.02667038013709669,
+      "psi_quarter_max": 0.02667038013709669,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.013795080117350924,
+      "psi_observed_quarter_max": 0.01918956437704447,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "loan_amnt",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.013868832410551743,
+      "psi_Ç1": 0.031238299458040644,
+      "psi_Ç2": 0.011794681580617486,
+      "psi_Ç3": 0.011635354906096,
+      "psi_Ç4": 0.016704899556631854,
+      "psi_quarter_max": 0.031238299458040644,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.013868832410551743,
+      "psi_observed_quarter_max": 0.031238299458040644,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "inq_last_6mths",
+      "kind": "values",
+      "n_bins": 11,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.0101262350581965,
+      "psi_Ç1": 0.007337612765179956,
+      "psi_Ç2": 0.013534440690746257,
+      "psi_Ç3": 0.013575613029206884,
+      "psi_Ç4": 0.046821574083741296,
+      "psi_quarter_max": 0.046821574083741296,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.0101262350581965,
+      "psi_observed_quarter_max": 0.046821574083741296,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "revol_bal",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.009134813896825082,
+      "psi_Ç1": 0.008436434961196766,
+      "psi_Ç2": 0.019292013201909732,
+      "psi_Ç3": 0.005852020836634719,
+      "psi_Ç4": 0.015873471100664838,
+      "psi_quarter_max": 0.019292013201909732,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.009134813896825082,
+      "psi_observed_quarter_max": 0.019292013201909732,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "home_ownership",
+      "kind": "categorical",
+      "n_bins": 6,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.005884989109112927,
+      "psi_Ç1": 0.0105099701526306,
+      "psi_Ç2": 0.003953489711350617,
+      "psi_Ç3": 0.004402982440203728,
+      "psi_Ç4": 0.009097560935941974,
+      "psi_quarter_max": 0.0105099701526306,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.005884989109112927,
+      "psi_observed_quarter_max": 0.0105099701526306,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "feat_emp_length_missing",
+      "kind": "values",
+      "n_bins": 4,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.005147038505600342,
+      "psi_Ç1": 0.008767860370852223,
+      "psi_Ç2": 0.0033441614624263928,
+      "psi_Ç3": 0.0015316084266647145,
+      "psi_Ç4": 0.008509109108181489,
+      "psi_quarter_max": 0.008767860370852223,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.005147038505600342,
+      "psi_observed_quarter_max": 0.008767860370852223,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "annual_inc",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.005014917311520178,
+      "psi_Ç1": 0.011985655554454886,
+      "psi_Ç2": 0.004512350035668593,
+      "psi_Ç3": 0.007989481257959105,
+      "psi_Ç4": 0.0036394790011264437,
+      "psi_quarter_max": 0.011985655554454886,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.005014917311520178,
+      "psi_observed_quarter_max": 0.011985655554454886,
+      "warn_observed_2014": false
+    },
+    {
+      "feature": "feat_loan_to_income",
+      "kind": "edges",
+      "n_bins": 11,
+      "ref_missing_share": 0.0,
+      "cur_missing_share_2014": 0.0,
+      "psi_2014": 0.002904575814361269,
+      "psi_Ç1": 0.010230319609795837,
+      "psi_Ç2": 0.002053226406204881,
+      "psi_Ç3": 0.0031395208795596823,
+      "psi_Ç4": 0.00516158888656989,
+      "psi_quarter_max": 0.010230319609795837,
+      "warn_2014": false,
+      "warn_any_quarter": false,
+      "psi_observed_2014": 0.002904575814361269,
+      "psi_observed_quarter_max": 0.010230319609795837,
+      "warn_observed_2014": false
+    }
+  ],
+  "features_warn_2014": [
+    "num_tl_op_past_12m",
+    "total_il_high_credit_limit",
+    "mo_sin_rcnt_tl",
+    "num_il_tl",
+    "total_rev_hi_lim",
+    "mo_sin_old_rev_tl_op",
+    "avg_cur_bal",
+    "tot_hi_cred_lim",
+    "acc_open_past_24mths",
+    "total_bc_limit",
+    "total_bal_ex_mort",
+    "mo_sin_old_il_acct",
+    "mths_since_recent_bc",
+    "percent_bc_gt_75",
+    "bc_open_to_buy",
+    "bc_util",
+    "mths_since_recent_inq"
+  ],
+  "features_warn_any_quarter": [
+    "num_tl_op_past_12m",
+    "total_il_high_credit_limit",
+    "mo_sin_rcnt_tl",
+    "num_il_tl",
+    "total_rev_hi_lim",
+    "mo_sin_old_rev_tl_op",
+    "avg_cur_bal",
+    "tot_hi_cred_lim",
+    "acc_open_past_24mths",
+    "total_bc_limit",
+    "total_bal_ex_mort",
+    "mo_sin_old_il_acct",
+    "mths_since_recent_bc",
+    "percent_bc_gt_75",
+    "bc_open_to_buy",
+    "bc_util",
+    "mths_since_recent_inq"
+  ],
+  "features_warn_observed_2014": [],
+  "feature_reference_binnings": {
+    "loan_amnt": {
+      "kind": "edges",
+      "edges": [
+        4000.0,
+        6000.0,
+        7500.0,
+        9000.0,
+        10000.0,
+        12000.0,
+        14825.0,
+        17500.0,
+        21625.0
+      ]
+    },
+    "dti": {
+      "kind": "edges",
+      "edges": [
+        6.18,
+        9.11,
+        11.49,
+        13.64,
+        15.74,
+        17.92,
+        20.26,
+        22.9,
+        26.51
+      ]
+    },
+    "open_acc": {
+      "kind": "edges",
+      "edges": [
+        5.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        14.0,
+        17.0
+      ]
+    },
+    "delinq_2yrs": {
+      "kind": "edges",
+      "edges": [
+        0.0,
+        1.0
+      ]
+    },
+    "revol_util": {
+      "kind": "edges",
+      "edges": [
+        20.9,
+        33.7,
+        43.0,
+        50.8,
+        57.9,
+        64.7,
+        71.5,
+        78.93999999999942,
+        87.3
+      ]
+    },
+    "inq_last_6mths": {
+      "kind": "values",
+      "values": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0
+      ]
+    },
+    "feat_fico_mean": {
+      "kind": "edges",
+      "edges": [
+        667.0,
+        672.0,
+        682.0,
+        687.0,
+        697.0,
+        702.0,
+        712.0,
+        727.0,
+        747.0
+      ]
+    },
+    "feat_credit_age_months": {
+      "kind": "edges",
+      "edges": [
+        83.0,
+        110.0,
+        131.0,
+        147.0,
+        163.0,
+        182.0,
+        207.0,
+        239.0,
+        295.0
+      ]
+    },
+    "feat_emp_length_num": {
+      "kind": "edges",
+      "edges": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        6.0,
+        7.0,
+        9.0,
+        10.0
+      ]
+    },
+    "feat_loan_to_income": {
+      "kind": "edges",
+      "edges": [
+        0.06896551724137931,
+        0.1,
+        0.12717410296576878,
+        0.15384615384615385,
+        0.18,
+        0.20833333333333334,
+        0.24285714285714285,
+        0.285,
+        0.33962264150943394
+      ]
+    },
+    "annual_inc": {
+      "kind": "edges",
+      "edges": [
+        31000.0,
+        39000.0,
+        45000.0,
+        52000.0,
+        60000.0,
+        67800.0,
+        78000.0,
+        90000.0,
+        115000.0
+      ]
+    },
+    "feat_emp_length_missing": {
+      "kind": "values",
+      "values": [
+        0.0,
+        1.0
+      ]
+    },
+    "home_ownership": {
+      "kind": "categorical",
+      "levels": [
+        "MORTGAGE",
+        "OTHER",
+        "OWN",
+        "RENT"
+      ]
+    },
+    "purpose": {
+      "kind": "categorical",
+      "levels": [
+        "car",
+        "credit_card",
+        "debt_consolidation",
+        "educational",
+        "home_improvement",
+        "house",
+        "major_purchase",
+        "medical",
+        "moving",
+        "other",
+        "renewable_energy",
+        "small_business",
+        "vacation",
+        "wedding"
+      ]
+    },
+    "acc_open_past_24mths": {
+      "kind": "edges",
+      "edges": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0
+      ]
+    },
+    "bc_open_to_buy": {
+      "kind": "edges",
+      "edges": [
+        269.0,
+        739.0,
+        1372.0,
+        2233.0,
+        3419.0,
+        5073.0,
+        7594.399999999994,
+        11997.0,
+        21447.800000000003
+      ]
+    },
+    "mths_since_recent_bc": {
+      "kind": "edges",
+      "edges": [
+        3.0,
+        5.0,
+        8.0,
+        11.0,
+        15.0,
+        20.0,
+        27.0,
+        41.0,
+        64.0
+      ]
+    },
+    "total_bc_limit": {
+      "kind": "edges",
+      "edges": [
+        4000.0,
+        6200.0,
+        8500.0,
+        10900.0,
+        13700.0,
+        17300.0,
+        22000.0,
+        29000.0,
+        41500.0
+      ]
+    },
+    "revol_bal": {
+      "kind": "edges",
+      "edges": [
+        3156.7000000000007,
+        5183.4000000000015,
+        6975.0,
+        8843.0,
+        10929.0,
+        13358.0,
+        16550.0,
+        21135.0,
+        29263.0
+      ]
+    },
+    "bc_util": {
+      "kind": "edges",
+      "edges": [
+        26.5,
+        42.2,
+        53.6,
+        63.1,
+        71.3,
+        78.6,
+        85.4,
+        91.3,
+        96.2
+      ]
+    },
+    "avg_cur_bal": {
+      "kind": "edges",
+      "edges": [
+        1462.0,
+        2265.0,
+        3155.0,
+        4361.0,
+        6438.0,
+        10393.0,
+        15438.0,
+        21572.600000000006,
+        31632.0
+      ]
+    },
+    "mo_sin_old_il_acct": {
+      "kind": "edges",
+      "edges": [
+        54.0,
+        81.0,
+        100.0,
+        116.0,
+        126.0,
+        135.0,
+        145.0,
+        157.0,
+        179.0
+      ]
+    },
+    "tot_hi_cred_lim": {
+      "kind": "edges",
+      "edges": [
+        22100.0,
+        34013.0,
+        46380.0,
+        62530.4,
+        90233.0,
+        140729.59999999992,
+        196802.7,
+        260156.60000000003,
+        360268.7
+      ]
+    },
+    "mths_since_recent_inq": {
+      "kind": "edges",
+      "edges": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        6.0,
+        7.0,
+        9.0,
+        12.0,
+        16.0
+      ]
+    },
+    "mo_sin_old_rev_tl_op": {
+      "kind": "edges",
+      "edges": [
+        78.0,
+        100.0,
+        122.0,
+        141.0,
+        157.0,
+        176.0,
+        203.0,
+        237.0,
+        298.0
+      ]
+    },
+    "num_tl_op_past_12m": {
+      "kind": "edges",
+      "edges": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ]
+    },
+    "total_acc": {
+      "kind": "edges",
+      "edges": [
+        10.0,
+        14.0,
+        17.0,
+        19.0,
+        22.0,
+        25.0,
+        28.0,
+        32.0,
+        39.0
+      ]
+    },
+    "num_il_tl": {
+      "kind": "edges",
+      "edges": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        6.0,
+        7.0,
+        9.0,
+        11.0,
+        16.0
+      ]
+    },
+    "mo_sin_rcnt_tl": {
+      "kind": "edges",
+      "edges": [
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        8.0,
+        10.0,
+        13.0,
+        19.0
+      ]
+    },
+    "total_rev_hi_lim": {
+      "kind": "edges",
+      "edges": [
+        8200.0,
+        11500.0,
+        14500.0,
+        17700.0,
+        21400.0,
+        25900.0,
+        31600.0,
+        39900.0,
+        54400.0
+      ]
+    },
+    "total_bal_ex_mort": {
+      "kind": "edges",
+      "edges": [
+        9280.0,
+        14511.0,
+        19635.0,
+        24829.200000000004,
+        30508.0,
+        37011.59999999999,
+        45268.0,
+        57385.8,
+        79867.40000000001
+      ]
+    },
+    "total_il_high_credit_limit": {
+      "kind": "edges",
+      "edges": [
+        0.0,
+        4246.4000000000015,
+        12213.299999999996,
+        18380.4,
+        24234.5,
+        30718.59999999999,
+        39104.0,
+        51220.0,
+        72525.90000000001
+      ]
+    },
+    "percent_bc_gt_75": {
+      "kind": "edges",
+      "edges": [
+        0.0,
+        16.7,
+        33.3,
+        42.9,
+        50.0,
+        66.7,
+        75.0,
+        100.0
+      ]
+    },
+    "mths_since_last_delinq": {
+      "kind": "edges",
+      "edges": [
+        9.0,
+        14.0,
+        20.0,
+        26.0,
+        32.0,
+        39.0,
+        46.0,
+        56.0,
+        68.0
+      ]
+    }
+  },
+  "notes": [
+    "Değişken referansı 2007–2013'tür; 2014'e göre birkaç yıllık fark içerdiğinden kaymalar beklenebilir. Uyarı, modelin bozulduğu anlamına gelmez; T7.1'deki ayırt etme gücüyle birlikte okunmalıdır.",
+    "Büro alanlarının eksik payı eğitimin ilk yıllarında yüksektir (2014'te ~%0); bu kayma 'eksik' kutusunda görünür (ref_missing_share / cur_missing_share_2014). Güncel kümede boş kalan eksik kutusunun payı EPS'ye yükseltildiği için tek başına ~2,4 PSI üretir; bu değerler eksiklik değişimini gösterir, gözlenen değerlerin dağılımını değil.",
+    "psi_observed_* ek bilgidir: eksik kutusu dışarıda, gözlenen değer payları yeniden ölçeklenerek hesaplanır. Birincil ölçüt eksik kutusu dahil PSI'dır (psi_2014, psi_Ç1–Ç4).",
+    "Skor referans kutu sınırları (score_reference_binning) T9.3'te 2015 skor PSI'ı için aynen kullanılır."
+  ],
+  "data": {
+    "test_set_opened": false,
+    "splits_read": [
+      "train",
+      "valid"
+    ]
+  },
+  "outputs": {
+    "score": "reports/tables/psi_score.csv",
+    "score_bins": "reports/tables/psi_score_bins.csv",
+    "features": "reports/tables/psi_features.csv",
+    "figures": [
+      "reports/figures/psi_score.png",
+      "reports/figures/psi_features.png"
+    ]
+  },
+  "seconds": 22.8
+}
