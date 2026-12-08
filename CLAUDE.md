@@ -123,7 +123,9 @@ Durum işaretleri: `[ ]` yapılmadı · `[~]` devam ediyor · `[x]` bitti. Göre
   - Dila'ya kalan: `MODEL_PATH` (bkz. T5.3) ve planın 7. bölümündeki önerilen paylaşımın teyidi.
 
 ### Hafta 7 — İP 4 ek ölçümler
-- [ ] **T7.1** Dondurulmuş modeli 2014'ün dört çeyreğinde değerlendir (ROC-AUC + %95 aralık, KS, grup payları, grup batık oranları) → `src/evaluation/stability.py`
+- [x] **T7.1** Dondurulmuş modeli 2014'ün dört çeyreğinde değerlendir (ROC-AUC + %95 aralık, KS, grup payları, grup batık oranları) → `src/evaluation/stability.py`
+  - Model ve eşikler karttan (SHA denetimli), hiçbir şey seçilmez. Ç1–Ç2 = A (kalibratör), Ç3–Ç4 = B (eşikler); hiçbir çeyrek tamamen dış veri değil. Dondurulmuş kod dosyalarına dokunulmadı (`freeze --verify` uyuşuyor).
+  - Sonuç: ROC-AUC Ç1 0,6741 · Ç2 0,6788 · Ç3 0,6824 · Ç4 0,6791 (yayılım 0,008; dört %95 aralığın ortak bölgesi var); KS 0,260–0,264. Yüksek grubun payı %5,6 → %8,2'ye çıkıyor (batık oranı da %12,9 → %14,5); Düşük grubun batık oranı Ç4'te %7,12 (%7 sınırının hemen üstünde; denetimi T7.3'te). Ç3+Ç4 birleşimi `risk_groups.csv` (B) ile birebir aynı. Kaynak: `reports/stability_metrics.json`, `reports/tables/stability_{quarters,groups}.csv`, `reports/figures/stability_quarters.png`. Testler: `tests/test_stability.py`.
 - [ ] **T7.2** PSI: skor için referans 2014 Ç1; değişkenler için referans eğitim kümesi; 0,10 uyarı sınırı.
 - [ ] **T7.3** Eşik duyarlılığı: kayıp oranı %40 / %50 / %60 / %70 için en kârlı üst eşik, red oranı, net kâr, seçili eşikteki fark; alt eşik kuralını çeyrek bazında denetle.
 - [ ] **T7.4** Girdi sınırları: eğitim verisinden her girdi için makul aralık ve uyarı aralığı tablosu → `reports/input_ranges.json` *(ortak: Dila'yla; Tunahan'ın kısmı yalnızca bu tablo; arka uca uygulamak Dila'nın işi)*
