@@ -1,0 +1,252 @@
+{
+  "task": "T7.3 Eşik duyarlılığı: kayıp oranı ve alt eşik kuralı (çeyrek bazında)",
+  "git_commit": "3b92e73d51862f2cd31e29a92bc5363f338ba3ca",
+  "generated_on": "2026-12-08",
+  "model": {
+    "version": "lgbm_bureau20_platt",
+    "file": "models/artifacts/lgbm_bureau20_platt.joblib",
+    "sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c",
+    "freeze_manifest_sha256": "7134f1bcf43438dc986251687dbb6ca1fe838675ce972e883a82dd5335800bee"
+  },
+  "frozen": {
+    "thresholds": {
+      "low": 0.1075,
+      "high": 0.2643
+    },
+    "lgd": {
+      "frozen": 0.5211886749007657,
+      "recomputed": 0.5211886749007657,
+      "tolerance": 1e-09
+    }
+  },
+  "protocol": {
+    "lgd_grid": [
+      0.4,
+      0.5,
+      0.6,
+      0.7
+    ],
+    "selection_set": "valid_B (T5.3 ile aynı ızgara ve kural)",
+    "high_rule": "net kârı en yüksek eşik; eşitlikte büyük eşik",
+    "gap": "net kâr(en kârlı eşik) − net kâr(dondurulmuş eşik), $ / 1.000 $; ≥ 0",
+    "near_optimal_tolerance": 1.0,
+    "info_set": "valid_A (yalnızca dondurulmuş eşik)",
+    "low_rule": "Düşük grup (p < düşük) batık oranı < 0.07; çeyrek bazında, %95 aralık (1000 yeniden örneklem, random_state=42)"
+  },
+  "lgd_sensitivity": [
+    {
+      "lgd": 0.4,
+      "is_frozen_lgd": false,
+      "best_threshold": 0.3876,
+      "best_reject_rate": 0.007140098217734425,
+      "best_net_profit": 75.53089028063532,
+      "frozen_threshold": 0.2643,
+      "frozen_reject_rate": 0.07446890691386632,
+      "frozen_net_profit": 73.90280043563368,
+      "gap_best_minus_frozen": 1.6280898450016394,
+      "accept_all_net_profit": 75.38697807180012,
+      "frozen_minus_accept_all": -1.4841776361664358,
+      "best_minus_accept_all": 0.14391220883520361,
+      "best_is_accept_all": false,
+      "near_optimal_low": 0.2894,
+      "near_optimal_high": 1.0,
+      "frozen_in_near_optimal": false,
+      "A_frozen_reject_rate": 0.05800847752067262,
+      "A_frozen_net_profit": 89.14965259437349,
+      "A_accept_all_net_profit": 91.48460846856766,
+      "A_frozen_minus_accept_all": -2.334955874194165
+    },
+    {
+      "lgd": 0.5,
+      "is_frozen_lgd": false,
+      "best_threshold": 0.3203,
+      "best_reject_rate": 0.028107929150802846,
+      "best_net_profit": 62.478157413560446,
+      "frozen_threshold": 0.2643,
+      "frozen_reject_rate": 0.07446890691386632,
+      "frozen_net_profit": 62.355177324920824,
+      "gap_best_minus_frozen": 0.12298008863962195,
+      "accept_all_net_profit": 61.627010924962036,
+      "frozen_minus_accept_all": 0.7281663999587877,
+      "best_minus_accept_all": 0.8511464885984097,
+      "best_is_accept_all": false,
+      "near_optimal_low": 0.2431,
+      "near_optimal_high": 1.0,
+      "frozen_in_near_optimal": true,
+      "A_frozen_reject_rate": 0.05800847752067262,
+      "A_frozen_net_profit": 78.07001809910354,
+      "A_accept_all_net_profit": 78.88764457104001,
+      "A_frozen_minus_accept_all": -0.8176264719364781
+    },
+    {
+      "lgd": 0.5211886749007657,
+      "is_frozen_lgd": true,
+      "best_threshold": 0.2643,
+      "best_reject_rate": 0.07446890691386632,
+      "best_net_profit": 59.90838900522505,
+      "frozen_threshold": 0.2643,
+      "frozen_reject_rate": 0.07446890691386632,
+      "frozen_net_profit": 59.90838900522505,
+      "gap_best_minus_frozen": 0.0,
+      "accept_all_net_profit": 58.711456219764024,
+      "frozen_minus_accept_all": 1.1969327854610228,
+      "best_minus_accept_all": 1.1969327854610228,
+      "best_is_accept_all": false,
+      "near_optimal_low": 0.2266,
+      "near_optimal_high": 0.412,
+      "frozen_in_near_optimal": true,
+      "A_frozen_reject_rate": 0.05800847752067262,
+      "A_frozen_net_profit": 75.7223903657065,
+      "A_accept_all_net_profit": 76.21851484342412,
+      "A_frozen_minus_accept_all": -0.4961244777176148
+    },
+    {
+      "lgd": 0.6,
+      "is_frozen_lgd": false,
+      "best_threshold": 0.2212,
+      "best_reject_rate": 0.1454505324725487,
+      "best_net_profit": 50.99593437598963,
+      "frozen_threshold": 0.2643,
+      "frozen_reject_rate": 0.07446890691386632,
+      "frozen_net_profit": 50.80755421420644,
+      "gap_best_minus_frozen": 0.1883801617831864,
+      "accept_all_net_profit": 47.86704377812235,
+      "frozen_minus_accept_all": 2.9405104360840895,
+      "best_minus_accept_all": 3.128890597867276,
+      "best_is_accept_all": false,
+      "near_optimal_low": 0.204,
+      "near_optimal_high": 0.2935,
+      "frozen_in_near_optimal": true,
+      "A_frozen_reject_rate": 0.05800847752067262,
+      "A_frozen_net_profit": 66.99038360383237,
+      "A_accept_all_net_profit": 66.29068067351076,
+      "A_frozen_minus_accept_all": 0.6997029303216067
+    },
+    {
+      "lgd": 0.7,
+      "is_frozen_lgd": false,
+      "best_threshold": 0.1879,
+      "best_reject_rate": 0.229377034707278,
+      "best_net_profit": 41.319648164164796,
+      "frozen_threshold": 0.2643,
+      "frozen_reject_rate": 0.07446890691386632,
+      "frozen_net_profit": 39.259931103492306,
+      "gap_best_minus_frozen": 2.05971706067249,
+      "accept_all_net_profit": 34.10707663128299,
+      "frozen_minus_accept_all": 5.152854472209313,
+      "best_minus_accept_all": 7.212571532881803,
+      "best_is_accept_all": false,
+      "near_optimal_low": 0.1652,
+      "near_optimal_high": 0.2323,
+      "frozen_in_near_optimal": false,
+      "A_frozen_reject_rate": 0.05800847752067262,
+      "A_frozen_net_profit": 55.91074910856146,
+      "A_accept_all_net_profit": 53.69371677598219,
+      "A_frozen_minus_accept_all": 2.2170323325792722
+    }
+  ],
+  "low_rule_quarters": [
+    {
+      "quarter": "Ç1",
+      "valid_part": "A",
+      "n": 34074,
+      "low_threshold_frozen": 0.1075,
+      "low_n": 14987,
+      "low_share": 0.4398368257322299,
+      "low_default_rate": 0.06712484152932542,
+      "low_default_rate_ci_low": 0.06307750787153867,
+      "low_default_rate_ci_high": 0.07110845267182271,
+      "n_boot": 1000,
+      "max_rate": 0.07,
+      "rule_met": true,
+      "ci_entirely_below": false,
+      "ci_entirely_above": false,
+      "low_threshold_if_selected_here": 0.1132
+    },
+    {
+      "quarter": "Ç2",
+      "valid_part": "A",
+      "n": 37881,
+      "low_threshold_frozen": 0.1075,
+      "low_n": 16527,
+      "low_share": 0.43628732082046406,
+      "low_default_rate": 0.06891752889211593,
+      "low_default_rate_ci_low": 0.06495726141864692,
+      "low_default_rate_ci_high": 0.07301282908882942,
+      "n_boot": 1000,
+      "max_rate": 0.07,
+      "rule_met": true,
+      "ci_entirely_below": false,
+      "ci_entirely_above": false,
+      "low_threshold_if_selected_here": 0.1097
+    },
+    {
+      "quarter": "Ç3",
+      "valid_part": "B",
+      "n": 40595,
+      "low_threshold_frozen": 0.1075,
+      "low_n": 17723,
+      "low_share": 0.4365808597117872,
+      "low_default_rate": 0.06855498504767815,
+      "low_default_rate_ci_low": 0.06482069962975366,
+      "low_default_rate_ci_high": 0.07243409136694627,
+      "n_boot": 1000,
+      "max_rate": 0.07,
+      "rule_met": true,
+      "ci_entirely_below": false,
+      "ci_entirely_above": false,
+      "low_threshold_if_selected_here": 0.1098
+    },
+    {
+      "quarter": "Ç4",
+      "valid_part": "B",
+      "n": 50020,
+      "low_threshold_frozen": 0.1075,
+      "low_n": 20195,
+      "low_share": 0.40373850459816074,
+      "low_default_rate": 0.07120574399603863,
+      "low_default_rate_ci_low": 0.06768264323194033,
+      "low_default_rate_ci_high": 0.07461606295779978,
+      "n_boot": 1000,
+      "max_rate": 0.07,
+      "rule_met": false,
+      "ci_entirely_below": false,
+      "ci_entirely_above": false,
+      "low_threshold_if_selected_here": 0.1059
+    }
+  ],
+  "summary": {
+    "best_threshold_range": [
+      0.1879,
+      0.3876
+    ],
+    "max_gap_best_minus_frozen": 2.05971706067249,
+    "lgd_where_accept_all_best": [],
+    "low_rule_failed_quarters": [
+      "Ç4"
+    ],
+    "low_rule_ci_entirely_above_quarters": []
+  },
+  "notes": [
+    "Eşikler değişmez; bu tablo kayıp oranı varsayımının eşik seçimine etkisini gösterir.",
+    "B eşiklerin seçildiği kümedir; B'deki kâr değerleri iyimser yanlıdır. A yalnızca bilgi içindir.",
+    "Alt eşik kuralı T5.3'te B'nin tamamında sağlanmıştır; çeyrek bazında sağlanmaması model kartında sınırlılık olarak yazılır (T8.2)."
+  ],
+  "data": {
+    "test_set_opened": false,
+    "splits_read": [
+      "train (LGD denetimi)",
+      "valid"
+    ],
+    "monetary_files": [
+      "data/benchmark/monetary_train.parquet",
+      "data/benchmark/monetary_valid.parquet"
+    ]
+  },
+  "outputs": {
+    "lgd": "reports/tables/threshold_sensitivity.csv",
+    "low_rule": "reports/tables/low_rule_quarters.csv",
+    "figure": "reports/figures/threshold_sensitivity.png"
+  },
+  "seconds": 14.2
+}
