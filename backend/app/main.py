@@ -22,12 +22,12 @@ from datetime import date, datetime, timezone
 from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from .config import Settings, get_settings
 from .db import Application, Prediction, init_db, make_engine, make_session_factory
+from .errors import error_response, field_error, install_error_handlers
 from .history import get_application, list_applications
 from .metrics import MetricsStore, MetricsUnavailable
 from .model_service import ModelService
@@ -63,10 +63,11 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
             response = await call_next(request)
         except Exception:
             log.exception("request_id=%s path=%s beklenmeyen hata", rid, request.url.path)
-            response = JSONResponse(status_code=500,
-                                    content={"detail": "Sunucu hatası", "request_id": rid})
+            response = error_response(request, 500, "Sunucu hatası", log_error=False)
         response.headers["X-Request-ID"] = rid
         return response
+
+    install_error_handlers(app)
 
     def get_db(request: Request):
         db: Session = request.app.state.session_factory()
@@ -101,7 +102,8 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
         model: ModelService = request.app.state.model
         app_date = payload.application_date or date.today()
         if payload.earliest_cr_line > app_date:
-            raise HTTPException(status_code=422, detail="earliest_cr_line başvuru tarihinden sonra olamaz")
+            raise HTTPException(status_code=422,
+                                detail=field_error("earliest_cr_line", "Başvuru tarihinden sonra olamaz."))
 
         prob, group, explanation = model.predict(payload, app_date)
 
