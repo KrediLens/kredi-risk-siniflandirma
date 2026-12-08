@@ -1,0 +1,346 @@
+{
+  "task": "T7.1 Kararlılık: dondurulmuş model, 2014 çeyrekleri",
+  "git_commit": "6be4b55546be1adb4cc060a946eb1a1d89e69425",
+  "generated_on": "2026-12-08",
+  "model": {
+    "version": "lgbm_bureau20_platt",
+    "file": "models/artifacts/lgbm_bureau20_platt.joblib",
+    "sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c",
+    "freeze_manifest_sha256": "7134f1bcf43438dc986251687dbb6ca1fe838675ce972e883a82dd5335800bee"
+  },
+  "frozen_thresholds": {
+    "low": 0.1075,
+    "high": 0.2643
+  },
+  "protocol": {
+    "quarters": {
+      "Ç1": "Ocak–Mart",
+      "Ç2": "Nisan–Haziran",
+      "Ç3": "Temmuz–Eylül",
+      "Ç4": "Ekim–Aralık"
+    },
+    "quarter_to_valid_part": {
+      "Ç1": "A",
+      "Ç2": "A",
+      "Ç3": "B",
+      "Ç4": "B"
+    },
+    "groups": "p < low → Düşük; p < high → Orta; değilse Yüksek (arka uçla aynı)",
+    "ci": "yüzdelik %95, 1000 yeniden örneklem, random_state=42 (her çeyrekte aynı tohum)",
+    "group_principal": "principal_share loan_amnt ile (model kümesinden; parasal dosya okunmadı)",
+    "ece": "10 eşit genişlikte kutu"
+  },
+  "overall_2014": {
+    "n": 162570,
+    "default_rate": 0.13726394783785445,
+    "roc_auc": 0.6792538647137649,
+    "ks": 0.2604796457091738
+  },
+  "quarters": [
+    {
+      "quarter": "Ç1",
+      "valid_part": "A",
+      "n": 34074,
+      "default_rate": 0.12866114926336797,
+      "mean_pred": 0.1316313228978573,
+      "calibration_gap": 0.0029701736344893426,
+      "roc_auc": 0.6740570674955071,
+      "roc_auc_ci_low": 0.6659889187419736,
+      "roc_auc_ci_high": 0.6817865421910565,
+      "ks": 0.25997907513896645,
+      "ks_ci_low": 0.24760716609110178,
+      "ks_ci_high": 0.2768760402610164,
+      "n_boot": 1000,
+      "brier": 0.10728962136787465,
+      "ece": 0.0033826523143366716,
+      "h5_ratio_info": 4.266563593124795,
+      "share_Düşük": 0.4398368257322299,
+      "default_rate_Düşük": 0.06712484152932542,
+      "share_Orta": 0.5045195750425544,
+      "default_rate_Orta": 0.16491187249141992,
+      "share_Yüksek": 0.05564359922521571,
+      "default_rate_Yüksek": 0.28639240506329117
+    },
+    {
+      "quarter": "Ç2",
+      "valid_part": "A",
+      "n": 37881,
+      "default_rate": 0.13545048969140203,
+      "mean_pred": 0.13277881996438953,
+      "calibration_gap": -0.0026716697270124934,
+      "roc_auc": 0.6787598506905339,
+      "roc_auc_ci_low": 0.6712558489326302,
+      "roc_auc_ci_high": 0.6865040188962689,
+      "ks": 0.26177086144539774,
+      "ks_ci_low": 0.2501449456395013,
+      "ks_ci_high": 0.27759098954934375,
+      "n_boot": 1000,
+      "brier": 0.11160741886331565,
+      "ece": 0.0046511814973871305,
+      "h5_ratio_info": 4.458765409640328,
+      "share_Düşük": 0.43628732082046406,
+      "default_rate_Düşük": 0.06891752889211593,
+      "share_Orta": 0.5035769911037196,
+      "default_rate_Orta": 0.17257286642902075,
+      "share_Yüksek": 0.060135688075816374,
+      "default_rate_Yüksek": 0.30728709394205445
+    },
+    {
+      "quarter": "Ç3",
+      "valid_part": "B",
+      "n": 40595,
+      "default_rate": 0.136297573592807,
+      "mean_pred": 0.13361458781170266,
+      "calibration_gap": -0.0026829857811043467,
+      "roc_auc": 0.6824222342940506,
+      "roc_auc_ci_low": 0.6752630982042515,
+      "roc_auc_ci_high": 0.6898662830504881,
+      "ks": 0.26358823222374106,
+      "ks_ci_low": 0.25282183228014093,
+      "ks_ci_high": 0.27949294257863205,
+      "n_boot": 1000,
+      "brier": 0.11180842214388553,
+      "ece": 0.004683950300714808,
+      "h5_ratio_info": 4.604037792640052,
+      "share_Düşük": 0.4365808597117872,
+      "default_rate_Düşük": 0.06855498504767815,
+      "share_Orta": 0.4984850351028452,
+      "default_rate_Orta": 0.17226724649140146,
+      "share_Yüksek": 0.06493410518536766,
+      "default_rate_Yüksek": 0.3156297420333839
+    },
+    {
+      "quarter": "Ç4",
+      "valid_part": "B",
+      "n": 50020,
+      "default_rate": 0.14528188724510196,
+      "mean_pred": 0.14090515805247664,
+      "calibration_gap": -0.004376729192625328,
+      "roc_auc": 0.6790910899311666,
+      "roc_auc_ci_low": 0.6727635804233267,
+      "roc_auc_ci_high": 0.6845505150023663,
+      "ks": 0.2619113949212995,
+      "ks_ci_low": 0.2514974194738342,
+      "ks_ci_high": 0.27360089463383186,
+      "n_boot": 1000,
+      "brier": 0.11802682647040566,
+      "ece": 0.0061857104052499634,
+      "h5_ratio_info": 4.3613683009259505,
+      "share_Düşük": 0.40373850459816074,
+      "default_rate_Düşük": 0.07120574399603863,
+      "share_Orta": 0.5140543782487005,
+      "default_rate_Orta": 0.177031073775911,
+      "share_Yüksek": 0.08220711715313875,
+      "default_rate_Yüksek": 0.3105544747081712
+    }
+  ],
+  "groups": [
+    {
+      "quarter": "Ç1",
+      "valid_part": "A",
+      "group": "Düşük",
+      "n": 14987,
+      "share": 0.4398368257322299,
+      "observed_default_rate": 0.06712484152932542,
+      "mean_pred": 0.0705261972951279,
+      "principal_share": 0.47598315114572176
+    },
+    {
+      "quarter": "Ç1",
+      "valid_part": "A",
+      "group": "Orta",
+      "n": 17191,
+      "share": 0.5045195750425544,
+      "observed_default_rate": 0.16491187249141992,
+      "mean_pred": 0.1650058141321746,
+      "principal_share": 0.4742922972091577
+    },
+    {
+      "quarter": "Ç1",
+      "valid_part": "A",
+      "group": "Yüksek",
+      "n": 1896,
+      "share": 0.05564359922521571,
+      "observed_default_rate": 0.28639240506329117,
+      "mean_pred": 0.31203303101966956,
+      "principal_share": 0.04972455164512052
+    },
+    {
+      "quarter": "Ç2",
+      "valid_part": "A",
+      "group": "Düşük",
+      "n": 16527,
+      "share": 0.43628732082046406,
+      "observed_default_rate": 0.06891752889211593,
+      "mean_pred": 0.06978280309290014,
+      "principal_share": 0.48552502519055796
+    },
+    {
+      "quarter": "Ç2",
+      "valid_part": "A",
+      "group": "Orta",
+      "n": 19076,
+      "share": 0.5035769911037196,
+      "observed_default_rate": 0.17257286642902075,
+      "mean_pred": 0.16590670973791963,
+      "principal_share": 0.46092564633816385
+    },
+    {
+      "quarter": "Ç2",
+      "valid_part": "A",
+      "group": "Yüksek",
+      "n": 2278,
+      "share": 0.060135688075816374,
+      "observed_default_rate": 0.30728709394205445,
+      "mean_pred": 0.31240460816247795,
+      "principal_share": 0.05354932847127816
+    },
+    {
+      "quarter": "Ç3",
+      "valid_part": "B",
+      "group": "Düşük",
+      "n": 17723,
+      "share": 0.4365808597117872,
+      "observed_default_rate": 0.06855498504767815,
+      "mean_pred": 0.06921936539684334,
+      "principal_share": 0.47100514743484495
+    },
+    {
+      "quarter": "Ç3",
+      "valid_part": "B",
+      "group": "Orta",
+      "n": 20236,
+      "share": 0.4984850351028452,
+      "observed_default_rate": 0.17226724649140146,
+      "mean_pred": 0.16604805393557548,
+      "principal_share": 0.4693530878233869
+    },
+    {
+      "quarter": "Ç3",
+      "valid_part": "B",
+      "group": "Yüksek",
+      "n": 2636,
+      "share": 0.06493410518536766,
+      "observed_default_rate": 0.3156297420333839,
+      "mean_pred": 0.3175876175445783,
+      "principal_share": 0.0596417647417681
+    },
+    {
+      "quarter": "Ç4",
+      "valid_part": "B",
+      "group": "Düşük",
+      "n": 20195,
+      "share": 0.40373850459816074,
+      "observed_default_rate": 0.07120574399603863,
+      "mean_pred": 0.07032545857183772,
+      "principal_share": 0.44318083286291093
+    },
+    {
+      "quarter": "Ç4",
+      "valid_part": "B",
+      "group": "Orta",
+      "n": 25713,
+      "share": 0.5140543782487005,
+      "observed_default_rate": 0.177031073775911,
+      "mean_pred": 0.16782935552269385,
+      "principal_share": 0.4799136569381184
+    },
+    {
+      "quarter": "Ç4",
+      "valid_part": "B",
+      "group": "Yüksek",
+      "n": 4112,
+      "share": 0.08220711715313875,
+      "observed_default_rate": 0.3105544747081712,
+      "mean_pred": 0.31917732280437555,
+      "principal_share": 0.07690551019897068
+    }
+  ],
+  "spread_across_quarters": {
+    "roc_auc": {
+      "min": 0.6740570674955071,
+      "max": 0.6824222342940506,
+      "range": 0.008365166798543489
+    },
+    "ks": {
+      "min": 0.25997907513896645,
+      "max": 0.26358823222374106,
+      "range": 0.0036091570847746057
+    },
+    "default_rate": {
+      "min": 0.12866114926336797,
+      "max": 0.14528188724510196,
+      "range": 0.016620737981733996
+    },
+    "calibration_gap": {
+      "min": -0.004376729192625328,
+      "max": 0.0029701736344893426,
+      "range": 0.007346902827114671
+    },
+    "share_Düşük": {
+      "min": 0.40373850459816074,
+      "max": 0.4398368257322299,
+      "range": 0.03609832113406913
+    },
+    "share_Orta": {
+      "min": 0.4984850351028452,
+      "max": 0.5140543782487005,
+      "range": 0.015569343145855286
+    },
+    "share_Yüksek": {
+      "min": 0.05564359922521571,
+      "max": 0.08220711715313875,
+      "range": 0.02656351792792304
+    },
+    "default_rate_Düşük": {
+      "min": 0.06712484152932542,
+      "max": 0.07120574399603863,
+      "range": 0.004080902466713207
+    },
+    "default_rate_Orta": {
+      "min": 0.16491187249141992,
+      "max": 0.177031073775911,
+      "range": 0.012119201284491093
+    },
+    "default_rate_Yüksek": {
+      "min": 0.28639240506329117,
+      "max": 0.3156297420333839,
+      "range": 0.02923733697009273
+    },
+    "roc_auc_ci_common": {
+      "low": 0.6752630982042515,
+      "high": 0.6817865421910565,
+      "all_intervals_overlap": true
+    }
+  },
+  "pooled_check_B": {
+    "checked": true,
+    "reference": "reports/tables/risk_groups.csv (valid_B)",
+    "max_abs_diff": {
+      "n": 0.0,
+      "share": 0.0,
+      "observed_default_rate": 0.0,
+      "mean_pred": 0.0
+    },
+    "tolerance": 1e-09,
+    "matches": true
+  },
+  "notes": [
+    "Hiçbir çeyrek tamamen dış veri değildir: Ç1–Ç2'de Platt kalibratörü uyduruldu ve erken durdurma yapıldı, Ç3–Ç4'te eşikler seçildi. Sonuçlar seçimlerin yapıldığı yılda zaman içi tutarlılığı gösterir.",
+    "h5_ratio_info yalnızca bilgi içindir; H5 kararı test kümesinde (T8.1) verilir.",
+    "Alt eşik kuralının (%7) çeyrek bazında denetimi T7.3'tedir; burada yalnızca oranlar raporlanır.",
+    "principal_share loan_amnt ile hesaplandı; T5.3 tablosu (risk_groups.csv) funded_amnt kullanır, bu sütun dışında Ç3+Ç4 birleşimi T5.3 ile birebir aynıdır (pooled_check_B)."
+  ],
+  "data": {
+    "test_set_opened": false,
+    "splits_read": [
+      "valid"
+    ]
+  },
+  "outputs": {
+    "quarters": "reports/tables/stability_quarters.csv",
+    "groups": "reports/tables/stability_groups.csv",
+    "figure": "reports/figures/stability_quarters.png"
+  },
+  "seconds": 74.0
+}
