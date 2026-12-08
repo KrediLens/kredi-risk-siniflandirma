@@ -18,6 +18,23 @@ Bu bir **iskelet**. Çalışan kısımlar:
 
 Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık verilirse aynısı kullanılır. Hatalar istek numarasıyla günlüğe yazılır.
 
+### Hata yanıtları
+
+Bütün hata yanıtları (422, 404, 405, 503, 500) aynı gövdeyle döner (`backend/app/errors.py`):
+
+```json
+{"detail": "Başvuru bulunamadı", "request_id": "3f2c…"}
+{"detail": [{"loc": ["body", "fico_range_low"], "msg": "Input should be less than or equal to 850", "type": "less_than_equal"}], "request_id": "3f2c…"}
+```
+
+- `detail`: metin ya da (422'de) alan hataları listesi. `loc` alanın yerini (`body`, `query`, `path`) ve adını verir.
+  Gönderilen değer (`input`) yanıtta geri yansıtılmaz.
+- `request_id`: `X-Request-ID` başlığıyla aynıdır. Günlükte aramak için: `docker compose logs api | grep <request_id>`.
+- `earliest_cr_line` başvuru tarihinden sonraysa hata da alan hatası olarak döner (`loc: ["body", "earliest_cr_line"]`),
+  böylece ön yüz iletiyi ilgili alanın altında gösterir.
+- Beklenmeyen hatalarda (500) iç ayrıntı yanıta yazılmaz, yalnızca `"Sunucu hatası"`; yığın izi günlüğe yazılır.
+- Günlük: 4xx WARNING, 5xx ERROR düzeyinde, `request_id=… path=… status=…` biçiminde.
+
 ### Henüz gerçek olmayanlar
 
 - **Model:** varsayılan `models/artifacts/lgbm_bureau20_platt.joblib` (dondurulmuş ana model, etiket `model-v1-frozen`); git'e girmez, Tunahan'dan alınır. Dosya yoksa **sahte (mock) model** çalışır ve yanıtta `is_mock_model: true` görünür. Sahte modelin sayıları anlamsızdır.
