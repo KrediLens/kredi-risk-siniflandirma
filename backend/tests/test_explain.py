@@ -92,7 +92,7 @@ def test_lightgbm_tree_shap_additive_and_grouped():
     assert total == pytest.approx(_logit(pipe.predict_proba(X)[0, 1]), abs=1e-4)
     # 30 sütun 13 değişken grubuna toplanır; one-hot sütunları ayrı görünmez
     assert {f["feature"] for f in out["factors"]} == ALL_GROUPS
-    assert 1 <= len(out["summary"]) <= 5
+    assert len(out["summary"]) == 3                      # H6: her başvuruda 3 Türkçe gerekçe
 
 
 def test_xgboost_tree_shap_additive():
@@ -218,3 +218,65 @@ def test_display_values_turkish_formatting():
     assert v["purpose"] == "borç birleştirme" and v["home_ownership"] == "kiracı"
     assert display_values(LoanApplication(**{**VALID, "emp_length": None}), date(2014, 6, 1))["emp_length"] == "bilinmiyor"
     assert display_values(LoanApplication(**{**VALID, "emp_length": 10}), date(2014, 6, 1))["emp_length"] == "10 yıl ve üzeri"
+
+
+# ---------------------------------------------------------------------------
+# Özet: H6 (3 Türkçe gerekçe), boş alanlar özete girmez
+# ---------------------------------------------------------------------------
+def _fixed_contrib(contribs: dict[str, float], base: float = -2.0):
+    """Sütun adları doğrudan grup adı olan sabit katkı fonksiyonu (feature_group bilinmeyen adı aynen döndürür)."""
+    def fn(X):
+        return list(contribs), np.array(list(contribs.values())), base
+    return fn
+
+
+def test_summary_skips_missing_fields_but_factors_keep_them():
+    contribs = {
+        "total_bc_limit": 2.0,            # büro alanı boş -> "bilinmiyor"
+        "revol_util": 1.8,                # boş -> "bilinmiyor"
+        "mths_since_last_delinq": -1.5,   # boş -> "kayıtlı gecikme yok" (bilinen değer)
+        "emp_length": 1.2,                # boş -> "bilinmiyor"
+        "fico": 0.9,
+        "dti": -0.5,
+        "purpose": 0.1,
+    }
+    app = LoanApplication(**{**VALID, "revol_util": None, "emp_length": None})
+    out = Explainer(_fixed_contrib(contribs), "tree_shap").explain(None, app, app.application_date)
+
+    assert [f["feature"] for f in out["factors"]] == list(contribs)      # hepsi, |katkı| sırasıyla
+    assert sum(f["contribution"] for f in out["factors"]) == pytest.approx(sum(contribs.values()))
+    assert len(out["summary"]) == 3
+    assert out["summary"][0].endswith("(kayıtlı gecikme yok) riski azaltıyor.")
+    assert out["summary"][1].startswith("FICO") and out["summary"][2].startswith("Borç/gelir")
+    assert not any("bilinmiyor" in s for s in out["summary"])
+
+
+def test_summary_skips_zero_contributions():
+    app = LoanApplication(**VALID)
+    out = Explainer(_fixed_contrib({"fico": 0.4, "dti": 0.0, "purpose": -0.2}), "tree_shap").explain(
+        None, app, app.application_date)
+    assert len(out["summary"]) == 2                                      # sıfır katkı gerekçe değildir
+
+
+def test_real_model_gives_three_known_reasons():
+    """Gerçek dondurulmuş model varsa (models/artifacts git'e girmez; CI'da atlanır): çeşitli başvurularda
+    özet tam 3 cümle, hiçbirinde boş alan yok, cümleler en büyük bilinen katkılardan."""
+    from backend.app.config import PROJECT_ROOT
+    path = PROJECT_ROOT / "models" / "artifacts" / "lgbm_bureau20_platt.joblib"
+    if not path.exists():
+        pytest.skip("gerçek model dosyası yok")
+    svc = ModelService.from_settings(Settings(database_url="sqlite://", model_path=path))
+    cases = [
+        VALID,
+        {**VALID, "emp_length": None, "revol_util": None},
+        {**VALID, "dti": 40, "purpose": "small_business", "fico_range_low": 665, "fico_range_high": 669},
+        {**VALID, "total_bc_limit": 25000, "bc_util": 95.0, "acc_open_past_24mths": 9, "mths_since_last_delinq": 6},
+    ]
+    for payload in cases:
+        app = LoanApplication(**payload)
+        _, _, exp = svc.predict(app, app.application_date)
+        assert exp["method"] == "tree_shap"
+        assert len(exp["summary"]) == 3, exp["summary"]
+        assert not any("bilinmiyor" in s for s in exp["summary"])
+        known = [f for f in exp["factors"] if f["value"] != "bilinmiyor" and f["contribution"] != 0][:3]
+        assert [s.split(" (")[0] for s in exp["summary"]] == [f["label"] for f in known]
