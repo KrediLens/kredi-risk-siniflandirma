@@ -167,7 +167,9 @@ Sayfanın adresi başvuru numarasını içerir (`/sonuc/61` gibi); bağlantı ba
 
 ![Sonucun gerekçesi](kilavuz/06_sonuc_gerekce.jpg)
 
-- **Sonucun gerekçesi** sonucu en çok etkileyen bilgileri, riski artırma ya da azaltma yönüyle sıralar.
+- **Sonucun gerekçesi** sonucu en çok etkileyen üç bilgiyi Türkçe cümleyle, riski artırma ya da azaltma yönüyle
+  sıralar. Boş bırakılan alanlar bu üç cümlede yer almaz; altındaki çubuklarda ve "Diğer etkenleri göster"
+  bölümünde bütün etkenler görünür.
 - **Etkenlerin yönü ve göreli büyüklüğü** çubukları etkenleri birbiriyle karşılaştırmak içindir: sağa uzanan çubuk
   riski artıran, sola uzanan riski azaltan etkendir. Çubuk uzunluğu yüzde ya da olasılık değildir.
 - **Girilen bilgiler** bölümü başvurunun kaydedilen değerlerini gösterir.

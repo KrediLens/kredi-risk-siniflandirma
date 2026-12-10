@@ -16,6 +16,14 @@ gerekçe için bu sütunların katkıları ham değişken gruplarına toplanır 
 T5.2 modeli (lgbm_bureau20) buna 20 kredi raporu alanını ekler. Her büro alanı kendi grubudur; ön işlemenin
 ürettiği eksiklik göstergesi (missingindicator_<alan>) aynı alanın grubuna toplanır. Böylece boş bırakılan
 bir alanın etkisi de o alanın satırında, değeri "bilinmiyor" olarak görünür.
+
+Özet (H6: her başvuruda 3 Türkçe gerekçe)
+-----------------------------------------
+`summary`, etkisi sıfır olmayan ve değeri başvuruda BİLİNEN gruplardan mutlak katkısı en büyük 3 tanesinin
+cümlesidir. Boş bırakılan alanlar ("bilinmiyor", tutar/gelirde "hesaplanamadı") özete girmez: model eksikliğin
+kendisinden de öğrenir, ama "X (bilinmiyor) riski azaltıyor" kullanıcıya başvurunun bir özelliği gibi okunur.
+"Kayıtlı gecikme yok" bilinen bir değerdir, özete girebilir. `factors` her zaman bütün grupları içerir; boş
+alanların katkısı orada görünür ve taban + katkılar toplamı modelin çıktısına eşit kalır.
 """
 from __future__ import annotations
 
@@ -31,7 +39,7 @@ from .schemas import BUREAU_FIELDS, LoanApplication
 
 log = logging.getLogger("kredilens.explain")
 
-TOP_K = 5  # özet metinde gösterilecek en etkili gerekçe sayısı
+TOP_K = 3  # özet metinde gösterilecek en etkili gerekçe sayısı (H6, Hafta 1 ölçütü: 3 Türkçe gerekçe)
 
 # ---------------------------------------------------------------------------
 # Ön işleme çıktı sütunu -> kullanıcıya gösterilen değişken grubu
@@ -103,7 +111,10 @@ BUREAU_PERCENT = {"bc_util", "percent_bc_gt_75"}
 BUREAU_MONTHS = {"mths_since_recent_bc", "mo_sin_old_il_acct", "mths_since_recent_inq", "mo_sin_old_rev_tl_op",
                  "mo_sin_rcnt_tl", "mths_since_last_delinq"}
 UNKNOWN_TEXT = "bilinmiyor"
+NOT_COMPUTED_TEXT = "hesaplanamadı"       # tutar/gelir: gelir 0 ise
 NO_DELINQ_TEXT = "kayıtlı gecikme yok"   # mths_since_last_delinq boşsa (veri kümesindeki anlamı)
+# Bu değerlerdeki gruplar özete (summary) girmez; factors listesinde kalır.
+MISSING_VALUE_TEXTS = frozenset({UNKNOWN_TEXT, NOT_COMPUTED_TEXT})
 
 HOME_TR = {"MORTGAGE": "ipotekli konut", "RENT": "kiracı", "OWN": "ev sahibi", "OTHER": "diğer"}
 PURPOSE_TR = {
@@ -152,7 +163,7 @@ def _bureau_value(field: str, v: float | int | None) -> str:
 def display_values(app: LoanApplication, application_date: date) -> dict[str, str]:
     """Her değişken grubu için kullanıcıya gösterilecek girdi değeri."""
     emp = app.emp_length
-    emp_txt = ("bilinmiyor" if emp is None else "1 yıldan az" if emp == 0
+    emp_txt = (UNKNOWN_TEXT if emp is None else "1 yıldan az" if emp == 0
                else "10 yıl ve üzeri" if emp >= 10 else f"{emp} yıl")
     age = _months_between(app.earliest_cr_line, application_date)
     ratio = app.loan_amnt / app.annual_inc if app.annual_inc > 0 else float("nan")
@@ -162,12 +173,12 @@ def display_values(app: LoanApplication, application_date: date) -> dict[str, st
         "dti": f"%{_tr_num(app.dti, 1)}",
         "open_acc": str(app.open_acc),
         "delinq_2yrs": str(app.delinq_2yrs),
-        "revol_util": "bilinmiyor" if app.revol_util is None else f"%{_tr_num(app.revol_util, 1)}",
+        "revol_util": UNKNOWN_TEXT if app.revol_util is None else f"%{_tr_num(app.revol_util, 1)}",
         "inq_last_6mths": str(app.inq_last_6mths),
         "fico": f"{app.fico_range_low}–{app.fico_range_high}",
         "credit_age": f"{age // 12} yıl {age % 12} ay",
         "emp_length": emp_txt,
-        "loan_to_income": "hesaplanamadı" if math.isnan(ratio) else _tr_num(ratio, 2),
+        "loan_to_income": NOT_COMPUTED_TEXT if math.isnan(ratio) else _tr_num(ratio, 2),
         "home_ownership": HOME_TR.get(app.home_ownership.value, app.home_ownership.value),
         "purpose": PURPOSE_TR.get(app.purpose.value, app.purpose.value),
         **{f: _bureau_value(f, getattr(app, f)) for f in BUREAU_FIELDS},
@@ -283,7 +294,8 @@ class Explainer:
             }
             for g, c in sorted(grouped.items(), key=lambda kv: abs(kv[1]), reverse=True)
         ]
-        top = [f for f in factors if f["contribution"] != 0][: self.top_k]
+        top = [f for f in factors
+               if f["contribution"] != 0 and f["value"] not in MISSING_VALUE_TEXTS][: self.top_k]
         return {
             "method": self.method,
             "unit": "log_odds",

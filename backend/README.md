@@ -97,7 +97,7 @@ Adlar ve sıra `src/data/leakage.py` içindeki `BUREAU_FEATURE_COLS` ile aynıd�
 - **Yöntem:** LightGBM ve XGBoost için modelin kendi TreeSHAP hesabı kullanılır (`pred_contrib`); bu, `shap.TreeExplainer` ile aynı sonucu verir ve ayrı bir paket gerektirmez. Lojistik regresyonda katkı, katsayı × değer olarak hesaplanır.
 - **Birim:** log-odds. `base_value` ile tüm katkıların toplamı, modelin ham log-odds çıktısına eşittir.
 - **Gruplama:** ön işlemenin ürettiği ~30 sütun (one-hot ve türetilmiş sütunlar), 13 anlaşılır değişken grubuna toplanır. Büro alanlı modelde her kredi raporu alanı kendi grubudur (toplam 33 grup); eksiklik göstergesi sütunları (`missingindicator_<alan>`) aynı alanın grubuna eklenir.
-- **`factors`:** tüm gruplar, etkisi büyükten küçüğe sıralı. **`summary`:** en etkili 5 gerekçenin Türkçe cümleleri.
+- **`factors`:** tüm gruplar, etkisi büyükten küçüğe sıralı. **`summary`:** en etkili **3** gerekçenin Türkçe cümleleri (H6 ölçütü: her başvuruda 3 Türkçe gerekçe). Özete yalnızca değeri başvuruda bilinen gruplar girer; boş bırakılan alanlar ("bilinmiyor") özette yer almaz ama `factors` listesinde katkılarıyla görünür. "Kayıtlı gecikme yok" bilinen bir değerdir, özete girebilir. Sıfır katkılı grup gerekçe sayılmaz.
 - **Kalibrasyon:** model dosyasına kalibratör eklenirse gerekçe, içteki ağaç modelinden hesaplanır. Kalibrasyon tekdüze olduğu için katkının yönü değişmez.
 - Sahte modelde `method: "mock_linear"` görünür. Model desteklenmiyorsa ya da gerekçe üretilemezse `explanation: null` döner, tahmin yine de yapılır.
 - Gerekçe `predictions.explanation` sütununa da kaydedilir.
