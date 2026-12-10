@@ -1,0 +1,491 @@
+{
+  "task": "T7.5 final şekil ve tabloları",
+  "source": "valid",
+  "set_label": "Doğrulama B (Tem–Ara 2014)",
+  "note": "Doğrulama provası: eşikler B'de seçildi, kâr sonuçları iyimser; test kümesi açılmadı.",
+  "created": "2026-12-10",
+  "git_commit": "d809bbb948368451763ee9b36bab94fd8265c15b",
+  "dpi": 150,
+  "test_set_opened": false,
+  "frozen": {
+    "manifest": "reports/freeze/freeze_manifest.json",
+    "manifest_sha256": "866c88daa81c7b1b4595a1ac8faab96e9816ee2bfc43ee3a5d6a44d8bde78a05",
+    "thresholds": {
+      "low": 0.1075,
+      "high": 0.2643
+    },
+    "lgd": 0.5211886749007657
+  },
+  "table_schemas": {
+    "t01_model_arms": [
+      "model",
+      "label",
+      "is_main",
+      "n",
+      "roc_auc",
+      "roc_auc_ci_low",
+      "roc_auc_ci_high",
+      "ks",
+      "ks_ci_low",
+      "ks_ci_high",
+      "brier",
+      "ece"
+    ],
+    "t02_calibration": [
+      "variant",
+      "deployed",
+      "n",
+      "positive_rate",
+      "mean_pred",
+      "roc_auc",
+      "brier",
+      "log_loss",
+      "ece"
+    ],
+    "t03_reliability": [
+      "bin",
+      "bin_low",
+      "bin_high",
+      "n",
+      "mean_pred",
+      "observed"
+    ],
+    "t04_grade_compare": [
+      "metric",
+      "model",
+      "grade",
+      "diff",
+      "ci_low",
+      "ci_high",
+      "share_diff_le_0",
+      "n_boot",
+      "reject_rate",
+      "delong_ci_low",
+      "delong_ci_high",
+      "delong_p_one_sided"
+    ],
+    "t05_grade_bootstrap": [
+      "reject_rate",
+      "roc_auc",
+      "ks",
+      "net_profit"
+    ],
+    "t06_risk_groups": [
+      "group",
+      "n",
+      "share",
+      "observed_default_rate",
+      "mean_pred",
+      "principal_share"
+    ],
+    "t07_quarters": [
+      "quarter",
+      "n",
+      "default_rate",
+      "mean_pred",
+      "roc_auc",
+      "roc_auc_ci_low",
+      "roc_auc_ci_high",
+      "ks",
+      "ece",
+      "share_Düşük",
+      "share_Orta",
+      "share_Yüksek",
+      "default_rate_Düşük",
+      "default_rate_Orta",
+      "default_rate_Yüksek",
+      "score_psi"
+    ],
+    "t08_profit_curve": [
+      "threshold",
+      "reject_rate",
+      "net_profit",
+      "net_profit_realized"
+    ],
+    "t09_monetary_policies": [
+      "policy",
+      "n",
+      "reject_rate",
+      "interest_income_per_1000",
+      "avoided_loss_assumed_per_1000",
+      "foregone_income_per_1000",
+      "net_profit_assumed_per_1000",
+      "net_profit_realized_per_1000",
+      "accepted_default_rate"
+    ],
+    "t10_monetary_diffs": [
+      "comparison",
+      "lgd_basis",
+      "diff_per_1000",
+      "ci_low",
+      "ci_high",
+      "share_le_0"
+    ],
+    "t11_threshold_sensitivity": [
+      "lgd",
+      "is_frozen_lgd",
+      "best_threshold",
+      "best_reject_rate",
+      "best_net_profit",
+      "frozen_threshold",
+      "frozen_net_profit",
+      "gap_best_minus_frozen",
+      "frozen_minus_accept_all",
+      "A_frozen_minus_accept_all"
+    ],
+    "t12_low_rule_quarters": [
+      "quarter",
+      "n",
+      "low_default_rate",
+      "low_default_rate_ci_low",
+      "low_default_rate_ci_high",
+      "max_rate",
+      "rule_met"
+    ],
+    "t13_psi_features": [
+      "feature",
+      "kind",
+      "ref_missing_share",
+      "cur_missing_share_2014",
+      "psi_2014",
+      "psi_quarter_max",
+      "psi_observed_2014",
+      "psi_observed_quarter_max"
+    ]
+  },
+  "outputs": [
+    {
+      "file": "reports/final/valid/tables/t01_model_arms.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/bureau_metrics.json",
+          "sha256": "e50d4957659f82e0fb93c0fdb3073264757920df2ca07eeef57a1f21b8747cf4"
+        },
+        {
+          "path": "reports/tables/bureau_comparison.csv",
+          "sha256": "76c7c6b3e3c6b9685fefc597de176f995ba9628e7e5faeda3c73a5f019514336"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t02_calibration.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/calibration_metrics.json",
+          "sha256": "4103a454b76c415279de5785e4c8a4de95ab4c589e890a62edd1d126fa27564d"
+        },
+        {
+          "path": "reports/tables/calibration_comparison.csv",
+          "sha256": "44cd06fc60420fd49087c864ef1f30eb416103f441e5460de72c386d94f9aa89"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t03_reliability.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/calibration_metrics.json",
+          "sha256": "4103a454b76c415279de5785e4c8a4de95ab4c589e890a62edd1d126fa27564d"
+        },
+        {
+          "path": "reports/tables/reliability_B.csv",
+          "sha256": "32b967cb77e14a0795512213a9c1d2ed8a286ec4b5b5a8274ebbf4db76a6b6b4"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t04_grade_compare.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/compare_metrics.json",
+          "sha256": "0b6c5823128c5d4b6c8e36a7f7b5cf005d4fa2174331fbacc4111ff4f7641a12"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t05_grade_bootstrap.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/tables/compare_bootstrap_B.csv",
+          "sha256": "4d76634ae218504a4be48839ec5f30e1e34a9307befb5f41028547f2374b0a76"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t06_risk_groups.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/tables/risk_groups.csv",
+          "sha256": "f2ba238744cf4fb7028ba8e034d6ae83dd3644e61e7227f69bcc0892f8d626e6"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t07_quarters.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/tables/stability_quarters.csv",
+          "sha256": "902dc40f9d9f8faca2e06ce5a26f273572aad07df9234ad0f371cd38c50163af"
+        },
+        {
+          "path": "reports/tables/psi_score.csv",
+          "sha256": "d531d2908cda43556bc3f7f252cee6a0226f56ed2beed740da54e586e3cf78c5"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t08_profit_curve.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/tables/profit_curve_B.csv",
+          "sha256": "160fc05e95d689b8c404fa88ee01ab467483b3f7ca9442f0680aa9e37c839e8a"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t09_monetary_policies.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/tables/monetary_policies.csv",
+          "sha256": "b006a9b9797b5011e64633ad71cd5be4843b4982baeed68aaec7191f0ea1ce0d"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t10_monetary_diffs.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/monetary_metrics.json",
+          "sha256": "75f5bec2a497821598e0ab92f0a10e0a60579ac997038bccbdbd589290ef0bd2"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t11_threshold_sensitivity.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/tables/threshold_sensitivity.csv",
+          "sha256": "ab1d2a271d98a2527f03dd8f3c864aec2524410a579f822cd2cedf591d05961e"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t12_low_rule_quarters.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/tables/low_rule_quarters.csv",
+          "sha256": "6e9d9fa31284ab94a29db662a66a3eed67c7a783766d71d5a4f0cc8107d8ee3d"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t13_psi_features.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/tables/psi_features.csv",
+          "sha256": "dfa047a1c950d6fb8e46022023af7ebd87731916db0c8f2624a70263cf7f2b59"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/tables/t00_hypotheses.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/bureau_metrics.json",
+          "sha256": "e50d4957659f82e0fb93c0fdb3073264757920df2ca07eeef57a1f21b8747cf4"
+        },
+        {
+          "path": "reports/tables/bureau_comparison.csv",
+          "sha256": "76c7c6b3e3c6b9685fefc597de176f995ba9628e7e5faeda3c73a5f019514336"
+        },
+        {
+          "path": "reports/calibration_metrics.json",
+          "sha256": "4103a454b76c415279de5785e4c8a4de95ab4c589e890a62edd1d126fa27564d"
+        },
+        {
+          "path": "reports/tables/calibration_comparison.csv",
+          "sha256": "44cd06fc60420fd49087c864ef1f30eb416103f441e5460de72c386d94f9aa89"
+        },
+        {
+          "path": "reports/compare_metrics.json",
+          "sha256": "0b6c5823128c5d4b6c8e36a7f7b5cf005d4fa2174331fbacc4111ff4f7641a12"
+        },
+        {
+          "path": "reports/tables/risk_groups.csv",
+          "sha256": "f2ba238744cf4fb7028ba8e034d6ae83dd3644e61e7227f69bcc0892f8d626e6"
+        },
+        {
+          "path": "reports/monetary_metrics.json",
+          "sha256": "75f5bec2a497821598e0ab92f0a10e0a60579ac997038bccbdbd589290ef0bd2"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/figures/fig01_model_arms.png",
+      "kind": "figure",
+      "tables": [
+        "t01_model_arms"
+      ],
+      "sources": [
+        {
+          "path": "reports/bureau_metrics.json",
+          "sha256": "e50d4957659f82e0fb93c0fdb3073264757920df2ca07eeef57a1f21b8747cf4"
+        },
+        {
+          "path": "reports/tables/bureau_comparison.csv",
+          "sha256": "76c7c6b3e3c6b9685fefc597de176f995ba9628e7e5faeda3c73a5f019514336"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/figures/fig02_reliability.png",
+      "kind": "figure",
+      "tables": [
+        "t03_reliability",
+        "t02_calibration"
+      ],
+      "sources": [
+        {
+          "path": "reports/calibration_metrics.json",
+          "sha256": "4103a454b76c415279de5785e4c8a4de95ab4c589e890a62edd1d126fa27564d"
+        },
+        {
+          "path": "reports/tables/reliability_B.csv",
+          "sha256": "32b967cb77e14a0795512213a9c1d2ed8a286ec4b5b5a8274ebbf4db76a6b6b4"
+        },
+        {
+          "path": "reports/tables/calibration_comparison.csv",
+          "sha256": "44cd06fc60420fd49087c864ef1f30eb416103f441e5460de72c386d94f9aa89"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/figures/fig03_grade_compare.png",
+      "kind": "figure",
+      "tables": [
+        "t05_grade_bootstrap",
+        "t04_grade_compare"
+      ],
+      "sources": [
+        {
+          "path": "reports/tables/compare_bootstrap_B.csv",
+          "sha256": "4d76634ae218504a4be48839ec5f30e1e34a9307befb5f41028547f2374b0a76"
+        },
+        {
+          "path": "reports/compare_metrics.json",
+          "sha256": "0b6c5823128c5d4b6c8e36a7f7b5cf005d4fa2174331fbacc4111ff4f7641a12"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/figures/fig04_risk_groups.png",
+      "kind": "figure",
+      "tables": [
+        "t06_risk_groups"
+      ],
+      "sources": [
+        {
+          "path": "reports/tables/risk_groups.csv",
+          "sha256": "f2ba238744cf4fb7028ba8e034d6ae83dd3644e61e7227f69bcc0892f8d626e6"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/figures/fig05_quarters.png",
+      "kind": "figure",
+      "tables": [
+        "t07_quarters"
+      ],
+      "sources": [
+        {
+          "path": "reports/tables/stability_quarters.csv",
+          "sha256": "902dc40f9d9f8faca2e06ce5a26f273572aad07df9234ad0f371cd38c50163af"
+        },
+        {
+          "path": "reports/tables/psi_score.csv",
+          "sha256": "d531d2908cda43556bc3f7f252cee6a0226f56ed2beed740da54e586e3cf78c5"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/figures/fig06_profit_curve.png",
+      "kind": "figure",
+      "tables": [
+        "t08_profit_curve"
+      ],
+      "sources": [
+        {
+          "path": "reports/tables/profit_curve_B.csv",
+          "sha256": "160fc05e95d689b8c404fa88ee01ab467483b3f7ca9442f0680aa9e37c839e8a"
+        },
+        {
+          "path": "reports/freeze/freeze_manifest.json",
+          "sha256": "866c88daa81c7b1b4595a1ac8faab96e9816ee2bfc43ee3a5d6a44d8bde78a05"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/figures/fig07_monetary.png",
+      "kind": "figure",
+      "tables": [
+        "t09_monetary_policies",
+        "t10_monetary_diffs"
+      ],
+      "sources": [
+        {
+          "path": "reports/tables/monetary_policies.csv",
+          "sha256": "b006a9b9797b5011e64633ad71cd5be4843b4982baeed68aaec7191f0ea1ce0d"
+        },
+        {
+          "path": "reports/monetary_metrics.json",
+          "sha256": "75f5bec2a497821598e0ab92f0a10e0a60579ac997038bccbdbd589290ef0bd2"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/figures/fig08_threshold_sensitivity.png",
+      "kind": "figure",
+      "tables": [
+        "t11_threshold_sensitivity"
+      ],
+      "sources": [
+        {
+          "path": "reports/tables/threshold_sensitivity.csv",
+          "sha256": "ab1d2a271d98a2527f03dd8f3c864aec2524410a579f822cd2cedf591d05961e"
+        },
+        {
+          "path": "reports/freeze/freeze_manifest.json",
+          "sha256": "866c88daa81c7b1b4595a1ac8faab96e9816ee2bfc43ee3a5d6a44d8bde78a05"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/valid/figures/fig09_psi_features.png",
+      "kind": "figure",
+      "tables": [
+        "t13_psi_features"
+      ],
+      "sources": [
+        {
+          "path": "reports/tables/psi_features.csv",
+          "sha256": "dfa047a1c950d6fb8e46022023af7ebd87731916db0c8f2624a70263cf7f2b59"
+        }
+      ]
+    }
+  ],
+  "skipped": []
+}
