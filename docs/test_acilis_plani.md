@@ -23,7 +23,7 @@ Kaynak: `reports/freeze/freeze_manifest.json` (SHA-256'sı model kartında ve `d
 | Protokol kodu | `src/evaluation/{metrics,profit,compare,monetary,grade_benchmark,freeze}.py`, `src/data/{leakage,prepare_data,eval_columns}.py`, `src/models/preprocessing.py` |
 | Veri | eğitim, doğrulama, kurum notu ve parasal değerlendirme dosyaları (özetleri manifestoda) |
 | Kilitli test dosyası | açılmadı; yalnızca boyut ve değişiklik zamanı manifestoda |
-| Önerilen git etiketi | `model-v1-frozen` (manifestoyu içeren commit'e) |
+| Git etiketi | `model-v1-frozen` (ilk dondurma, `2db9b10`); geçerli: `model-v1.1-frozen` (T8.2 yeniden dondurmasından sonra, `567ea6f`) |
 
 Dondurulmuş dosyalarda değişiklik gerekirse (ör. hata düzeltmesi) açılıştan **önce**
 `python -m src.evaluation.freeze --refreeze "<gerekçe>"` ile yeniden dondurulur; eski kayıt manifestoda kalır.
@@ -60,8 +60,8 @@ güncellendi. Bu güncelleme açılıştan **önce** yapıldığı için Bölüm
    geçerlidir: yalnızca çökmeye yol açan hata düzeltilir, yeniden dondurulur ve olay Bölüm 8'e yazılır.
 
 ## 3. Ön koşullar (hepsi sağlanmadan açılmaz)
-1. T6.2, Hafta 7 görevleri (T7.1–T7.5) ve T8.2 main'e birleşmiş; `model-v1-frozen` etiketi uzak depoda
-   (T8.2 yeniden dondurmasından sonraki commit'e).
+1. T6.2, Hafta 7 görevleri (T7.1–T7.5) ve T8.2 main'e birleşmiş; `model-v1.1-frozen` etiketi uzak depoda
+   (T8.2 yeniden dondurmasından sonraki commit'e; eski `model-v1-frozen` etiketi kayıt olarak kalır).
 2. `python -m src.evaluation.freeze --verify` → çıkış kodu 0 ("Dondurulmuş hâlle uyuşuyor").
 3. `python -m pytest tests` → tüm sınamalar geçiyor.
 4. Arka uç dondurulmuş modeli kullanıyor (`MODEL_PATH` = `lgbm_bureau20_platt.joblib`; Dila).
