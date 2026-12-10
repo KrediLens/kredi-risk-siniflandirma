@@ -64,7 +64,7 @@ def test_update_is_idempotent_and_keeps_model_fields(card_files, items):
     for k in ("model_version", "model_file", "model_sha256", "thresholds", "frozen"):
         assert card[k] == before[k]
     assert card["card_version"] == L.CARD_VERSION
-    assert [h["version"] for h in card["card_history"]] == [1, L.CARD_VERSION]
+    assert [h["version"] for h in card["card_history"]] == list(range(1, L.CARD_VERSION + 1))
     assert card["intended_use"] and card["out_of_scope"] and len(card["limitations"]) == len(REQUIRED)
     text = md.read_text(encoding="utf-8")
     assert text.count(L.MD_START) == 1 and text.count(L.MD_END) == 1
@@ -75,3 +75,26 @@ def test_update_is_idempotent_and_keeps_model_fields(card_files, items):
 def test_card_says_assessment_not_decision():
     joined = " ".join(L.INTENDED_USE + L.OUT_OF_SCOPE)
     assert "karar değil" in joined and "36 ay" in joined
+
+
+@pytest.mark.skipif(not (PROJECT_ROOT / L.TEST_RESULTS).exists(), reason="test kümesi açılmadı")
+def test_test_results_enter_card(card_files, items):
+    """Test açıldıysa: H3 sonucu ve Düşük grup oranı test dosyasından; kart 'açıldı' der."""
+    s = L.load_sources()
+    h3 = s["test"]["results"]["hypotheses"]["H3"]
+    by = {it["id"]: it for it in items}
+    assert L.num(h3["roc_auc"], 4) in by["discrimination"]["text"]
+    assert ("karşılanmadı" if not h3["met"] else "karşılandı") in by["discrimination"]["text"]
+    assert "henüz açılmadı" not in by["discrimination"]["text"]
+    low = s["test"]["groups"].set_index("group").loc["Düşük", "observed_default_rate"]
+    assert L.pct(low, 2) in by["low_rule"]["text"]
+    assert L.TEST_RESULTS in by["drift"]["sources"]
+    cp, md, _ = card_files
+    meta = L.test_meta(s)
+    L.update_card_json(cp, items, "2026-12-10", meta)
+    L.update_card_md(md, items, "2026-12-10", meta)
+    card = json.loads(cp.read_text(encoding="utf-8"))
+    assert card["test_set_opened"] is True and card["test_results"]["file"] == L.TEST_RESULTS
+    text = md.read_text(encoding="utf-8")
+    assert "| Test kümesi | Açıldı (" in text and "Açılmadı" not in text
+    assert text.count("| Kart sürümü |") == 1

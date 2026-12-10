@@ -1,6 +1,7 @@
 # KrediLens — Final raporu iskeleti (T8.3)
 
-> Hazırlayan: Tunahan ÖZDİL · 10 Aralık 2026 · Durum: **test kümesi kapalı**, sonuçlar yer tutucu
+> Hazırlayan: Tunahan ÖZDİL · 10 Aralık 2026 · Durum: test kümesi 10 Aralık 2026'da açıldı; doldurulmuş sonuçlar
+> `docs/final_rapor_sonuclar.md` (T9.4)
 >
 > Final raporu haftalık raporların art arda eklenmesiyle değil, baştan yazılan tek bir metin olarak kurulur.
 > Bu dosya bölümleri, sorumluları, şekil/tablo yerleşimini ve sonuç cümlelerinin kalıbını sabitler.
@@ -185,14 +186,12 @@ duyarlılığı (batıkların Yüksek gruba düşen payı) {{results.hypotheses.
 ### 5.9 Çeyrek bazında kararlılık  *(Şekil 5)*
 | Çeyrek | Kayıt | ROC-AUC | Batık oranı | Yüksek payı | Skor PSI (ref. 2014 Ç1) |
 |---|---|---|---|---|---|
-| Ç1 | {{t07_quarters[quarter=Ç1].n|int}} | {{t07_quarters[quarter=Ç1].roc_auc|4}} | {{t07_quarters[quarter=Ç1].default_rate|%1}} | {{t07_quarters[quarter=Ç1].share_Yüksek|%1}} | *(T9.3)* |
+| Ç1 | {{t07_quarters[quarter=Ç1].n|int}} | {{t07_quarters[quarter=Ç1].roc_auc|4}} | {{t07_quarters[quarter=Ç1].default_rate|%1}} | {{t07_quarters[quarter=Ç1].share_Yüksek|%1}} | {{t07_quarters[quarter=Ç1].score_psi|4}} |
 | Ç2 | {{t07_quarters[quarter=Ç2].n|int}} | {{t07_quarters[quarter=Ç2].roc_auc|4}} | {{t07_quarters[quarter=Ç2].default_rate|%1}} | {{t07_quarters[quarter=Ç2].share_Yüksek|%1}} | {{t07_quarters[quarter=Ç2].score_psi|4}} |
 | Ç3 | {{t07_quarters[quarter=Ç3].n|int}} | {{t07_quarters[quarter=Ç3].roc_auc|4}} | {{t07_quarters[quarter=Ç3].default_rate|%1}} | {{t07_quarters[quarter=Ç3].share_Yüksek|%1}} | {{t07_quarters[quarter=Ç3].score_psi|4}} |
 | Ç4 | {{t07_quarters[quarter=Ç4].n|int}} | {{t07_quarters[quarter=Ç4].roc_auc|4}} | {{t07_quarters[quarter=Ç4].default_rate|%1}} | {{t07_quarters[quarter=Ç4].share_Yüksek|%1}} | {{t07_quarters[quarter=Ç4].score_psi|4}} |
 
-Not: provada Ç1 referans çeyreğinin kendisidir (PSI tanımsız). Testte Ç1'in PSI'ı da hesaplanır; T9.3'te bu hücreye
-`t07_quarters` tablosunun Ç1 satırındaki `score_psi` alanı yer tutucu olarak eklenir (provada çözülmediği için şimdi
-yazılmadı).
+Not: provada Ç1 referans çeyreğin kendisi olduğu için PSI'ı tanımsızdır; bu hücre yalnızca test çıktısında dolar (T9.3).
 
 ### 5.10 H6 ve H7  *(Dila, Furkan — bu iskeletin yer tutucu düzeni dışında; kendi ölçüm dosyalarından)*
 

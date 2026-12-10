@@ -1,0 +1,181 @@
+{
+  "task": "T8.2 son değerlendirme — TEST AÇILIŞI (T9.1)",
+  "mode": "test",
+  "evaluation_set": "Test 2015",
+  "quarters_set": "Test 2015 çeyrekleri",
+  "run_at": "2026-12-10T15:53:58+03:00",
+  "model": {
+    "version": "lgbm_bureau20_platt",
+    "sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c"
+  },
+  "h2_arms_frozen": true,
+  "frozen": {
+    "thresholds": {
+      "low": 0.1075,
+      "high": 0.2643
+    },
+    "lgd": {
+      "frozen": 0.5211886749007657,
+      "recomputed": 0.5211886749007657,
+      "tolerance": 1e-09
+    },
+    "manifest_sha256": "66c24bbaf22e31789e992f5d2b208ea3993f015aab500438e06816447f696644"
+  },
+  "freeze_verify": {
+    "matches": true,
+    "problems": []
+  },
+  "data_checks": {
+    "n": 283026,
+    "n_expected": 283026,
+    "all_year": true,
+    "duplicate_ids": 0,
+    "id_overlap_train_valid": 0,
+    "monetary_test_file": "data\\benchmark\\monetary_test.parquet"
+  },
+  "protocol": {
+    "n_boot": 1000,
+    "random_state": 42,
+    "alpha": 0.05,
+    "h3_target": 0.7,
+    "h5_required": 3.0
+  },
+  "test_set_opened": true,
+  "seconds": 912.1,
+  "hypotheses": {
+    "H2": {
+      "arms": [
+        {
+          "model": "lr",
+          "label": "Lojistik regresyon (13 girdi)",
+          "roc_auc": 0.6531216309676531,
+          "roc_auc_ci_low": 0.6503670965164784,
+          "roc_auc_ci_high": 0.6560051471737024
+        },
+        {
+          "model": "lgbm_unweighted",
+          "label": "LightGBM (13 girdi)",
+          "roc_auc": 0.6575458227298225,
+          "roc_auc_ci_low": 0.6547418431040394,
+          "roc_auc_ci_high": 0.660312265054236
+        },
+        {
+          "model": "main",
+          "label": "LightGBM + 20 büro alanı",
+          "roc_auc": 0.6841914990903323,
+          "roc_auc_ci_low": 0.6815656341272243,
+          "roc_auc_ci_high": 0.6868852188147748
+        }
+      ],
+      "note": "Kolların girdi sayıları farklı (13 / 13 / 33)."
+    },
+    "H3": {
+      "roc_auc": 0.6841914990903323,
+      "ci": [
+        0.6815656341272243,
+        0.6868852188147748
+      ],
+      "target": 0.7,
+      "met": false
+    },
+    "H4": {
+      "decision": {
+        "roc_auc_ci_low_gt_0": true,
+        "net_profit_ci_low_gt_0": true,
+        "delong_one_sided_lt_alpha": true,
+        "bootstrap_and_delong_agree": true,
+        "h4_supported": true
+      },
+      "supported": true,
+      "delong": {
+        "auc_1": 0.6841914990903323,
+        "auc_2": 0.6675305338550637,
+        "diff": 0.01666096523526861,
+        "se": 0.0012247527960648514,
+        "z": 13.603533128318249,
+        "p_two_sided": 3.8154689489591635e-42,
+        "p_one_sided_greater": 1.9077344744795817e-42,
+        "ci_low": 0.014260493865016773,
+        "ci_high": 0.019061436605520447,
+        "alpha": 0.05
+      },
+      "reject_rate": 0.07426172860443916
+    },
+    "H5": {
+      "ratio": 4.378613486804019,
+      "ci": [
+        4.260348390390512,
+        4.5052214221328954
+      ],
+      "required": 3.0,
+      "met": true
+    },
+    "H8": {
+      "model_minus_accept_all_assumed_per_1000": 2.737311581654758,
+      "model_minus_grade_assumed_per_1000": 2.329807652325634,
+      "bootstrap": {
+        "model_minus_accept_all_assumed": {
+          "ci_low": 2.3159255758664923,
+          "ci_high": 3.1136787911916053,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_accept_all_realized": {
+          "ci_low": 3.325023571414255,
+          "ci_high": 4.205000895954824,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_grade_assumed": {
+          "ci_low": 1.9410558547236512,
+          "ci_high": 2.6823990071045736,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_grade_realized": {
+          "ci_low": 1.416674360654047,
+          "ci_high": 2.2805864501329567,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      }
+    },
+    "calibration": {
+      "ece": 0.013942452305010247,
+      "mean_pred_minus_observed": -0.013587738347817374
+    },
+    "reported_metrics": {
+      "ks": 0.2656539209398092,
+      "ks_ci": [
+        0.26141062487750183,
+        0.270648531486507
+      ],
+      "brier": 0.12005364018776986,
+      "ece": 0.013942452305010247,
+      "high_recall": 0.16346245134339693,
+      "high_recall_ci": [
+        0.16009452175024325,
+        0.16677873729463144
+      ],
+      "note": "Yüksek grup duyarlılığı = batıkların p ≥ yüksek eşik olan payı; karara girmez."
+    }
+  },
+  "n_eval": 283026,
+  "n_quarters": 283026,
+  "tables": [
+    "t01_model_arms.csv",
+    "t02_calibration.csv",
+    "t03_reliability.csv",
+    "t04_grade_compare.csv",
+    "t05_grade_bootstrap.csv",
+    "t06_risk_groups.csv",
+    "t07_quarters.csv",
+    "t08_profit_curve.csv",
+    "t09_monetary_policies.csv",
+    "t10_monetary_diffs.csv"
+  ]
+}
