@@ -7,6 +7,7 @@ tutucu olarak durur:
     {{t10_monetary_diffs[comparison=model_minus_grade,lgd_basis=assumed].diff_per_1000|+2}}  birden çok anahtar
     {{t02_calibration.ece|4}}                       tek satırlı tablo
     {{results.hypotheses.H3.met|karar}}             sonuç JSON'unda nokta yolu (liste için sayı: ci.0)
+    {{prova:t01_model_arms[model=main].roc_auc|4}}  her zaman doğrulama provasından (test ile karşılaştırma için)
 
 Kaynak klasör: test kipinde `reports/test/` (`test_results.json`), prova için `reports/final_test_dryrun/`
 (`dryrun_results.json`); ikisi aynı sütun ve anahtarlarla yazılır (T8.2 sözleşmesi).
@@ -143,6 +144,21 @@ class Resolver:
         return tab.loc[mask, col].iloc[0]
 
 
+class Sources:
+    """Ana kaynak (test ya da prova) + `prova:` önekli ifadeler için her zaman doğrulama provası."""
+
+    PREFIX = "prova:"
+
+    def __init__(self, main: Resolver, prova: Resolver | None = None):
+        self.main = main
+        self.prova = prova or Resolver(*SOURCES["dryrun"])
+
+    def value(self, expr: str):
+        if expr.startswith(self.PREFIX):
+            return self.prova.value(expr[len(self.PREFIX):])
+        return self.main.value(expr)
+
+
 def find(text: str) -> list[tuple[str, str | None]]:
     return [(m.group(1), m.group(2)) for m in PATTERN.finditer(text)]
 
@@ -175,7 +191,7 @@ def main() -> int:
     ap.add_argument("--source", choices=sorted(SOURCES), default="dryrun")
     a = ap.parse_args()
     folder, name = SOURCES[a.source]
-    res = Resolver(folder, name)
+    res = Sources(Resolver(folder, name))
     if a.check:
         problems = check(a.check, res)
         n = sum(len(find(p.read_text(encoding="utf-8"))) for p in a.check)

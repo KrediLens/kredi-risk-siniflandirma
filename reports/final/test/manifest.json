@@ -1,0 +1,373 @@
+{
+  "task": "T7.5 final şekil ve tabloları",
+  "source": "test",
+  "set_label": "Test 2015",
+  "note": "Test kümesi (2015) sonuçları; dondurulmuş model, eşikler ve protokol.",
+  "created": "2026-12-10",
+  "git_commit": "b272f756d1c4da9b9bf13ff1860a0bf7239ff227",
+  "dpi": 150,
+  "test_set_opened": false,
+  "frozen": {
+    "manifest": "reports/freeze/freeze_manifest.json",
+    "manifest_sha256": "0ea09139c58cc42f602fe143a047ac6477ea4f3adc67f974889080fe48c5480c",
+    "thresholds": {
+      "low": 0.1075,
+      "high": 0.2643
+    },
+    "lgd": 0.5211886749007657
+  },
+  "table_schemas": {
+    "t01_model_arms": [
+      "model",
+      "label",
+      "is_main",
+      "n",
+      "roc_auc",
+      "roc_auc_ci_low",
+      "roc_auc_ci_high",
+      "ks",
+      "ks_ci_low",
+      "ks_ci_high",
+      "brier",
+      "ece"
+    ],
+    "t02_calibration": [
+      "variant",
+      "deployed",
+      "n",
+      "positive_rate",
+      "mean_pred",
+      "roc_auc",
+      "brier",
+      "log_loss",
+      "ece"
+    ],
+    "t03_reliability": [
+      "bin",
+      "bin_low",
+      "bin_high",
+      "n",
+      "mean_pred",
+      "observed"
+    ],
+    "t04_grade_compare": [
+      "metric",
+      "model",
+      "grade",
+      "diff",
+      "ci_low",
+      "ci_high",
+      "share_diff_le_0",
+      "n_boot",
+      "reject_rate",
+      "delong_ci_low",
+      "delong_ci_high",
+      "delong_p_one_sided"
+    ],
+    "t05_grade_bootstrap": [
+      "reject_rate",
+      "roc_auc",
+      "ks",
+      "net_profit"
+    ],
+    "t06_risk_groups": [
+      "group",
+      "n",
+      "share",
+      "observed_default_rate",
+      "mean_pred",
+      "principal_share"
+    ],
+    "t07_quarters": [
+      "quarter",
+      "n",
+      "default_rate",
+      "mean_pred",
+      "roc_auc",
+      "roc_auc_ci_low",
+      "roc_auc_ci_high",
+      "ks",
+      "ece",
+      "share_Düşük",
+      "share_Orta",
+      "share_Yüksek",
+      "default_rate_Düşük",
+      "default_rate_Orta",
+      "default_rate_Yüksek",
+      "score_psi"
+    ],
+    "t08_profit_curve": [
+      "threshold",
+      "reject_rate",
+      "net_profit",
+      "net_profit_realized"
+    ],
+    "t09_monetary_policies": [
+      "policy",
+      "n",
+      "reject_rate",
+      "interest_income_per_1000",
+      "avoided_loss_assumed_per_1000",
+      "foregone_income_per_1000",
+      "net_profit_assumed_per_1000",
+      "net_profit_realized_per_1000",
+      "accepted_default_rate"
+    ],
+    "t10_monetary_diffs": [
+      "comparison",
+      "lgd_basis",
+      "diff_per_1000",
+      "ci_low",
+      "ci_high",
+      "share_le_0"
+    ]
+  },
+  "outputs": [
+    {
+      "file": "reports/final/test/tables/t01_model_arms.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/test/t01_model_arms.csv",
+          "sha256": "6dff3049411ea5c26abe8dbdb767cb7b85ea1522124d2b3026b7d843be082bf8"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/tables/t02_calibration.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/test/t02_calibration.csv",
+          "sha256": "3338e4e962a785f6f3f046fa00a99966c68da7d3f17753c1e07bb114dc3bbb98"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/tables/t03_reliability.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/test/t03_reliability.csv",
+          "sha256": "7682d3116f88ffe1fce37c2c7ad5ed61856d068d1381abd3e6f752cd490fbd95"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/tables/t04_grade_compare.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/test/t04_grade_compare.csv",
+          "sha256": "cc8be33b5c4707516514883e2bbad85883021ed389bbb5ec914e5a7de5fe90c6"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/tables/t05_grade_bootstrap.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/test/t05_grade_bootstrap.csv",
+          "sha256": "1d7820606d0c8a67e91085dc35b2ba885e267b6a9e0e8490bbf24328e713078a"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/tables/t06_risk_groups.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/test/t06_risk_groups.csv",
+          "sha256": "d94bb8c896c70f0525a00ececcb9de38952c70eeec330aeaa20d1a581c106f73"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/tables/t07_quarters.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/test/t07_quarters.csv",
+          "sha256": "fde2a163a64fd5993abd855d5d70e847ce954b4e752d143f4838f7b89b8d132c"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/tables/t08_profit_curve.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/test/t08_profit_curve.csv",
+          "sha256": "62896d18e08b7f393ed7fc424494517213f8d802918b8d6870b98b1bd0f22051"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/tables/t09_monetary_policies.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/test/t09_monetary_policies.csv",
+          "sha256": "04f68294284c6896e79b699575fae3795cd3932259c8a7037ceade47f708b9ca"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/tables/t10_monetary_diffs.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/test/t10_monetary_diffs.csv",
+          "sha256": "4fe3fdcceb1d99badbe0c6ad6d79ab75160bafd6dce536c582c28a141696427a"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/tables/t00_hypotheses.csv",
+      "kind": "table",
+      "sources": [
+        {
+          "path": "reports/test/t01_model_arms.csv",
+          "sha256": "6dff3049411ea5c26abe8dbdb767cb7b85ea1522124d2b3026b7d843be082bf8"
+        },
+        {
+          "path": "reports/test/t02_calibration.csv",
+          "sha256": "3338e4e962a785f6f3f046fa00a99966c68da7d3f17753c1e07bb114dc3bbb98"
+        },
+        {
+          "path": "reports/test/t04_grade_compare.csv",
+          "sha256": "cc8be33b5c4707516514883e2bbad85883021ed389bbb5ec914e5a7de5fe90c6"
+        },
+        {
+          "path": "reports/test/t06_risk_groups.csv",
+          "sha256": "d94bb8c896c70f0525a00ececcb9de38952c70eeec330aeaa20d1a581c106f73"
+        },
+        {
+          "path": "reports/test/t10_monetary_diffs.csv",
+          "sha256": "4fe3fdcceb1d99badbe0c6ad6d79ab75160bafd6dce536c582c28a141696427a"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/figures/fig01_model_arms.png",
+      "kind": "figure",
+      "tables": [
+        "t01_model_arms"
+      ],
+      "sources": [
+        {
+          "path": "reports/test/t01_model_arms.csv",
+          "sha256": "6dff3049411ea5c26abe8dbdb767cb7b85ea1522124d2b3026b7d843be082bf8"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/figures/fig02_reliability.png",
+      "kind": "figure",
+      "tables": [
+        "t03_reliability",
+        "t02_calibration"
+      ],
+      "sources": [
+        {
+          "path": "reports/test/t03_reliability.csv",
+          "sha256": "7682d3116f88ffe1fce37c2c7ad5ed61856d068d1381abd3e6f752cd490fbd95"
+        },
+        {
+          "path": "reports/test/t02_calibration.csv",
+          "sha256": "3338e4e962a785f6f3f046fa00a99966c68da7d3f17753c1e07bb114dc3bbb98"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/figures/fig03_grade_compare.png",
+      "kind": "figure",
+      "tables": [
+        "t05_grade_bootstrap",
+        "t04_grade_compare"
+      ],
+      "sources": [
+        {
+          "path": "reports/test/t05_grade_bootstrap.csv",
+          "sha256": "1d7820606d0c8a67e91085dc35b2ba885e267b6a9e0e8490bbf24328e713078a"
+        },
+        {
+          "path": "reports/test/t04_grade_compare.csv",
+          "sha256": "cc8be33b5c4707516514883e2bbad85883021ed389bbb5ec914e5a7de5fe90c6"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/figures/fig04_risk_groups.png",
+      "kind": "figure",
+      "tables": [
+        "t06_risk_groups"
+      ],
+      "sources": [
+        {
+          "path": "reports/test/t06_risk_groups.csv",
+          "sha256": "d94bb8c896c70f0525a00ececcb9de38952c70eeec330aeaa20d1a581c106f73"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/figures/fig05_quarters.png",
+      "kind": "figure",
+      "tables": [
+        "t07_quarters"
+      ],
+      "sources": [
+        {
+          "path": "reports/test/t07_quarters.csv",
+          "sha256": "fde2a163a64fd5993abd855d5d70e847ce954b4e752d143f4838f7b89b8d132c"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/figures/fig06_profit_curve.png",
+      "kind": "figure",
+      "tables": [
+        "t08_profit_curve"
+      ],
+      "sources": [
+        {
+          "path": "reports/test/t08_profit_curve.csv",
+          "sha256": "62896d18e08b7f393ed7fc424494517213f8d802918b8d6870b98b1bd0f22051"
+        },
+        {
+          "path": "reports/freeze/freeze_manifest.json",
+          "sha256": "0ea09139c58cc42f602fe143a047ac6477ea4f3adc67f974889080fe48c5480c"
+        }
+      ]
+    },
+    {
+      "file": "reports/final/test/figures/fig07_monetary.png",
+      "kind": "figure",
+      "tables": [
+        "t09_monetary_policies",
+        "t10_monetary_diffs"
+      ],
+      "sources": [
+        {
+          "path": "reports/test/t09_monetary_policies.csv",
+          "sha256": "04f68294284c6896e79b699575fae3795cd3932259c8a7037ceade47f708b9ca"
+        },
+        {
+          "path": "reports/test/t10_monetary_diffs.csv",
+          "sha256": "4fe3fdcceb1d99badbe0c6ad6d79ab75160bafd6dce536c582c28a141696427a"
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "figure": "fig08_threshold_sensitivity",
+      "reason": "yalnızca doğrulama (test karşılığı yok)"
+    },
+    {
+      "figure": "fig09_psi_features",
+      "reason": "yalnızca doğrulama (test karşılığı yok)"
+    }
+  ]
+}

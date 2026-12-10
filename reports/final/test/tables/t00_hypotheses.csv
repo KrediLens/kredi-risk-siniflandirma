@@ -1,0 +1,8 @@
+hypothesis,measure,value,ci_low,ci_high,target,met,set,note
+H3,Ana model ROC-AUC,0.6841914990903323,0.6815656341272243,0.6868852188147748,>= 0.7,False,Test 2015,"Test kümesi (2015) sonuçları; dondurulmuş model, eşikler ve protokol."
+H4,Model − kurum notu ROC-AUC (aynı red oranı),0.01666096523526861,0.014366671479438032,0.01918391498126584,"ROC-AUC ve net kâr farkı alt ucu > 0 ve DeLong p < 0,05",True,Test 2015,"Test kümesi (2015) sonuçları; dondurulmuş model, eşikler ve protokol."
+H4,Model − kurum notu net kâr ($ / 1.000 $),2.3298076523256483,1.9410558547236376,2.6823990071045603,alt uç > 0,True,Test 2015,"Test kümesi (2015) sonuçları; dondurulmuş model, eşikler ve protokol."
+H5,Yüksek / Düşük batık oranı,4.378613486804019,,,>= 3.0,True,Test 2015,"Test kümesi (2015) sonuçları; dondurulmuş model, eşikler ve protokol."
+H8,"Model − tümünü kabul net kâr ($ / 1.000 $, varsayılan LGD)",2.737311581654758,2.3159255758664923,3.1136787911916053,raporlanır,,Test 2015,"Test kümesi (2015) sonuçları; dondurulmuş model, eşikler ve protokol."
+Kalibrasyon,ECE (dağıtılan kalibratör),0.013942452305010247,,,raporlanır,,Test 2015,"Test kümesi (2015) sonuçları; dondurulmuş model, eşikler ve protokol."
+Kalibrasyon,Ortalama tahmin − gözlenen oran,-0.013587738347817374,,,raporlanır,,Test 2015,"Test kümesi (2015) sonuçları; dondurulmuş model, eşikler ve protokol."

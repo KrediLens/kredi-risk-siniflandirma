@@ -121,4 +121,13 @@ güncellendi. Bu güncelleme açılıştan **önce** yapıldığı için Bölüm
 - **Furkan:** test sonuçlarının ön yüzdeki model sayfasına yansıtılması (ölçüt dosyası biçimi değişirse).
 
 ## 8. Sapmalar
-*(Açılıştan sonra doldurulur. Yoksa "Sapma yok" yazılır.)*
+Açılış 10 Aralık 2026'da yapıldı: `python -m src.evaluation.final_test --open-test --confirm "TEST KÜMESİNİ AÇ"`,
+tek çalıştırma, 15:38–15:53 (912 sn), çıkış kodu 0. Çalışan kod `b272f75`; dondurulmuş hâl `model-v1.1-frozen`
+(`567ea6f`) ile aynı; `freeze --verify` açılıştan önce ve sonra uyuştu (`reports/test/verify_log.txt`,
+`reports/test/run_log.txt`). Okuma sonrası veri denetimleri geçti (283.026 kayıt, hepsi 2015, yinelenen ve
+eğitim/doğrulamayla ortak `id` yok).
+
+**Sapma yok.** Model, eşikler, kalibratör, kayıp oranı ve karar kuralları değişmedi; çıktılar düzenlenmedi,
+ikinci çalıştırma yapılmadı. Yalnızca kayıt notu: açılış anında `feature/tunahan-acilis-etiket` dalı (ön koşul 1'deki
+etiket adının belgelere yazılması, `b272f75`) henüz main'e birleşmemişti; etiketin kendisi uzak depoda vardı ve
+çalışan kod bu dalın ucuydu. Sonuç sayılarını etkilemez.

@@ -28,7 +28,11 @@ from src.models.preprocessing import PROJECT_ROOT
 REPORTS = PROJECT_ROOT / "reports"
 MODEL_CARD_MD = PROJECT_ROOT / "docs" / "model_karti.md"
 MD_START, MD_END = "<!-- T8.2 başlangıç -->", "<!-- T8.2 bitiş -->"
-CARD_VERSION = 2
+CARD_VERSION = 3
+# Test açıldıktan sonra (T9) eklenen kaynaklar: yoksa kart test öncesi hâliyle üretilir
+TEST_RESULTS = "reports/test/test_results.json"
+TEST_GROUPS = "reports/test/t06_risk_groups.csv"
+TEST_QUARTERS = "reports/test/t07_quarters.csv"
 # Kalibrasyon farkı "pratikte önemli" sayılırken kullanılan büyüklük (puan); yalnızca metinde öne çıkarma için
 CAL_GAP_NOTE = 0.01
 
@@ -88,6 +92,9 @@ def load_sources(root: Path = PROJECT_ROOT) -> dict:
         if not p.exists():
             raise FileNotFoundError(f"Kaynak dosya yok: {rel}")
         out[k] = json.loads(p.read_text(encoding="utf-8")) if p.suffix == ".json" else pd.read_csv(p)
+    if (root / TEST_RESULTS).exists():
+        out["test"] = {"results": json.loads((root / TEST_RESULTS).read_text(encoding="utf-8")),
+                       "groups": pd.read_csv(root / TEST_GROUPS), "quarters": pd.read_csv(root / TEST_QUARTERS)}
     return out
 
 
@@ -123,26 +130,35 @@ def _sub(df: pd.DataFrame, name: str) -> pd.Series:
 def limitations(s: dict) -> list[dict]:
     items = []
 
+    T = s.get("test")
+    SRC = {**SOURCES, "test": TEST_RESULTS, "test_groups": TEST_GROUPS, "test_quarters": TEST_QUARTERS}
+
     def add(key: str, title: str, text: str, srcs: list[str]):
-        items.append({"id": key, "title": title, "text": text, "sources": [SOURCES[k] for k in srcs]})
+        items.append({"id": key, "title": title, "text": text, "sources": [SRC[k] for k in srcs]})
 
     # 1. Veri kapsamı ve seçilim
     c = s["eda"]["prep_summary_counts"]
     add("data_scope", "Veri kapsamı ve seçilim yanlılığı",
         f"Model yalnızca Lending Club'ın onayladığı, 36 ay vadeli ve sonucu kesinleşmiş (Fully Paid / Charged Off) "
-        f"kredilerden öğrendi: ham dosyadaki {thousands(c['raw'])} kaydın {thousands(c['term_36'])}'i 36 ay, "
-        f"{thousands(c['year_2007_2015'])}'i 2007–2015, {thousands(c['final_status'])}'i kesinleşmiş. Eğitim "
+        f"kredilerden öğrendi (ham dosyada {thousands(c['raw'])} kayıt; 36 ay vadeli {thousands(c['term_36'])}; "
+        f"2007–2015 {thousands(c['year_2007_2015'])}; sonucu kesinleşmiş {thousands(c['final_status'])}). Eğitim "
         f"{thousands(c['n_train'])} kayıt (2007–2013), doğrulama {thousands(c['n_valid'])} kayıt (2014). Reddedilen "
         f"başvurular veride yok; tahminler başvuran kitlenin tamamına genellenemez. Veri yalnızca ABD'dendir.",
         ["eda"])
 
     # 2. Ayırt etme gücü ve H3
     r = s["bureau"]["valid_B_bootstrap_ci"]["lgbm_bureau20"]["roc_auc"]
+    if T is None:
+        test_txt, test_src = ("Test kümesi henüz açılmadı; test sonucu ne çıkarsa olduğu gibi raporlanacak.", [])
+    else:
+        h3 = T["results"]["hypotheses"]["H3"]
+        test_txt = (f"2015 test kümesinde ROC-AUC {num(h3['roc_auc'], 4)} {ci(h3['ci'][0], h3['ci'][1], nd=4)}: "
+                    f"H3 hedefi {'karşılandı' if h3['met'] else 'karşılanmadı'}.")
+        test_src = ["test"]
     add("discrimination", "Ayırt etme gücü sınırlı",
         f"Doğrulama B'de (Tem–Ara 2014) ana modelin ROC-AUC'si {num(r['value'], 4)} "
-        f"{ci(r['ci_low'], r['ci_high'], nd=4)}; dönem hedefi 0,70'in (H3) altında. Test kümesi henüz açılmadı; "
-        f"test sonucu ne çıkarsa olduğu gibi raporlanacak.",
-        ["bureau"])
+        f"{ci(r['ci_low'], r['ci_high'], nd=4)}; dönem hedefi 0,70 (H3). " + test_txt,
+        ["bureau", *test_src])
 
     # 3. Alt gruplar (T8.1)
     sg = s["subgroup"]
@@ -188,9 +204,19 @@ def limitations(s: dict) -> list[dict]:
         f"{n_warn} büro alanının eksiklik oranı eğitimde {pct(miss['ref_missing_share'].min(), 0)}–"
         f"{pct(miss['ref_missing_share'].max(), 0)} iken 2014'te en çok {pct(miss['cur_missing_share_2014'].max(), 1)}; "
         f"bu alanlarda PSI eksiklik kaymasından 0,10'u aşıyor (eksikler dışarıda bırakılınca en yüksek çeyrek PSI'ı "
-        f"{obs_max['feature']} {num(obs_max['psi_observed_quarter_max'], 3)}). 2015 test kümesinde daha büyük "
-        f"kayma beklenmelidir; kullanımda skor ve değişken PSI'ı izlenmeli, model düzenli yeniden eğitilmelidir.",
+        f"{obs_max['feature']} {num(obs_max['psi_observed_quarter_max'], 3)}). "
+        + ("2015 test kümesinde daha büyük kayma beklenmelidir; " if T is None else "")
+        + "Kullanımda skor ve değişken PSI'ı izlenmeli, model düzenli yeniden eğitilmelidir.",
         ["quarters", "psi_score", "psi_features"])
+    if T is not None:
+        cal = T["results"]["hypotheses"]["calibration"]
+        tq = T["quarters"]
+        items[-1]["text"] += (
+            f" 2015 testinde ortalama tahmin − gözlenen batık oranı {pts(cal['mean_pred_minus_observed'], 2)} "
+            f"(çeyreklerde {pts(tq['calibration_gap'].min())} ile {pts(tq['calibration_gap'].max())} arası), ECE "
+            f"{num(cal['ece'], 4)}; skor PSI'ı en çok {num(tq['score_psi'].max(), 4)}. Skor dağılımı kaymadı, temel "
+            f"batık oranı yükseldi: olasılıklar 2015'te ortalamada düşük kaldı.")
+        items[-1]["sources"] += [TEST_RESULTS, TEST_QUARTERS]
 
     # 5. Kayıp oranı varsayımı (T7.3, T6.2)
     ts = s["sensitivity"].set_index("lgd")
@@ -226,6 +252,14 @@ def limitations(s: dict) -> list[dict]:
         f"{num(lr['low_threshold_if_selected_here'].min(), 4)}–{num(lr['low_threshold_if_selected_here'].max(), 4)} "
         f"olurdu.",
         ["low_rule"])
+    if T is not None:
+        g = T["groups"].set_index("group")
+        tq = T["quarters"]
+        items[-1]["text"] += (
+            f" 2015 testinde Düşük grubun batık oranı {pct(g.loc['Düşük', 'observed_default_rate'], 2)}; çeyreklerde "
+            f"{pct(tq['default_rate_Düşük'].min(), 2)}–{pct(tq['default_rate_Düşük'].max(), 2)}: kural testte "
+            f"{'sağlandı' if g.loc['Düşük', 'observed_default_rate'] < lr['max_rate'].iloc[0] else 'sağlanmadı'}.")
+        items[-1]["sources"] += [TEST_GROUPS, TEST_QUARTERS]
 
     # 7. Adalet
     add("fairness", "Korunan gruplar için adalet ölçümü yapılamadı",
@@ -252,7 +286,9 @@ def limitations(s: dict) -> list[dict]:
     add("optimism", "Doğrulama sonuçları dış veri değil",
         "Doğrulama 2014'ün A yarısı (Oca–Haz) erken durdurma ve kalibratör uydurma, B yarısı (Tem–Ara) eşik seçimi "
         "için kullanıldı; bu nedenle doğrulamadaki kalibrasyon ve kâr sonuçları iyimserdir. Tamamen dış veri "
-        "yalnızca kilitli 2015 test kümesidir. H2 kollarının (LR ve LightGBM 13 girdi, ana model 33 girdi) farkı "
+        + ("yalnızca kilitli 2015 test kümesidir. " if T is None else
+           "yalnızca 2015 test kümesidir (tek seferde açıldı; sonuçlar `reports/test/`). ")
+        + "H2 kollarının (LR ve LightGBM 13 girdi, ana model 33 girdi) farkı "
         "girdi sayısını da içerir.",
         ["calibration", "bureau"])
     return items
@@ -261,18 +297,33 @@ def limitations(s: dict) -> list[dict]:
 # ---------------------------------------------------------------------------
 # Yazma
 # ---------------------------------------------------------------------------
-def update_card_json(card_path: Path, items: list[dict], today: str) -> dict:
+def test_meta(s: dict) -> dict | None:
+    """Test açıldıysa karta yazılacak kısa bilgi (sonuçların kendisi `reports/test/` altında kalır)."""
+    if s.get("test") is None:
+        return None
+    r = s["test"]["results"]
+    return {"file": TEST_RESULTS, "run_at": r["run_at"], "n": r["n_eval"],
+            "report": "docs/final_rapor_sonuclar.md"}
+
+
+def update_card_json(card_path: Path, items: list[dict], today: str, test: dict | None = None) -> dict:
     card = json.loads(card_path.read_text(encoding="utf-8"))
     hist = [h for h in card.get("card_history", []) if h.get("version") != CARD_VERSION]
     if not hist:
         hist = [{"version": 1, "note": "T4.3–T6.2: model, kalibrasyon, eşikler, dondurma"}]
+    if not any(h.get("version") == 2 for h in hist) and CARD_VERSION > 2:
+        hist.append({"version": 2, "date": "2026-12-10",
+                     "note": "T8.2: amaçlanan kullanım, kullanım dışı durumlar ve sınırlılıklar; model dosyası değişmedi"})
     hist.append({"version": CARD_VERSION, "date": today,
-                 "note": "T8.2: amaçlanan kullanım, kullanım dışı durumlar ve sınırlılıklar; model dosyası değişmedi"})
+                 "note": "T9: 2015 test sonuçları sınırlılıklara eklendi; model dosyası, eşikler ve kalibratör değişmedi"})
     card["card_version"] = CARD_VERSION
     card["card_history"] = hist
     card["intended_use"] = INTENDED_USE
     card["out_of_scope"] = OUT_OF_SCOPE
     card["limitations"] = items
+    if test is not None:
+        card["test_set_opened"] = True
+        card["test_results"] = test
     card_path.write_text(json.dumps(card, indent=2, ensure_ascii=False), encoding="utf-8")
     return card
 
@@ -301,14 +352,20 @@ def render_md(items: list[dict], today: str) -> str:
 """
 
 
-def update_card_md(md_path: Path, items: list[dict], today: str) -> None:
+def update_card_md(md_path: Path, items: list[dict], today: str, test: dict | None = None) -> None:
     text = md_path.read_text(encoding="utf-8")
     # Bölüm 2'deki eskimiş cümle (eşikler T5.3'te belirlendi)
     text = text.replace(
         "Düşük / Orta / Yüksek risk grupları T5.3'te belirlenecek eşiklerle\nbu olasılıktan türetilecektir.",
         "Düşük / Orta / Yüksek risk grupları T5.3'te seçilen eşiklerle\nbu olasılıktan türetilir (Bölüm 8). "
         "Çıktı bir risk değerlendirmesidir, karar değildir; kullanım sınırları Bölüm 10'dadır.")
-    row = f"| Kart sürümü | {CARD_VERSION} (T8.2: amaçlanan kullanım ve sınırlılıklar, Bölüm 10) |"
+    if test is not None:
+        text = re.sub(r"^\| Test kümesi \|.*$",
+                      lambda _: f"| Test kümesi | Açıldı ({test['run_at'][:10]}, tek çalıştırma, {thousands(test['n'])} "
+                                f"kayıt); sonuçlar `reports/test/`, yorum `{test['report']}` |",
+                      text, count=1, flags=re.M)
+    note = "T8.2: amaçlanan kullanım ve sınırlılıklar" + ("; T9: test sonuçları eklendi" if test else "")
+    row = f"| Kart sürümü | {CARD_VERSION} ({note}, Bölüm 10) |"
     text = re.sub(r"^\| Kart sürümü \|.*\n", "", text, flags=re.M)
     text = re.sub(r"^(\| Test kümesi \|.*)$", lambda m: m.group(1) + "\n" + row, text, count=1, flags=re.M)
     section = render_md(items, today)
@@ -325,9 +382,11 @@ def main() -> None:
     ap.add_argument("--md", type=Path, default=MODEL_CARD_MD)
     a = ap.parse_args()
     today = date.today().isoformat()
-    items = limitations(load_sources())
-    update_card_json(a.card, items, today)
-    update_card_md(a.md, items, today)
+    s = load_sources()
+    items = limitations(s)
+    test = test_meta(s)
+    update_card_json(a.card, items, today, test)
+    update_card_md(a.md, items, today, test)
     print(f"Kart sürümü {CARD_VERSION}: {len(items)} sınırlılık, {len(INTENDED_USE)} kullanım, "
           f"{len(OUT_OF_SCOPE)} kullanım dışı madde yazıldı.")
 

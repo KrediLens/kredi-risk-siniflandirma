@@ -11,7 +11,12 @@ from src.reporting import make_figures as MF
 from src.reporting import placeholders as P
 
 DOCS = [PROJECT_ROOT / "docs" / "final_rapor_iskelet.md", PROJECT_ROOT / "docs" / "final_rapor_yontem_taslak.md"]
+KALIP = PROJECT_ROOT / "docs" / "final_rapor_sonuclar_kalip.md"
+RENDERED = PROJECT_ROOT / "docs" / "final_rapor_sonuclar.md"
 DRY_DIR, DRY_NAME = P.SOURCES["dryrun"]
+TEST_DIR, TEST_NAME = P.SOURCES["test"]
+# Provada tanımsız tek değer: skor PSI'ının referansı Ç1 olduğu için doğrulamada Ç1 PSI'ı yoktur (T9.3'te eklendi)
+DRY_UNDEFINED = "t07_quarters[quarter=Ç1].score_psi"
 
 
 # ---------------------------------------------------------------------------
@@ -80,18 +85,37 @@ def test_render_fills_and_refuses_partial(folder):
 needs_dry = pytest.mark.skipif(not (DRY_DIR / DRY_NAME).exists(), reason="kuru çalıştırma çıktısı yok")
 
 
+needs_test = pytest.mark.skipif(not (TEST_DIR / TEST_NAME).exists(), reason="test kümesi açılmadı")
+
+
 @needs_dry
 def test_every_placeholder_resolves_in_dryrun():
-    assert P.check(DOCS, P.Resolver(DRY_DIR, DRY_NAME)) == []
+    problems = P.check(DOCS, P.Sources(P.Resolver(DRY_DIR, DRY_NAME)))
+    assert all(DRY_UNDEFINED in p for p in problems), problems
     assert len(P.find(DOCS[0].read_text(encoding="utf-8"))) >= 90
+
+
+@needs_dry
+@needs_test
+def test_every_placeholder_resolves_in_test():
+    assert P.check([*DOCS, KALIP], P.Sources(P.Resolver(TEST_DIR, TEST_NAME))) == []
+
+
+@needs_dry
+@needs_test
+def test_rendered_results_match_template():
+    # docs/final_rapor_sonuclar.md elle düzenlenmez: kalıbın test çıktısıyla doldurulmuş hâliyle birebir aynı
+    res = P.Sources(P.Resolver(TEST_DIR, TEST_NAME))
+    assert RENDERED.read_text(encoding="utf-8") == P.render(KALIP.read_text(encoding="utf-8"), res)
 
 
 def test_placeholder_tables_exist_in_test_mode():
     # Kullanılan her tablo, final_test.py'nin test kipinde yazdığı tablolardan biri olmalı
     test_tables = {n for n, t in MF.TABLES.items() if not t["valid_only"]}
-    for doc in DOCS:
+    for doc in [*DOCS, KALIP]:
         for expr, spec in P.find(doc.read_text(encoding="utf-8")):
             assert P.valid_spec(spec), (doc.name, expr, spec)
+            expr = expr.removeprefix(P.Sources.PREFIX)
             if not expr.startswith("results."):
                 m = P.ROW_EXPR.match(expr)
                 assert m, expr
@@ -105,5 +129,14 @@ def test_results_template_has_no_hand_written_results():
     part = text.split("## 3. Sonuçlar bölümünün kalıbı", 1)[1].split("## 4. Şekil ve tablo listesi", 1)[0]
     bare = P.PATTERN.sub("", part)
     allowed = {"0,70", "0,05"}                      # hedef ve anlamlılık düzeyi (önceden yazılmış kurallar)
+    found = set(re.findall(r"\d+,\d+", bare)) - allowed
+    assert not found, found
+
+
+def test_results_kalip_has_no_hand_written_results():
+    # Sonuçlar ve tartışma kalıbında da (açıklama başlığı dışında) elle yazılmış ondalıklı sayı olmamalı
+    text = re.sub(r"<!--.*?-->", "", KALIP.read_text(encoding="utf-8"), flags=re.S)
+    bare = P.PATTERN.sub("", text)
+    allowed = {"0,70", "0,05", "0,10"}              # H3 hedefi, anlamlılık düzeyi, PSI uyarı sınırı (önceden yazılmış)
     found = set(re.findall(r"\d+,\d+", bare)) - allowed
     assert not found, found
