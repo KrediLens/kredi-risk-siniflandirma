@@ -8,7 +8,8 @@ Uç noktalar:
     GET  /stats/summary   portföy özeti (risk grubu dağılımı, günlük sayılar)
     GET  /models/metrics  model ölçütleri (Tunahan'ın ölçüt dosyasından; varsayılan reports/bureau_metrics.json)
     POST /predict         başvuruyu alır, temerrüt olasılığı + risk grubu + Türkçe gerekçe döndürür ve kaydeder
-                          (?save=false: kaydetmeden yalnızca hesaplar)
+                          (?save=false: kaydetmeden yalnızca hesaplar); eğitim aralığı dışındaki girdiler
+                          input_warnings listesinde döner (istek reddedilmez)
     GET  /applications        kayıtlı başvurular, en yeniden eskiye (limit, offset)
     GET  /applications/{id}   tek başvurunun girdileri ve son tahmini
 """
@@ -29,6 +30,7 @@ from .config import Settings, get_settings
 from .db import Application, Prediction, init_db, make_engine, make_session_factory
 from .errors import error_response, field_error, install_error_handlers
 from .history import get_application, list_applications
+from .input_warnings import InputRanges
 from .metrics import MetricsStore, MetricsUnavailable
 from .model_service import ModelService
 from .schemas import (ApplicationDetail, ApplicationList, HealthResponse, LoanApplication, ModelMetricsResponse,
@@ -50,6 +52,7 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
         app.state.session_factory = make_session_factory(engine)
         app.state.model = model_service or ModelService.from_settings(settings)
         app.state.metrics = MetricsStore(settings.metrics_path)
+        app.state.input_ranges = InputRanges.load(settings.input_ranges_path)
         yield
         engine.dispose()
 
@@ -107,6 +110,13 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
 
         prob, group, explanation = model.predict(payload, app_date)
 
+        ranges: InputRanges | None = request.app.state.input_ranges
+        warnings = ranges.check(payload, app_date) if ranges is not None else []
+        if warnings:
+            log.info("request_id=%s girdi uyarısı: %s", request.state.request_id,
+                     ",".join(f"{w['field']}:{w['kind']}" for w in warnings))
+        warn_fields = {"input_warnings": warnings, "input_warnings_checked": ranges is not None}
+
         if not save:
             # Kayıtsız kip: simülatörün denemeleri başvuru geçmişine ve portföy özetine girmez.
             log.info("request_id=%s kayıtsız tahmin p=%.4f grup=%s model=%s",
@@ -123,6 +133,7 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
                 thresholds_provisional=model.thresholds.provisional,
                 explanation=explanation,
                 created_at=datetime.now(timezone.utc),
+                **warn_fields,
             )
 
         application = Application(
@@ -158,6 +169,7 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
             thresholds_provisional=model.thresholds.provisional,
             explanation=explanation,
             created_at=pred.created_at,
+            **warn_fields,
         )
 
     @app.get("/applications", response_model=ApplicationList)
@@ -170,7 +182,7 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
 
     @app.get("/applications/{application_id}", response_model=ApplicationDetail)
     def applications_detail(application_id: int, request: Request, db: Session = Depends(get_db)):
-        detail = get_application(db, application_id, request.app.state.model)
+        detail = get_application(db, application_id, request.app.state.model, request.app.state.input_ranges)
         if detail is None:
             raise HTTPException(status_code=404, detail="Başvuru bulunamadı")
         return detail

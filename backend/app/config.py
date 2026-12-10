@@ -48,6 +48,12 @@ class Settings:
             os.getenv("METRICS_PATH", str(PROJECT_ROOT / "reports" / "bureau_metrics.json"))
         )
     )
+    # Girdi uyarı aralıkları (Tunahan'ın T7.4 tablosu; imaja reports/ ile girer). Yoksa uyarılar kapalı.
+    input_ranges_path: Path = field(
+        default_factory=lambda: Path(
+            os.getenv("INPUT_RANGES_PATH", str(PROJECT_ROOT / "reports" / "input_ranges.json"))
+        )
+    )
     low_threshold: float = field(default_factory=lambda: _env_float("RISK_LOW_THRESHOLD", PROVISIONAL_LOW_THRESHOLD))
     high_threshold: float = field(default_factory=lambda: _env_float("RISK_HIGH_THRESHOLD", PROVISIONAL_HIGH_THRESHOLD))
     allow_mock_model: bool = field(default_factory=lambda: os.getenv("ALLOW_MOCK_MODEL", "1") == "1")
