@@ -39,7 +39,7 @@ Bütün hata yanıtları (422, 404, 405, 503, 500) aynı gövdeyle döner (`back
 
 - **Model:** varsayılan `models/artifacts/lgbm_bureau20_platt.joblib` (dondurulmuş ana model, etiket `model-v1-frozen`); git'e girmez, Tunahan'dan alınır. Dosya yoksa **sahte (mock) model** çalışır ve yanıtta `is_mock_model: true` görünür. Sahte modelin sayıları anlamsızdır.
 - **Eşikler:** `model_card.json` içinde `{"thresholds": {"low": ..., "high": ...}}` varsa eşikler oradan okunur; yoksa geçici eşikler kullanılır ve yanıtta `thresholds_provisional: true` görünür. Karttaki eşikler kalibre edilmiş belirli bir model için seçildiğinden, gerçek model yüklendiğinde dosyanın SHA-256'sı kartın `model_sha256` alanıyla karşılaştırılır. **Eşleşmezse** (ör. `MODEL_PATH` başka bir modeli gösteriyorsa) karttaki eşikler kullanılmaz, geçici eşiklere düşülür ve günlüğe hata yazılır.
-- **Girdi sınırları:** şimdilik yalnızca anlamsız değerler (negatif gelir, 300–850 dışındaki FICO vb.) reddediliyor. T7.4 tablosu (`reports/input_ranges.json`) gelince veriden öğrenilen sınırlar eklenecek.
+- **Girdi sınırları:** yalnızca anlamsız değerler (negatif gelir, 300–850 dışındaki FICO vb.) **422** ile reddedilir. Veriden öğrenilen aralıklar isteği reddetmez, uyarı olarak döner (aşağıda "Girdi uyarıları").
 - `/models/metrics` sayıları kendisi hesaplamaz; dosyadakini değiştirmeden sunar. Dosya güncellenince yeniden başlatmaya gerek kalmadan yeni hali okunur. Dosyada `test_set_opened: true` görülürse (T8.1) sunulmaz (503); test sonuçları ayrı bir akışla sunulacak.
 - `/stats/summary` içindeki risk grupları, tahmin anındaki eşiklerle kaydedilir. Eşikler değişince (geçici eşiklerden kalibre eşiklere geçince) eski kayıtlar `model_version` ya da tarih süzgeciyle ayrılabilir.
 
@@ -76,6 +76,34 @@ Adlar ve sıra `src/data/leakage.py` içindeki `BUREAU_FEATURE_COLS` ile aynıd�
 - Sınamalar: `backend/tests/test_bureau_fields.py`. Gerçek model dosyası depoda olmadığı için 33 sütunlu hat
   sentetik veriyle kurulur; gerçek `lgbm_bureau20_platt.joblib` ve PostgreSQL üzerinde sütun ekleme ayrıca
   denenmelidir.
+
+### Girdi uyarıları
+
+Kaynak: Tunahan'ın T7.4 tablosu `reports/input_ranges.json` (`INPUT_RANGES_PATH` ile değiştirilebilir; `reports/`
+API imajına girdiği için Docker'da ek ayar gerekmez). Arka uç tablodaki sayıları değiştirmez
+(`backend/app/input_warnings.py`).
+
+- **Kural (tablonun kendi tanımı):** değer `warn_below`'dan küçük ya da `warn_above`'dan büyükse uyarı. Uyarı
+  aralığı eğitim kümesinin %0,1–%99,9 dilimleridir. **İstek reddedilmez**, tahmin ve gerekçe normal üretilir.
+- **Boş alan uyarı değildir.** Kategorik alanlarda eğitimde görülmemiş ya da modelde seyrek sayılan seviye uyarıdır
+  (`home_ownership` OTHER, `purpose` renewable_energy).
+- **Türetilmiş alanlar** girdiden hesaplanıp denetlenir: `credit_age_months` (`earliest_cr_line` ile başvuru tarihi
+  arasındaki ay; modeldeki hesapla aynı), `fico_mean`, `loan_to_income`.
+- **Yanıt:** `POST /predict` (kayıtlı ve kayıtsız kip) ve `GET /applications/{id}` içinde `input_warnings` listesi
+  ve `input_warnings_checked`. Uyarılar kayıtla saklanmaz; geçmiş ekranında kayıtlı girdiler şu anki tabloyla
+  yeniden denetlenir. Tablo yoksa ya da bozuksa API çalışmaya devam eder, `input_warnings_checked: false` döner.
+
+  ```json
+  "input_warnings": [{"field": "dti", "label": "Borç/gelir oranı", "group": "base", "kind": "above",
+    "value": 40.0, "unit": "%", "warn_below": 0.0, "warn_above": 34.8,
+    "message": "Borç/gelir oranı (%40) eğitim verisindeki olağan aralığın üstünde (%0 – %34,8). Tahmin üretildi; bu değer için daha az güvenilir olabilir."}],
+  "input_warnings_checked": true
+  ```
+- **Katı sınırların gözden geçirilmesi:** 33 alanın hepsinde 422 sınırları eğitimde görülen en küçük ve en büyük
+  değeri kapsıyor, uyarı aralığı da katı sınırların içinde kalıyor; sınırlarda değişiklik gerekmedi. Eğitimde
+  görülen her kategorik seviye API'de kabul ediliyor. Bu koşullar sınanıyor: `backend/tests/test_input_warnings.py`.
+- Doğrulama kümesinde (2014) kayıtların %5,3'ü en az bir uyarı alıyor; ana kaynak `dti` (2014'te 35'in üstüne izin
+  verilmiş). Kaynak: `reports/input_ranges.json` (`any_warning_share.api_33`).
 
 ## Gerekçe (SHAP)
 

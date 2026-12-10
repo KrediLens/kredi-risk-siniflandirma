@@ -12,6 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .db import Application, Prediction
+from .input_warnings import InputRanges
 from .model_service import ModelService
 from .schemas import (ApplicationDetail, ApplicationList, ApplicationListItem, Explanation, PredictionBrief,
                       StoredApplication, StoredPrediction)
@@ -82,16 +83,21 @@ def _explanation(raw: dict | None) -> Explanation | None:
         return None
 
 
-def get_application(db: Session, application_id: int, model: ModelService) -> ApplicationDetail | None:
+def get_application(db: Session, application_id: int, model: ModelService,
+                    input_ranges: InputRanges | None = None) -> ApplicationDetail | None:
+    """Uyarılar kayıtla birlikte saklanmaz; kayıtlı girdiler şu anki aralık tablosuyla yeniden denetlenir."""
     a = db.get(Application, application_id)
     if a is None:
         return None
     p = _latest_predictions(db, [a.id]).get(a.id)
+    stored = StoredApplication.model_validate(a, from_attributes=True)
     return ApplicationDetail(
         id=a.id,
         created_at=_utc(a.created_at),
         request_id=a.request_id,
-        application=StoredApplication.model_validate(a, from_attributes=True),
+        application=stored,
+        input_warnings=input_ranges.check(stored, stored.application_date) if input_ranges is not None else [],
+        input_warnings_checked=input_ranges is not None,
         prediction=None if p is None else StoredPrediction(
             prediction_id=p.id,
             probability_default=p.probability_default,

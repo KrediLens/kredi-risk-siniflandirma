@@ -8,8 +8,9 @@ Kredi raporu (büro) alanlarının 20'si de isteğe bağlıdır (T5.2, reports/f
 boş bırakılan alan modele eksik değer olarak gider (eğitim medyanı + eksiklik göstergesi). Bu alanları hiç
 göndermeyen eski istemciler değişmeden çalışır.
 
-Not: Buradaki sınırlar yalnızca "fiziksel olarak anlamsız" değerleri eler (ör. negatif gelir).
-Veriden öğrenilen makul/uyarı aralıkları T7.4'te (reports/input_ranges.json) gelince eklenecek.
+Not: Buradaki sınırlar yalnızca "fiziksel olarak anlamsız" değerleri eler (ör. negatif gelir) ve 422 döndürür.
+Hepsi eğitim verisinde görülen en büyük değerin üstündedir (reports/input_ranges.json "max"; testli).
+Veriden öğrenilen uyarı aralıkları (T7.4) isteği reddetmez; input_warnings.py yanıta uyarı listesi ekler.
 """
 from __future__ import annotations
 
@@ -134,6 +135,20 @@ class Explanation(BaseModel):
     summary: list[str] = Field(..., description="En etkili gerekçelerin Türkçe cümleleri")
 
 
+class InputWarning(BaseModel):
+    """Eğitim verisinin olağan aralığı dışındaki girdi (T7.4, reports/input_ranges.json). İstek reddedilmez."""
+
+    field: str = Field(..., description="Alan adı (türetilmiş alanlar: credit_age_months, fico_mean, loan_to_income)")
+    label: str = Field(..., description="Türkçe alan adı")
+    group: Optional[str] = Field(None, description="base, bureau ya da derived")
+    kind: Literal["below", "above", "rare_category"]
+    value: float | str = Field(..., description="Denetlenen değer (türetilmiş alanlarda hesaplanan değer)")
+    unit: Optional[str] = None
+    warn_below: Optional[float] = Field(None, description="Uyarı aralığının alt ucu (sayısal alanlar)")
+    warn_above: Optional[float] = Field(None, description="Uyarı aralığının üst ucu (sayısal alanlar)")
+    message: str = Field(..., description="Kullanıcıya gösterilecek Türkçe cümle")
+
+
 class PredictionResponse(BaseModel):
     prediction_id: Optional[int] = Field(..., description="Kayıtlı tahminin numarası; kayıt yazılmadıysa boş")
     application_id: Optional[int] = Field(None, description="Kayıtlı başvurunun numarası; kayıt yazılmadıysa boş")
@@ -145,6 +160,10 @@ class PredictionResponse(BaseModel):
     thresholds: dict[str, float]
     thresholds_provisional: bool
     explanation: Optional[Explanation] = Field(None, description="Gerekçe; üretilemezse boş")
+    input_warnings: list[InputWarning] = Field(
+        default_factory=list, description="Eğitim aralığı dışındaki girdiler (boş = uyarı yok)")
+    input_warnings_checked: bool = Field(
+        False, description="Girdi aralığı tablosu yüklü mü; false ise uyarı denetimi yapılmadı")
     created_at: datetime
 
 
@@ -218,6 +237,9 @@ class ApplicationDetail(BaseModel):
     request_id: Optional[str] = None
     application: StoredApplication
     prediction: Optional[StoredPrediction] = Field(None, description="Başvurunun son tahmini")
+    input_warnings: list[InputWarning] = Field(
+        default_factory=list, description="Kayıtlı girdilerin şu anki aralık tablosuna göre uyarıları")
+    input_warnings_checked: bool = False
 
 
 class HealthResponse(BaseModel):
