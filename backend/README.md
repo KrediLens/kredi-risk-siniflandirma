@@ -17,6 +17,7 @@ Bu bir **iskelet**. Çalışan kısımlar:
 | `GET /applications/{id}` | Tek başvurunun girdileri ve son tahmini (olasılık, risk grubu, eşikler, gerekçe). Yoksa **404** |
 
 Her yanıtta `X-Request-ID` başlığı bulunur. İstek gönderirken bu başlık verilirse aynısı kullanılır. Hatalar istek numarasıyla günlüğe yazılır.
+`X-Process-Time-Ms` başlığı isteğin sunucuda geçen süresini milisaniye olarak verir (ağ payı hariç).
 
 ### Hata yanıtları
 
@@ -158,6 +159,21 @@ docker compose exec api python -m backend.db.seed_demo   # Compose yığınında
 - Tohum kayıtlarının `request_id` değeri `tohum-` ile başlar; `--replace` ve `--clear` yalnızca bunları siler.
 - Betik yeniden çalıştırılırsa kayıt eklemez (çift kayıt olmaz).
 - Tahminler betiğin çalıştığı andaki modelle üretilir; model değişince `--replace` ile yenileyin.
+
+## Yük testi (H7)
+
+H7 ölçütü: tahmin 1 saniyenin altında döner. Ölçüm gerçek modelle, PostgreSQL'li Docker ortamında yapılır.
+Ayrı bir Compose projesi kullanıldığı için demo veritabanı kirlenmez:
+
+```bash
+API_PORT=8001 WEB_PORT=3001 ALLOW_MOCK_MODEL=0 docker compose -p kredilens-yuk up -d --build --wait db api
+PYTHONPATH=. python scripts/load_test.py --base-url http://127.0.0.1:8001
+docker compose -p kredilens-yuk down -v
+```
+
+Başvurular `seed_demo.generate` ile üretilir. Betik sahte modelle ölçüm yapmaz. Sonuçlar
+`reports/load_test/h7_results.json` ve `h7_summary.md` dosyalarına yazılır. Karar tek kullanıcının kayıtlı
+tahminlerinin uçtan uca p95 süresine göre verilir. Eş zamanlı düzeyler kapasiteyi gösterir.
 
 ## Sınamalar
 

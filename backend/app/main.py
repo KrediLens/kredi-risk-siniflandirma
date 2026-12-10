@@ -16,6 +16,7 @@ Uç noktalar:
 from __future__ import annotations
 
 import logging
+import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
@@ -62,12 +63,16 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
     async def request_id_middleware(request: Request, call_next):
         rid = request.headers.get("X-Request-ID") or uuid.uuid4().hex
         request.state.request_id = rid
+        started = time.perf_counter()
         try:
             response = await call_next(request)
         except Exception:
             log.exception("request_id=%s path=%s beklenmeyen hata", rid, request.url.path)
             response = error_response(request, 500, "Sunucu hatası", log_error=False)
         response.headers["X-Request-ID"] = rid
+        # Sunucuda geçen süre (doğrulama, model, gerekçe, veritabanı yazımı); ağ ve istemci payı hariç.
+        # Yük testi (H7) uçtan uca süreyi bu değerle ayrıştırır.
+        response.headers["X-Process-Time-Ms"] = f"{(time.perf_counter() - started) * 1000:.2f}"
         return response
 
     install_error_handlers(app)
