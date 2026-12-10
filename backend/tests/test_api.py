@@ -51,6 +51,16 @@ def test_health(client):
     assert "X-Request-ID" in r.headers
 
 
+def test_process_time_header_on_success_and_error(client):
+    # H7 yük testi sunucu süresini bu başlıktan okur: başarılı ve hatalı yanıtlarda bulunmalı.
+    ok = client.post("/predict?save=false", json=VALID)
+    bad = client.post("/predict", json={**VALID, "loan_amnt": -5})
+    for r in (ok, bad):
+        ms = float(r.headers["X-Process-Time-Ms"])
+        assert 0 <= ms < 60_000
+    assert bad.status_code == 422
+
+
 def test_predict_ok_and_persisted(client):
     r = client.post("/predict", json=VALID, headers={"X-Request-ID": "test-123"})
     assert r.status_code == 200, r.text
