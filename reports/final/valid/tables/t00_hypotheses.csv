@@ -1,0 +1,8 @@
+hypothesis,measure,value,ci_low,ci_high,target,met,set,note
+H3,Ana model ROC-AUC,0.6808200338944933,0.6760841029391705,0.6852461548140902,>= 0.7,False,Doğrulama B (Tem–Ara 2014),"Doğrulama provası: eşikler B'de seçildi, kâr sonuçları iyimser; test kümesi açılmadı."
+H4,Model − kurum notu ROC-AUC (aynı red oranı),0.022688001489911902,0.018176745236708144,0.027157687566890316,"ROC-AUC ve net kâr farkı alt ucu > 0 ve DeLong p < 0,05",True,Doğrulama B (Tem–Ara 2014),"Doğrulama provası: eşikler B'de seçildi, kâr sonuçları iyimser; test kümesi açılmadı."
+H4,Model − kurum notu net kâr ($ / 1.000 $),2.808631017227796,2.0327409570026,3.580514160011307,alt uç > 0,True,Doğrulama B (Tem–Ara 2014),"Doğrulama provası: eşikler B'de seçildi, kâr sonuçları iyimser; test kümesi açılmadı."
+H5,Yüksek / Düşük batık oranı,4.46693546423047,,,>= 3.0,True,Doğrulama B (Tem–Ara 2014),"Doğrulama provası: eşikler B'de seçildi, kâr sonuçları iyimser; test kümesi açılmadı."
+H8,"Model − tümünü kabul net kâr ($ / 1.000 $, varsayılan LGD)",1.196932785459751,0.4933942111272806,1.8799775315557037,raporlanır,,Doğrulama B (Tem–Ara 2014),"Doğrulama provası: eşikler B'de seçildi, kâr sonuçları iyimser; test kümesi açılmadı."
+Kalibrasyon,ECE (dağıtılan kalibratör),0.00514868709841755,,,raporlanır,,Doğrulama B (Tem–Ara 2014),"Doğrulama provası: eşikler B'de seçildi, kâr sonuçları iyimser; test kümesi açılmadı."
+Kalibrasyon,Ortalama tahmin − gözlenen oran,-0.0036179418639193384,,,raporlanır,,Doğrulama B (Tem–Ara 2014),"Doğrulama provası: eşikler B'de seçildi, kâr sonuçları iyimser; test kümesi açılmadı."
