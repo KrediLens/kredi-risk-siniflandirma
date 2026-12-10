@@ -43,7 +43,14 @@ FROZEN_CODE = [
     "src/evaluation/metrics.py", "src/evaluation/grade_benchmark.py",
     "src/evaluation/profit.py", "src/evaluation/compare.py", "src/evaluation/monetary.py",
     "src/evaluation/freeze.py",
+    # T8.2: son değerlendirme betiği ve kullandığı çeyrek/PSI fonksiyonları
+    "src/evaluation/final_test.py", "src/evaluation/stability.py", "src/evaluation/psi.py",
 ]
+# T8.2 karar (a): H2 tablosundaki karşılaştırma kolları mevcut dosyalarıyla (yeniden eğitim yok)
+H2_ARMS = {
+    "lr": "models/artifacts/baseline_logreg.joblib",            # 13 girdi, T3.2
+    "lgbm_unweighted": "models/artifacts/lgbm_unweighted.joblib",  # 13 girdi, T4.1
+}
 FROZEN_DATA = [
     "data/processed/train_2007_2013.parquet", "data/processed/valid_2014.parquet",
     "data/benchmark/grade_benchmark.parquet",
@@ -78,7 +85,8 @@ def stat_only(path: Path) -> dict:
     return {"exists": True, "size_bytes": st.st_size, "mtime_ns": st.st_mtime_ns}
 
 
-def snapshot(root: Path, card: dict, code=FROZEN_CODE, data=FROZEN_DATA, locked=LOCKED_STAT_ONLY) -> dict:
+def snapshot(root: Path, card: dict, code=FROZEN_CODE, data=FROZEN_DATA, locked=LOCKED_STAT_ONLY,
+             arms=H2_ARMS) -> dict:
     """Dondurulacak her şeyin özeti. Kilitli dosyalar için yalnızca stat_only çağrılır."""
     for rel in data + code:
         if "locked" in Path(rel).parts:
@@ -90,6 +98,7 @@ def snapshot(root: Path, card: dict, code=FROZEN_CODE, data=FROZEN_DATA, locked=
                   "sha256": sha256_bytes(root / model_file),
                   "base_model_file": base_file, "base_model_sha256": sha256_bytes(root / base_file),
                   "card_model_sha256": card.get("model_sha256")},
+        "h2_arms": {k: {"file": f, "sha256": sha256_bytes(root / f)} for k, f in arms.items()},
         "thresholds": card["thresholds"],
         "lgd": {"assumption": card["thresholds_info"]["lgd_assumption"],
                 "definition": card["thresholds_info"].get("lgd_definition"),

@@ -12,6 +12,7 @@ def project(tmp_path: Path):
     (tmp_path / "models" / "artifacts").mkdir(parents=True)
     (tmp_path / "models" / "artifacts" / "m_platt.joblib").write_bytes(b"model")
     (tmp_path / "models" / "artifacts" / "m.joblib").write_bytes(b"base")
+    (tmp_path / "models" / "artifacts" / "arm.joblib").write_bytes(b"arm")
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "a.py").write_bytes(b"x = 1\ny = 2\n")
     (tmp_path / "data" / "locked").mkdir(parents=True)
@@ -31,7 +32,8 @@ def patch_lists(monkeypatch):
     # snapshot'ın varsayılan listeleri tanım anında bağlandığı için sahte listeleri veren sarmalayıcı
     orig = F.snapshot
     monkeypatch.setattr(F, "snapshot", lambda root, card: orig(root, card, ["src/a.py"], ["data/d.parquet"],
-                                                                ["data/locked/t.parquet"]))
+                                                                ["data/locked/t.parquet"],
+                                                                {"arm": "models/artifacts/arm.joblib"}))
 
 
 def test_text_hash_ignores_line_endings(tmp_path: Path):
@@ -82,6 +84,9 @@ def test_freeze_then_verify_then_detect_change(project, monkeypatch):
     assert any("src/a.py" in p for p in problems)
     assert any("thresholds/high" in p for p in problems)
     assert any("locked" in p for p in problems)
+    # T8.2: H2 kol dosyasının değişmesi de yakalanır
+    (root / "models" / "artifacts" / "arm.joblib").write_bytes(b"arm-retrained")
+    assert any("h2_arms/arm" in p for p in F.verify(card_path, man_path, root))
 
 
 def test_refreeze_requires_reason_and_keeps_history(project, monkeypatch):
