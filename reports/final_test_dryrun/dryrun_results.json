@@ -1,0 +1,192 @@
+{
+  "task": "T8.2 son değerlendirme — kuru çalıştırma",
+  "mode": "dry-run",
+  "evaluation_set": "Doğrulama B (Tem–Ara 2014)",
+  "quarters_set": "Doğrulama 2014 çeyrekleri",
+  "run_at": "2026-12-10T14:03:34+03:00",
+  "model": {
+    "version": "lgbm_bureau20_platt",
+    "sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c"
+  },
+  "h2_arms_frozen": true,
+  "frozen": {
+    "thresholds": {
+      "low": 0.1075,
+      "high": 0.2643
+    },
+    "lgd": {
+      "frozen": 0.5211886749007657,
+      "recomputed": 0.5211886749007657,
+      "tolerance": 1e-09
+    },
+    "manifest_sha256": "66c24bbaf22e31789e992f5d2b208ea3993f015aab500438e06816447f696644"
+  },
+  "freeze_verify": {
+    "matches": true,
+    "problems": []
+  },
+  "data_checks": {},
+  "protocol": {
+    "n_boot": 1000,
+    "random_state": 42,
+    "alpha": 0.05,
+    "h3_target": 0.7,
+    "h5_required": 3.0
+  },
+  "test_set_opened": false,
+  "consistency_with_previous_tasks": {
+    "max_abs_diff": {
+      "H2_arms_vs_bureau_metrics": 0.0,
+      "calibration_vs_T4.3": 0.0,
+      "reliability_vs_T4.3": 0.0,
+      "H4_vs_T6.1": 0.0,
+      "H4_bootstrap_vs_T6.1": 0.0,
+      "H5_groups_vs_T5.3": 0.0,
+      "high_recall_vs_T5.3_groups": 0.0,
+      "quarters_vs_T7.1": 0.0,
+      "score_psi_vs_T7.2": 0.0,
+      "profit_curve_vs_T5.3": 0.0,
+      "H8_policies_vs_T6.2": 0.0,
+      "H8_diffs_vs_T6.2": 0.0
+    },
+    "tolerance": 1e-09,
+    "all_match": true
+  },
+  "seconds": 217.5,
+  "hypotheses": {
+    "H2": {
+      "arms": [
+        {
+          "model": "lr",
+          "label": "Lojistik regresyon (13 girdi)",
+          "roc_auc": 0.6530432024272312,
+          "roc_auc_ci_low": 0.6481195766745532,
+          "roc_auc_ci_high": 0.6578403900051316
+        },
+        {
+          "model": "lgbm_unweighted",
+          "label": "LightGBM (13 girdi)",
+          "roc_auc": 0.6581786518907023,
+          "roc_auc_ci_low": 0.6533793270104192,
+          "roc_auc_ci_high": 0.6627856559340497
+        },
+        {
+          "model": "main",
+          "label": "LightGBM + 20 büro alanı",
+          "roc_auc": 0.6808200338944933,
+          "roc_auc_ci_low": 0.6760841029391705,
+          "roc_auc_ci_high": 0.6852461548140902
+        }
+      ],
+      "note": "Kolların girdi sayıları farklı (13 / 13 / 33)."
+    },
+    "H3": {
+      "roc_auc": 0.6808200338944933,
+      "ci": [
+        0.6760841029391705,
+        0.6852461548140902
+      ],
+      "target": 0.7,
+      "met": false
+    },
+    "H4": {
+      "decision": {
+        "roc_auc_ci_low_gt_0": true,
+        "net_profit_ci_low_gt_0": true,
+        "delong_one_sided_lt_alpha": true,
+        "bootstrap_and_delong_agree": true,
+        "h4_supported": true
+      },
+      "supported": true,
+      "delong": {
+        "auc_1": 0.6808200338944934,
+        "auc_2": 0.6581320324045813,
+        "diff": 0.022688001489912124,
+        "se": 0.002241361565846267,
+        "z": 10.122419263197214,
+        "p_two_sided": 4.394176428762504e-24,
+        "p_one_sided_greater": 2.197088214381252e-24,
+        "ci_low": 0.018295013544521142,
+        "ci_high": 0.027080989435303106,
+        "alpha": 0.05
+      },
+      "reject_rate": 0.07446890691386636
+    },
+    "H5": {
+      "ratio": 4.46693546423047,
+      "ci": [
+        4.236403032331407,
+        4.67586311510214
+      ],
+      "required": 3.0,
+      "met": true
+    },
+    "H8": {
+      "model_minus_accept_all_assumed_per_1000": 1.196932785459751,
+      "model_minus_grade_assumed_per_1000": 2.8086310172278246,
+      "bootstrap": {
+        "model_minus_accept_all_assumed": {
+          "ci_low": 0.4933942111272806,
+          "ci_high": 1.8799775315557037,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_accept_all_realized": {
+          "ci_low": 1.306007893866116,
+          "ci_high": 2.8316296327343236,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_grade_assumed": {
+          "ci_low": 2.0327409570026,
+          "ci_high": 3.5805141600113206,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "model_minus_grade_realized": {
+          "ci_low": 1.6137953279188957,
+          "ci_high": 3.2548775515621307,
+          "share_le_0": 0.0,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      }
+    },
+    "calibration": {
+      "ece": 0.00514868709841755,
+      "mean_pred_minus_observed": -0.0036179418639193384
+    },
+    "reported_metrics": {
+      "ks": 0.26209165970571224,
+      "ks_ci": [
+        0.2536379909032412,
+        0.2714536139728052
+      ],
+      "brier": 0.11524101701683742,
+      "ece": 0.00514868709841755,
+      "high_recall": 0.164765625,
+      "high_recall_ci": [
+        0.15864749693661997,
+        0.17067763615207932
+      ],
+      "note": "Yüksek grup duyarlılığı = batıkların p ≥ yüksek eşik olan payı; karara girmez."
+    }
+  },
+  "n_eval": 90615,
+  "n_quarters": 162570,
+  "tables": [
+    "t01_model_arms.csv",
+    "t02_calibration.csv",
+    "t03_reliability.csv",
+    "t04_grade_compare.csv",
+    "t05_grade_bootstrap.csv",
+    "t06_risk_groups.csv",
+    "t07_quarters.csv",
+    "t08_profit_curve.csv",
+    "t09_monetary_policies.csv",
+    "t10_monetary_diffs.csv"
+  ]
+}

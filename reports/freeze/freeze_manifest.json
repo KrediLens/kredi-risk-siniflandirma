@@ -1,6 +1,6 @@
 {
   "task": "T6.2 Dondurma",
-  "frozen_at": "2026-12-07T17:45:40+03:00",
+  "frozen_at": "2026-12-10T13:59:44+03:00",
   "tag_suggestion": "model-v1-frozen",
   "snapshot": {
     "model": {
@@ -10,6 +10,16 @@
       "base_model_file": "models/artifacts/lgbm_bureau20.joblib",
       "base_model_sha256": "7ce918d55877bd33cd26b987a72a3f3503946b0278dee057ec8f3829157e9e99",
       "card_model_sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c"
+    },
+    "h2_arms": {
+      "lr": {
+        "file": "models/artifacts/baseline_logreg.joblib",
+        "sha256": "095e276ec29e20c149a6f42f022dc83d6694516398f22acd05f7fe76dafa3018"
+      },
+      "lgbm_unweighted": {
+        "file": "models/artifacts/lgbm_unweighted.joblib",
+        "sha256": "ab6e5f74855d5c83db2945124c57bd83e8864cb6dcfbc2fdb49b9fea89e2103f"
+      }
     },
     "thresholds": {
       "low": 0.1075,
@@ -38,7 +48,10 @@
       "src/evaluation/profit.py": "e9b63ae5033e2d6a967e6cd812c45c5c1def9b9371c22e78db9293d241588daa",
       "src/evaluation/compare.py": "28f41d99cb0655f2d75997559cf5cd3898bee0a3296e6a2dea4b7009dbf0aaaa",
       "src/evaluation/monetary.py": "1eff6ec069332a585c0a3c3406bfe73279a4be94ff4129f0525e239ed4aaad8c",
-      "src/evaluation/freeze.py": "98ed266bb7e25e79f2f7f79910ac0017cee701fd4265fea3fba817933c2b0f0f"
+      "src/evaluation/freeze.py": "b325c5be2ad368720e07c249cd46c76f25f18ebdaa504af3ebbb3c483f0ffa4f",
+      "src/evaluation/final_test.py": "216790c2e6a3ecc2e29472b8228ab63fe693186e81808da469eaad2ad49ff2eb",
+      "src/evaluation/stability.py": "76d24b8bfbe28a6b364f7034de489776f832816206453ffdae7b5aeb22aff053",
+      "src/evaluation/psi.py": "e7acb448da524afdc5e62dd02541ff8c7984be20bc0f6c46865843005ef8b06c"
     },
     "data_sha256": {
       "data/processed/train_2007_2013.parquet": "1ad3710567fc8d4ad38b8b715f8c7762d86df40bf5fcdc46ef00557681e9a1d3",
@@ -55,6 +68,12 @@
       }
     }
   },
-  "history": [],
+  "history": [
+    {
+      "frozen_at": "2026-12-07T17:45:40+03:00",
+      "manifest_sha256": "7134f1bcf43438dc986251687dbb6ca1fe838675ce972e883a82dd5335800bee",
+      "replaced_because": "T8.2: H2 kolları (baseline_logreg, lgbm_unweighted; mevcut dosyalar, yeniden eğitim yok) ve son değerlendirme kodu (final_test.py, stability.py, psi.py) dondurmaya eklendi; freeze.py kol özetini içerecek biçimde genişletildi. Model, eşikler, kalibratör ve LGD değişmedi."
+    }
+  ],
   "test_set_opened": false
 }

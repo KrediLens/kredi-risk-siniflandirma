@@ -1,6 +1,7 @@
 # KrediLens — Test kümesi açılış planı (T6.2)
 
-> Hazırlayan: Tunahan ÖZDİL · Hazırlanma: 7 Aralık 2026 · Durum: **test kümesi kapalı**
+> Hazırlayan: Tunahan ÖZDİL · Hazırlanma: 7 Aralık 2026 · Açılış öncesi güncelleme: 10 Aralık 2026 (T8.2, Bölüm 2.1)
+> Durum: **test kümesi kapalı**
 > Bu plan, 2015 test kümesinin (`data/locked/test_2015.parquet`) **tek seferlik** açılışının nasıl yapılacağını
 > açılıştan önce sabitler. Açılıştan sonra bu plan değiştirilmez; sapmalar ayrı bir bölümde gerekçesiyle yazılır.
 
@@ -27,16 +28,49 @@ Kaynak: `reports/freeze/freeze_manifest.json` (SHA-256'sı model kartında ve `d
 Dondurulmuş dosyalarda değişiklik gerekirse (ör. hata düzeltmesi) açılıştan **önce**
 `python -m src.evaluation.freeze --refreeze "<gerekçe>"` ile yeniden dondurulur; eski kayıt manifestoda kalır.
 
+### 2.1 Açılış öncesi güncelleme (T8.2, 10 Aralık 2026)
+Test kümesi hâlâ kapalıyken, Tunahan'ın T8.2 kararlarıyla (CLAUDE.md, T8.2 "Kararlar") plan şu noktalarda
+güncellendi. Bu güncelleme açılıştan **önce** yapıldığı için Bölüm 8'e (sapmalar) girmez.
+
+1. **`final_test.py` açılıştan önce yazıldı ve donduruldu** (karar d). Bölüm 4.2'deki "açılışta yalnızca yeni dosya
+   eklenir" adımı bu dosya için geçersizdir: açılışta **hiçbir kod dosyası eklenmez ya da değiştirilmez**.
+   - Kuru çalıştırma yalnızca doğrulamada: `python -m src.evaluation.final_test --dry-run`. Ana model ve tablolar
+     doğrulama B'de, çeyrekler 2014'te hesaplanır; sonuçlar `reports/final_test_dryrun/` altına yazılır ve önceki
+     görevlerin ölçüt dosyalarıyla karşılaştırılır (12 denetim, tolerans 1e-9).
+   - Test yolu üç kilitle korunur: (i) `--open-test --confirm "TEST KÜMESİNİ AÇ"` tam metni, (ii) `freeze --verify`
+     uyuşmazsa çalışmaz, (iii) `reports/test/test_results.json` varsa ikinci kez çalışmaz. Kilitler test dosyası
+     okunmadan önce denetlenir.
+   - Test dosyası okunduktan sonra açılış öncesi veri denetimleri (Bölüm 3'e ek): 283.026 kayıt, bütün krediler
+     2015, yinelenen `id` yok, eğitim/doğrulamayla ortak `id` yok (tam sayı olarak karşılaştırılır). Biri
+     sağlanmazsa betik durur.
+2. **H2 kolları** (karar a): mevcut dosyalarla, yeniden eğitim yok — lojistik regresyon (`baseline_logreg.joblib`,
+   13 girdi), LightGBM (`lgbm_unweighted.joblib`, 13 girdi) ve ana model (33 girdi). Kolların SHA-256'ları
+   manifestoda (`h2_arms`); kollar arası fark girdi sayısını da içerir.
+3. **Dondurulan kod genişletildi:** `final_test.py`, `stability.py` (çeyrek yöntemi, T7.1) ve `psi.py` (skor PSI'ı,
+   referans 2014 Ç1 kutuları, T7.2) protokol koduna eklendi.
+4. **H4'te kurum notu `grade` (A–G)** (karar b); dondurulmuş karşılaştırma protokolü değişmedi.
+5. **Test parasal dosyası** (karar c): açılış oturumunda `final_test.py` içindeki kilitli adımda
+   `eval_columns.extract` ile yalnızca test kimlikleri için `data/benchmark/monetary_test.parquet` olarak üretilir.
+   Bu dosya hiçbir model girdisine eklenmez.
+6. **Çıktılar:** `reports/test/` altında `t01`–`t10` tabloları (`make_figures.py` test sözleşmesi),
+   `test_results.json` (H2, H3, H4, H5, H8, kalibrasyon, Bölüm 4'teki raporlanan ölçütler; Yüksek grup duyarlılığı
+   dahil) ve `verify_log.txt`. Ardından `python -m src.reporting.make_figures --source test`.
+7. **Ön koşul 1'e ek:** T8.2 main'e birleşmiş ve yeniden dondurma kaydı manifestoda olmalı.
+8. **Çökme kuralı:** test dosyası okunduktan sonra, `test_results.json` yazılmadan betik çökerse Bölüm 5'teki kural
+   geçerlidir: yalnızca çökmeye yol açan hata düzeltilir, yeniden dondurulur ve olay Bölüm 8'e yazılır.
+
 ## 3. Ön koşullar (hepsi sağlanmadan açılmaz)
-1. T6.2 ve Hafta 7 görevleri (T7.1–T7.5) main'e birleşmiş; `model-v1-frozen` etiketi uzak depoda.
+1. T6.2, Hafta 7 görevleri (T7.1–T7.5) ve T8.2 main'e birleşmiş; `model-v1-frozen` etiketi uzak depoda
+   (T8.2 yeniden dondurmasından sonraki commit'e).
 2. `python -m src.evaluation.freeze --verify` → çıkış kodu 0 ("Dondurulmuş hâlle uyuşuyor").
 3. `python -m pytest tests` → tüm sınamalar geçiyor.
 4. Arka uç dondurulmuş modeli kullanıyor (`MODEL_PATH` = `lgbm_bureau20_platt.joblib`; Dila).
 5. Tunahan oturumda açıkça **"TEST KÜMESİNİ AÇ"** yazmış.
 
-## 4. Açılış adımları (T8.1, tek oturumda, bu sırayla)
+## 4. Açılış adımları (CLAUDE.md'de T9.1; tek oturumda, bu sırayla)
 1. **Denetim kaydı:** `freeze --verify` çıktısı `reports/test/verify_log.txt` dosyasına yazılır.
-2. **Yalnızca yeni dosya eklenir:** dondurulmuş dosyalara dokunulmaz. Eklenecekler:
+2. **Yalnızca yeni dosya eklenir:** dondurulmuş dosyalara dokunulmaz. Eklenecekler *(güncellendi: `final_test.py`
+   açılıştan önce yazıldı ve donduruldu, açılışta yalnızca parasal dosya üretilir; bkz. Bölüm 2.1)*:
    - `src/evaluation/final_test.py`: test kümesini açıkça okuyan tek modül. Dondurulmuş fonksiyonları içe aktarır
      (`profit`, `compare`, `monetary`, `metrics`); kendi seçim/ayar adımı yoktur.
    - 2015 kredileri için parasal sütunlar, `src/data/eval_columns.extract` ile
@@ -56,7 +90,7 @@ Dondurulmuş dosyalarda değişiklik gerekirse (ör. hata düzeltmesi) açılı�
 
 5. **Final şekil ve tablolar:** T7.5 betiği (`src/reporting/make_figures.py`) test sonuçlarıyla yeniden çalıştırılır.
 6. **Kayıt:** sonuçlar, git commit karması ve manifesto SHA-256'sı ile birlikte `reports/test/test_results.json`
-   dosyasına yazılır; CLAUDE.md'de T8.1 işaretlenir.
+   dosyasına yazılır; CLAUDE.md'de T9.1 işaretlenir.
 
 ## 5. Açılıştan sonra yasak olanlar
 - Modeli, eşikleri, kalibrasyonu, LGD'yi ya da değişken kümesini testteki sonuca göre değiştirmek.
