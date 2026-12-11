@@ -164,13 +164,41 @@ class ModelService:
         log.warning("Model dosyası yok (%s); SAHTE model kullanılıyor.", s.model_path)
         return cls(MockModel(), MockModel.version, True, _load_thresholds(s))
 
+    def margin_to_probability(self, margin: float) -> float | None:
+        """Modelin ham log-odds değerini (gerekçe birimi) kalibre edilmiş olasılığa çevirir.
+
+        Platt (sigmoid) kalibratörü varsa onu uygular: p = 1 / (1 + exp(a·f + b)). Kalibratör yoksa ham
+        log-odds doğrudan lojistik fonksiyondan geçer. İzotonik ya da çok katlı kalibrasyonda dönüşüm
+        log-odds'ta doğrusal olmadığından None döner.
+        """
+        cal = getattr(self.predictor, "calibrated_classifiers_", None)
+        if cal is None:
+            return 1.0 / (1.0 + math.exp(-margin))
+        if len(cal) != 1 or len(getattr(cal[0], "calibrators", [])) != 1:
+            return None
+        c = cal[0].calibrators[0]
+        if not (hasattr(c, "a_") and hasattr(c, "b_")):
+            return None
+        return 1.0 / (1.0 + math.exp(float(c.a_) * margin + float(c.b_)))
+
+    def with_base_probability(self, explanation: dict | None) -> dict | None:
+        """Gerekçeye taban olasılığı ekler (yoksa). Yalnızca bu modelin ürettiği gerekçeler için çağrılmalıdır."""
+        if explanation is None or explanation.get("base_probability") is not None:
+            return explanation
+        try:
+            bp = self.margin_to_probability(float(explanation["base_value"]))
+        except Exception:
+            log.exception("Taban olasılık hesaplanamadı (model=%s)", self.version)
+            bp = None
+        return {**explanation, "base_probability": None if bp is None else round(bp, 6)}
+
     def predict(self, app: LoanApplication, application_date) -> tuple[float, str, dict | None]:
         X = application_to_frame(app, application_date)
         p = float(self.predictor.predict_proba(X)[0][1])
         explanation = None
         if self.explainer is not None:
             try:
-                explanation = self.explainer.explain(X, app, application_date)
+                explanation = self.with_base_probability(self.explainer.explain(X, app, application_date))
             except Exception:
                 # Gerekçe hatası tahmini engellemez; günlüğe yazılır
                 log.exception("Gerekçe üretilemedi (model=%s)", self.version)

@@ -7,13 +7,13 @@ export default function ModelWarnings({ isMock, provisional }: { isMock: boolean
   if (!isMock && provisional === false) return null;
   if (!isMock && provisional === null) {
     return (
-      <p role="note" className="rounded-md border border-line bg-surface px-4 py-3 text-sm text-muted">
+      <p role="note" className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted">
         {unknownNote} Kayıt, şu an yüklü olandan farklı bir model ya da eşikle üretilmiş.
       </p>
     );
   }
   return (
-    <div role="alert" className="rounded-md border border-risk-mid/50 bg-amber-50 px-4 py-3 text-sm text-risk-mid">
+    <div role="alert" className="rounded-lg border border-risk-mid/50 bg-risk-mid-bg px-4 py-3 text-sm text-risk-mid">
       <p className="font-semibold">
         <span aria-hidden="true">! </span>Bu sonuç gerçek değildir
       </p>

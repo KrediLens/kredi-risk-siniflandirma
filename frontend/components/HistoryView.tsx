@@ -47,18 +47,18 @@ export default function HistoryView() {
   const hasNext = last < data.total;
   const anyMock = data.items.some((i) => i.prediction?.is_mock_model);
   const button =
-    "rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50";
+    "rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
     <div className="space-y-4">
       {anyMock && (
-        <p role="note" className="rounded-md border border-risk-mid/50 bg-amber-50 px-4 py-3 text-sm text-risk-mid">
+        <p role="note" className="rounded-lg border border-risk-mid/50 bg-risk-mid-bg px-4 py-3 text-sm text-risk-mid">
           <span aria-hidden="true">! </span>
           “Sahte model” yazan satırlar eğitilmiş model olmadan üretildi; olasılıkları gerçek değildir.
         </p>
       )}
 
-      <section aria-labelledby="gecmis-baslik" className="rounded-lg border border-line bg-surface p-6">
+      <section aria-labelledby="gecmis-baslik" className="card p-6">
         <h2 id="gecmis-baslik" className="sr-only">
           Başvurular
         </h2>
@@ -110,7 +110,7 @@ export default function HistoryView() {
                       {/* Erişilebilir ad görünen metinle başlar (sesle denetim); hangi başvuru olduğu ek olarak okunur. */}
                       <Link
                         href={`/sonuc/${item.id}`}
-                        className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-medium whitespace-nowrap text-brand underline"
+                        className="inline-flex min-h-11 items-center rounded-lg px-2 py-1 font-medium whitespace-nowrap text-brand underline"
                       >
                         Sonucu aç<span className="sr-only"> (başvuru {item.id})</span>
                       </Link>

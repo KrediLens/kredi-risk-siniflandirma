@@ -106,7 +106,10 @@ def get_application(db: Session, application_id: int, model: ModelService,
             is_mock_model=p.is_mock_model,
             thresholds=p.thresholds,
             thresholds_provisional=_provisional(p, model),
-            explanation=_explanation(p.explanation),
+            # Eski kayıtlarda taban olasılık yoktur; kaydı üreten model yüklü modelse eklenir.
+            explanation=_explanation(
+                model.with_base_probability(p.explanation) if p.model_version == model.version else p.explanation
+            ),
             created_at=_utc(p.created_at),
         ),
     )

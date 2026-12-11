@@ -31,7 +31,7 @@ function toQuery(f: Filters): string {
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="rounded-lg border border-line bg-surface p-5">
+    <div className="card p-5">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-1 text-3xl font-semibold">{value}</p>
       {note && <p className="mt-1 text-xs text-muted">{note}</p>}
@@ -51,14 +51,14 @@ export default function PortfolioView() {
 
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => setFilters((f) => ({ ...f, [key]: value }));
   const filtered = toQuery(filters) !== "";
-  const control = "mt-1 block rounded-md border border-line bg-surface px-3 py-2 text-sm";
+  const control = "mt-1 block rounded-lg border border-line bg-surface px-3 py-2 text-sm";
 
   return (
     <div className="space-y-6">
       <form
         aria-label="Süzgeçler"
         onSubmit={(e) => e.preventDefault()}
-        className="flex flex-wrap items-end gap-4 rounded-lg border border-line bg-surface p-4"
+        className="flex flex-wrap items-end gap-4 card p-4"
       >
         <label className="text-sm font-medium">
           Başlangıç
@@ -92,7 +92,7 @@ export default function PortfolioView() {
           <button
             type="button"
             onClick={() => setFilters(NO_FILTERS)}
-            className="rounded-md px-3 py-2 text-sm font-medium text-brand hover:bg-canvas"
+            className="rounded-lg px-3 py-2 text-sm font-medium text-brand hover:bg-soft"
           >
             Süzgeçleri temizle
           </button>
@@ -100,7 +100,7 @@ export default function PortfolioView() {
       </form>
 
       {rangeInvalid ? (
-        <p role="alert" className="rounded-md border border-risk-high/50 bg-red-50 px-4 py-3 text-sm text-risk-high">
+        <p role="alert" className="rounded-lg border border-risk-high/50 bg-risk-high-bg px-4 py-3 text-sm text-risk-high">
           Başlangıç günü bitiş gününden sonra olamaz.
         </p>
       ) : error ? (
@@ -134,7 +134,7 @@ function Summary({ data }: { data: StatsSummary }) {
   return (
     <>
       {data.mock_predictions > 0 && (
-        <p role="note" className="rounded-md border border-risk-mid/50 bg-amber-50 px-4 py-3 text-sm text-risk-mid">
+        <p role="note" className="rounded-lg border border-risk-mid/50 bg-risk-mid-bg px-4 py-3 text-sm text-risk-mid">
           <span aria-hidden="true">! </span>
           {formatInteger(data.total)} tahminin {formatInteger(data.mock_predictions)} tanesi sahte (mock) modelle
           üretildi; bu tahminlerin olasılıkları gerçek değildir.
@@ -153,7 +153,7 @@ function Summary({ data }: { data: StatsSummary }) {
         />
       </div>
 
-      <section aria-labelledby="grup-baslik" className="rounded-lg border border-line bg-surface p-6">
+      <section aria-labelledby="grup-baslik" className="card p-6">
         <h2 id="grup-baslik" className="text-base font-semibold">
           Risk gruplarına göre dağılım
         </h2>
@@ -202,7 +202,7 @@ function Summary({ data }: { data: StatsSummary }) {
         </p>
       </section>
 
-      <section aria-labelledby="gun-baslik" className="rounded-lg border border-line bg-surface p-6">
+      <section aria-labelledby="gun-baslik" className="card p-6">
         <h2 id="gun-baslik" className="text-base font-semibold">
           Günlere göre tahmin sayısı
         </h2>
@@ -242,7 +242,7 @@ function Summary({ data }: { data: StatsSummary }) {
       </section>
 
       {Object.keys(data.by_model_version).length > 0 && (
-        <section aria-labelledby="surum-baslik" className="rounded-lg border border-line bg-surface p-6">
+        <section aria-labelledby="surum-baslik" className="card p-6">
           <h2 id="surum-baslik" className="text-base font-semibold">
             Model sürümüne göre tahmin sayısı
           </h2>

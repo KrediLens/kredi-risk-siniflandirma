@@ -40,22 +40,22 @@ export default function AucDotPlot({ models, setKey }: { models: ModelMetrics[];
             <li
               key={m.name}
               title={text}
-              className="grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-x-3 rounded py-1.5 hover:bg-canvas sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_3.5rem]"
+              className="grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-x-3 rounded py-1.5 hover:bg-soft sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_3.5rem]"
             >
               {/* Dar ekranda ad kendi satırındadır; çubuk tam genişliği kullanır. */}
               <span className="col-span-2 sm:col-span-1 sm:truncate">{labels.get(m.name)}</span>
               <span aria-hidden="true" className="relative mx-2 h-6">
                 {ticks.map((t) => (
-                  <span key={t} className="absolute inset-y-0 w-px bg-[#e7e7e7]" style={{ left: pos(t) }} />
+                  <span key={t} className="absolute inset-y-0 w-px bg-[#e3ebed]" style={{ left: pos(t) }} />
                 ))}
                 {ci && (
                   <span
-                    className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-[#257de0]"
+                    className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-[#12606f]"
                     style={{ left: pos(ci.ci_low), width: `calc(${pos(ci.ci_high)} - ${pos(ci.ci_low)})` }}
                   />
                 )}
                 <span
-                  className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#257de0] ring-2 ring-surface"
+                  className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#12606f] ring-2 ring-surface"
                   style={{ left: pos(value) }}
                 />
               </span>
@@ -70,7 +70,7 @@ export default function AucDotPlot({ models, setKey }: { models: ModelMetrics[];
         className="grid grid-cols-[minmax(0,1fr)_3.5rem] gap-x-3 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_3.5rem]"
       >
         <span className="hidden sm:block" />
-        <span className="relative mx-2 h-5 border-t border-[#c2c2c2] text-xs text-muted">
+        <span className="relative mx-2 h-5 border-t border-[#b9c9cd] text-xs text-muted">
           {ticks.map((t, i) => (
             // Dar ekranda yalnızca iki uç etiketi sığar; ara etiketler gizlenir, çizgileri kalır.
             <span

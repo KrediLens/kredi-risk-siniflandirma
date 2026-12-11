@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import type { ModelMetricsResponse } from "../lib/types";
 
 const f3 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -24,7 +24,22 @@ test("model karşılaştırma sayfasındaki sayılar ölçüt uç noktasıyla ay
 
   const note = page.getByRole("note");
   await expect(note).toContainText("doğrulama kümesinde");
-  await expect(note).toContainText(data.test_set_opened ? "Test kümesi açılmıştır" : "Test kümesi henüz açılmadı");
+  // Test sonuçları sunuluyorsa not okuru o bölüme yönlendirir; sunulmuyorsa doğrulama dosyasının bayrağı yazılır.
+  const testResponse = await request.get("/api/models/test-results");
+  if (testResponse.ok()) {
+    const test = await testResponse.json();
+    await expect(note).toContainText("test kümesi bölümündedir");
+    const section = page.getByTestId("test-sonuclari");
+    await expect(section).toContainText("Test kümesi sonuçları (2015)");
+    if (test.hypotheses?.H3) {
+      const f4 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+      await expect(section.getByRole("row").filter({ hasText: "H3" })).toContainText(f4.format(test.hypotheses.H3.roc_auc));
+      await expect(section).toContainText(test.hypotheses.H3.met ? "Karşılandı" : "Karşılanmadı");
+    }
+  } else {
+    await expect(note).toContainText(data.test_set_opened ? "Test kümesi açılmıştır" : "Test kümesi henüz açılmadı");
+    await expect(page.getByTestId("test-sonuclari")).toHaveCount(0);
+  }
   await expect(page.getByText("Eksen sıfırdan başlamaz")).toBeVisible();
   await expect(page.getByText(data.source)).toBeVisible();
 

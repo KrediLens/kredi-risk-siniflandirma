@@ -10,9 +10,13 @@ import { clearDraft, replaceDraft } from "@/lib/formDraft";
 import { RESULT_TERMS } from "@/lib/glossary";
 import type { ApplicationDetail, HomeOwnership, Purpose, StoredApplication } from "@/lib/types";
 import { useApiData } from "@/lib/useApiData";
+import { btnGhostDark, btnPrimary, btnSecondary, btnSolidDark } from "@/lib/ui";
 import ExplanationSection from "./ExplanationSection";
 import Glossary from "./Glossary";
+import ModelReliability from "./ModelReliability";
 import ModelWarnings from "./ModelWarnings";
+import { CardHeader, PageBody, PageHero } from "./PageHero";
+import PortfolioPosition from "./PortfolioPosition";
 import PrintButton from "./PrintButton";
 import ProbabilityScale from "./ProbabilityScale";
 import RiskBadge from "./RiskBadge";
@@ -45,18 +49,32 @@ function bureauRows(a: StoredApplication): [string, string][] {
 
 function NotFound({ id }: { id: string }) {
   return (
-    <div className="rounded-lg border border-line bg-surface p-6">
-      <h1 className="text-xl font-semibold">Sonuç bulunamadı</h1>
-      <p className="mt-2 max-w-2xl text-muted">{id} numaralı başvuru kayıtlı değil.</p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <Link href="/gecmis" className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 py-2 font-medium hover:bg-canvas">
-          Başvuru geçmişi
-        </Link>
-        <Link href="/basvuru" className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark">
-          Yeni başvuru
-        </Link>
-      </div>
-    </div>
+    <>
+      <PageHero title="Sonuç bulunamadı" description={`${id} numaralı başvuru kayıtlı değil.`} />
+      <PageBody>
+        <div className="card flex flex-wrap gap-3 p-6">
+          <Link href="/gecmis" className={btnSecondary}>
+            Başvuru geçmişi
+          </Link>
+          <Link href="/basvuru" className={btnPrimary}>
+            Yeni başvuru
+          </Link>
+        </div>
+      </PageBody>
+    </>
+  );
+}
+
+function InfoList({ rows, testId }: { rows: [string, string][]; testId?: string }) {
+  return (
+    <dl className="mt-3 grid gap-x-10 text-sm sm:grid-cols-2" data-testid={testId}>
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex justify-between gap-4 border-b border-line/70 py-2">
+          <dt className="text-muted">{label}</dt>
+          <dd className="num text-right font-medium">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -84,102 +102,125 @@ export default function ResultView({ params }: { params: Promise<{ id: string }>
     );
   }
   const low = result.thresholds.low;
-  const bureau = bureauRows(application);
   const high = result.thresholds.high;
+  const hasThresholds = typeof low === "number" && typeof high === "number";
+  const bureau = bureauRows(application);
+  const purpose = PURPOSE_LABELS[application.purpose as Purpose] ?? application.purpose;
+  const fico =
+    application.fico_range_low === application.fico_range_high
+      ? String(application.fico_range_low)
+      : `${application.fico_range_low}–${application.fico_range_high}`;
+  const facts: [string, string][] = [
+    ["Yıllık gelir", formatDollar(application.annual_inc)],
+    ["FICO puanı", fico],
+    ["Borç/gelir oranı", `%${formatDecimal(application.dti)}`],
+    ["Kart kullanımı", application.revol_util === null ? "Bilinmiyor" : `%${formatDecimal(application.revol_util)}`],
+  ];
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Başvuru sonucu</h1>
-        <p className="mt-1 text-sm text-muted">
-          Başvuru no {data.id} · {formatDateTime(result.created_at)} · Model: {result.model_version}
-        </p>
-      </header>
-
-      <ModelWarnings isMock={result.is_mock_model} provisional={result.thresholds_provisional} />
-
-      <section aria-labelledby="sonuc-baslik" className="rounded-lg border border-line bg-surface p-6">
-        <h2 id="sonuc-baslik" className="sr-only">
-          Risk değerlendirmesi
-        </h2>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-          <RiskBadge group={result.risk_group} size="lg" />
+    <>
+      <PageHero
+        crumbs={[{ href: "/gecmis", label: "Başvuru geçmişi" }]}
+        title="Başvuru sonucu"
+        description={
           <p>
-            <span className="block text-sm text-muted">Geri ödenmeme olasılığı</span>
-            <span className="text-3xl font-semibold tabular-nums">{formatPercent(result.probability_default)}</span>
+            Başvuru no {data.id}. {formatDateTime(result.created_at)} tarihinde değerlendirildi;{" "}
+            {formatDollar(application.loan_amnt)} kredi, amaç: {purpose.toLocaleLowerCase("tr-TR")}.
           </p>
-        </div>
-        {typeof low === "number" && typeof high === "number" && (
-          <ProbabilityScale probability={result.probability_default} low={low} high={high} />
-        )}
-        <p className="mt-4 text-sm text-muted">
-          Bu sonuç bir risk değerlendirmesidir; onay ya da red kararı değildir.
-        </p>
-      </section>
-
-      <ExplanationSection explanation={result.explanation} />
-
-      <section aria-labelledby="girdi-baslik" className="rounded-lg border border-line bg-surface p-6">
-        <h2 id="girdi-baslik" className="text-base font-semibold">
-          Girilen bilgiler
-        </h2>
-        <dl className="mt-3 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
-          {applicationRows(application).map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-4 border-b border-line/60 py-1">
-              <dt className="text-muted">{label}</dt>
-              <dd className="text-right font-medium">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {bureau.length > 0 ? (
+        }
+        actions={
           <>
-            <h3 className="mt-5 text-sm font-semibold">Kredi raporu bilgileri</h3>
-            <dl className="mt-2 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2" data-testid="kredi-raporu-girdileri">
-              {bureau.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 border-b border-line/60 py-1">
-                  <dt className="text-muted">{label}</dt>
-                  <dd className="text-right font-medium">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <PrintButton className={btnGhostDark} />
+            {/* "Düzenle" formu bu başvurunun değerleriyle açar; "yeni başvuru" boş form açar. */}
+            <Link href="/basvuru" onClick={() => replaceDraft(formValuesFrom(application))} className={btnGhostDark}>
+              Bilgileri düzenle
+            </Link>
+            <Link href={`/simulator?basvuru=${data.id}`} className={btnSolidDark}>
+              Simülatörde aç
+            </Link>
           </>
-        ) : (
-          <p className="mt-4 text-sm text-muted">Kredi raporu bilgisi girilmedi.</p>
-        )}
-      </section>
+        }
+      >
+        <section
+          aria-labelledby="sonuc-baslik"
+          className="grid gap-x-10 gap-y-7 rounded-2xl border border-white/15 bg-petrol-900/25 p-6 backdrop-blur-sm lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_17rem] print:border-line print:bg-transparent"
+        >
+          <h2 id="sonuc-baslik" className="sr-only">
+            Risk değerlendirmesi
+          </h2>
+          <div>
+            <p className="text-sm text-white/85 print:text-muted">Geri ödenmeme olasılığı</p>
+            <p className="num mt-1 text-[3.25rem] font-semibold leading-none tracking-tight">
+              {formatPercent(result.probability_default)}
+            </p>
+            <div className="mt-4">
+              <RiskBadge group={result.risk_group} size="lg" />
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-white/80 print:text-muted">
+              Bu sonuç bir risk değerlendirmesidir; onay ya da red kararı değildir.
+            </p>
+          </div>
+          <div className="self-center">
+            {hasThresholds && (
+              <ProbabilityScale probability={result.probability_default} low={low} high={high} tone="dark" />
+            )}
+          </div>
+          <dl className="grid grid-cols-2 gap-px self-center overflow-hidden rounded-xl bg-white/10 lg:col-span-2 xl:col-span-1 print:bg-line">
+            {facts.map(([label, value]) => (
+              <div key={label} className="bg-petrol-800/40 px-4 py-3 print:bg-surface">
+                <dt className="text-xs text-white/80 print:text-muted">{label}</dt>
+                <dd className="num mt-0.5 text-lg font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </PageHero>
 
-      <Glossary terms={RESULT_TERMS} />
+      <PageBody>
+        <ModelWarnings isMock={result.is_mock_model} provisional={result.thresholds_provisional} />
 
-      <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <PrintButton />
-        {/* "Düzenle" formu bu başvurunun değerleriyle açar; "yeni başvuru" boş form açar. */}
-        <Link
-          href="/basvuru"
-          onClick={() => replaceDraft(formValuesFrom(application))}
-          className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
-        >
-          Bilgileri düzenle
-        </Link>
-        <Link
-          href={`/simulator?basvuru=${data.id}`}
-          className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
-        >
-          Simülatörde aç
-        </Link>
-        <Link
-          href="/gecmis"
-          className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
-        >
-          Başvuru geçmişi
-        </Link>
-        <Link
-          href="/basvuru"
-          onClick={() => clearDraft()}
-          className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas"
-        >
-          Yeni başvuru
-        </Link>
-      </div>
-    </div>
+        <ExplanationSection explanation={result.explanation} probability={result.probability_default} />
+
+        <div className="grid gap-6 xl:grid-cols-2">
+          <ModelReliability modelVersion={result.model_version} warnings={data.input_warnings ?? []} />
+          {hasThresholds && !result.is_mock_model ? (
+            <PortfolioPosition
+              id={data.id}
+              probability={result.probability_default}
+              modelVersion={result.model_version}
+              low={low}
+              high={high}
+            />
+          ) : null}
+        </div>
+
+        <section aria-labelledby="girdi-baslik" className="card p-6 sm:p-7">
+          <CardHeader id="girdi-baslik" title="Girilen bilgiler" description={`Model: ${result.model_version}`} />
+          <InfoList rows={applicationRows(application)} />
+          {bureau.length > 0 ? (
+            <>
+              <h3 className="mt-6 text-sm font-semibold">Kredi raporu bilgileri</h3>
+              <InfoList rows={bureau} testId="kredi-raporu-girdileri" />
+            </>
+          ) : (
+            <p className="mt-4 text-sm text-muted">Kredi raporu bilgisi girilmedi.</p>
+          )}
+        </section>
+
+        <Glossary terms={RESULT_TERMS} />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+          <div className="flex flex-wrap gap-3">
+            <Link href="/gecmis" className={btnSecondary}>
+              Başvuru geçmişi
+            </Link>
+            <Link href="/basvuru" onClick={() => clearDraft()} className={btnPrimary}>
+              Yeni başvuru
+            </Link>
+          </div>
+          {data.request_id && <p className="num text-xs text-muted">İstek kimliği: {data.request_id}</p>}
+        </div>
+      </PageBody>
+    </>
   );
 }

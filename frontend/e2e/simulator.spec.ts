@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Request } from "@playwright/test";
+import { expect, test, type Page, type Request } from "./fixtures";
 import { formatPercent } from "./helpers";
 import type { PredictionResponse } from "../lib/types";
 

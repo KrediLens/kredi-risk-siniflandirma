@@ -87,6 +87,11 @@ export interface Explanation {
   method: "tree_shap" | "linear_logit" | "mock_linear";
   unit: "log_odds";
   base_value: number;
+  /**
+   * Taban değerin kalibre edilmiş olasılığı. Kalibrasyon log-odds'ta doğrusal olduğunda verilir; o zaman ara
+   * olasılıklar tam hesaplanır (lib/waterfall.ts). Eski kayıtlarda ya da doğrusal olmayan kalibrasyonda null.
+   */
+  base_probability?: number | null;
   factors: ExplanationFactor[];
   summary: string[];
 }
@@ -155,7 +160,46 @@ export interface ApplicationDetail {
   created_at: string;
   request_id: string | null;
   application: StoredApplication;
+  /** Eğitim verisinin olağan aralığı dışındaki girdiler; istek yine de değerlendirilir. */
+  input_warnings?: InputWarning[];
+  input_warnings_checked?: boolean;
   prediction: StoredPrediction | null;
+}
+
+export interface InputWarning {
+  field: string;
+  label: string;
+  group: string | null;
+  kind: "below" | "above" | "rare_category";
+  value: number | string;
+  unit: string | null;
+  warn_below: number | null;
+  warn_above: number | null;
+  message: string;
+}
+
+// ---- Test kümesi sonuçları (GET /models/test-results) ----
+export interface TestResults {
+  source: string;
+  run_at: string | null;
+  evaluation_set: string | null;
+  n: number | null;
+  model: { version?: string | null; sha256?: string | null };
+  active_model_version: string | null;
+  model_matches_active: boolean | null;
+  hypotheses: {
+    H2?: { arms: { model: string; label: string; roc_auc: number; roc_auc_ci_low: number; roc_auc_ci_high: number }[]; note?: string };
+    H3?: { roc_auc: number; ci_low: number; ci_high: number; target: number; met: boolean };
+    H4?: {
+      supported: boolean;
+      reject_rate?: number;
+      roc_auc_diff?: { diff: number; ci_low: number; ci_high: number };
+      net_profit_diff_per_1000?: { diff: number; ci_low: number; ci_high: number };
+    };
+    H5?: { ratio: number; ci_low: number; ci_high: number; required: number; met: boolean };
+    H8?: { model_minus_accept_all?: { diff: number; ci_low: number; ci_high: number } };
+  };
+  calibration: { ece: number; mean_pred_minus_observed: number } | null;
 }
 
 // ---- Portföy özeti (GET /stats/summary) ----
