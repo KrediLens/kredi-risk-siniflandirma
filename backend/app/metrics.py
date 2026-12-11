@@ -80,8 +80,10 @@ class MetricsStore:
 
     def summary(self, active_model_version: str | None = None) -> dict[str, Any]:
         d = self._load()
-        if d.get("data", {}).get("test_set_opened"):
-            # Test kümesi açılışı (T8.1) ayrı bir akıştır; bu uç nokta yalnızca doğrulama sonuçlarını sunar.
+        if (d.get("data", {}).get("test_set_opened") or d.get("test_set_opened")
+                or d.get("mode") == "test"):
+            # Test kümesi sonuçları (T9.1, final_test.py: alanlar üst düzeyde) GET /models/test-results'tan sunulur;
+            # bu uç nokta yalnızca doğrulama sonuçlarını sunar.
             raise MetricsUnavailable("Ölçüt dosyası test kümesi sonuçları içeriyor; bu uç noktada sunulmaz")
 
         metrics = d.get("metrics", {})

@@ -313,3 +313,30 @@ class ModelMetricsResponse(BaseModel):
     active_model_version: Optional[str] = None
     models: list[ModelMetrics]
     notes: list[str]
+
+
+# ---------------------------------------------------------------------------
+# Test kümesi sonuçları
+# ---------------------------------------------------------------------------
+class TestResultsResponse(BaseModel):
+    """GET /models/test-results: final_test.py çıktısı, sayılar değiştirilmeden."""
+
+    __test__ = False  # pytest bu sınıfı test sınıfı sanmasın
+
+    source: str
+    tables: list[str] = Field(..., description="Okunan tablo dosyaları (t04, t06, t07)")
+    task: Optional[str] = None
+    run_at: Optional[str] = None
+    evaluation_set: Optional[str] = None
+    n: Optional[int] = Field(None, description="Test kümesindeki kredi sayısı")
+    model: dict[str, Optional[str]] = Field(..., description="Değerlendirilen model: version, sha256")
+    active_model_version: Optional[str] = None
+    model_matches_active: Optional[bool] = Field(None, description="Değerlendirilen model API'de yüklü model mi")
+    frozen: dict[str, Any] = Field(..., description="Dondurulmuş eşikler, LGD, manifesto SHA-256")
+    freeze_verified: Optional[bool] = None
+    protocol: Optional[dict[str, Any]] = None
+    hypotheses: dict[str, Any] = Field(..., description="H2, H3, H4, H5, H8")
+    calibration: Optional[dict[str, Any]] = None
+    reported_metrics: Optional[dict[str, Any]] = None
+    risk_groups: Optional[list[dict[str, Any]]] = Field(None, description="t06: Düşük / Orta / Yüksek")
+    quarters: Optional[list[dict[str, Any]]] = Field(None, description="t07: 2015 çeyrekleri")

@@ -7,6 +7,7 @@ Uç noktalar:
     GET  /health          servis, veritabanı ve model durumu
     GET  /stats/summary   portföy özeti (risk grubu dağılımı, günlük sayılar)
     GET  /models/metrics  model ölçütleri (Tunahan'ın ölçüt dosyasından; varsayılan reports/bureau_metrics.json)
+    GET  /models/test-results  test kümesi 2015 sonuçları (H2–H5, H8, kalibrasyon; reports/test/)
     POST /predict         başvuruyu alır, temerrüt olasılığı + risk grubu + Türkçe gerekçe döndürür ve kaydeder
                           (?save=false: kaydetmeden yalnızca hesaplar); eğitim aralığı dışındaki girdiler
                           input_warnings listesinde döner (istek reddedilmez)
@@ -35,8 +36,9 @@ from .input_warnings import InputRanges
 from .metrics import MetricsStore, MetricsUnavailable
 from .model_service import ModelService
 from .schemas import (ApplicationDetail, ApplicationList, HealthResponse, LoanApplication, ModelMetricsResponse,
-                      PredictionResponse, StatsSummary)
+                      PredictionResponse, StatsSummary, TestResultsResponse)
 from .stats import portfolio_summary
+from .test_results import TestResultsStore
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("kredilens.api")
@@ -53,6 +55,7 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
         app.state.session_factory = make_session_factory(engine)
         app.state.model = model_service or ModelService.from_settings(settings)
         app.state.metrics = MetricsStore(settings.metrics_path)
+        app.state.test_results = TestResultsStore(settings.test_results_path)
         app.state.input_ranges = InputRanges.load(settings.input_ranges_path)
         yield
         engine.dispose()
@@ -208,6 +211,13 @@ def create_app(settings: Settings | None = None, model_service: ModelService | N
     def models_metrics(request: Request):
         try:
             return request.app.state.metrics.summary(request.app.state.model.version)
+        except MetricsUnavailable as e:
+            raise HTTPException(status_code=503, detail=str(e))
+
+    @app.get("/models/test-results", response_model=TestResultsResponse)
+    def models_test_results(request: Request):
+        try:
+            return request.app.state.test_results.summary(request.app.state.model.version)
         except MetricsUnavailable as e:
             raise HTTPException(status_code=503, detail=str(e))
 
