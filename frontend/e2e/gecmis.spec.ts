@@ -114,7 +114,8 @@ test.describe("başvuru geçmişi", () => {
     await expect(rows.nth(1)).toContainText("700–704");
     await expect(rows.nth(2)).toContainText("yeni_bir_amac");
     await expect(rows.nth(2)).toContainText("20 Kasım 2026");
-    await expect(page.getByText("Sahte model")).toHaveCount(0);
+    // Yalnızca sayfa içeriğinde aranır: sahte modelle çalışırken yan menüdeki durum kutusu da "Sahte model yüklü" yazar.
+    await expect(page.getByRole("main").getByText("Sahte model")).toHaveCount(0);
   });
 
   test("kayıt yokken boş durum, hata olursa yeniden deneme gösterilir", async ({ page }) => {
