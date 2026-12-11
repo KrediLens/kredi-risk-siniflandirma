@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { fillSample, patchStoredResult, submitSample } from "./helpers";
 
 test.describe("tutar alanlarında binlik ayırıcı", () => {

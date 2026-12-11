@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { fillSample, formatPercent, patchStoredResult, submitSample } from "./helpers";
 import { BUREAU_FIELDS } from "../lib/types";
 

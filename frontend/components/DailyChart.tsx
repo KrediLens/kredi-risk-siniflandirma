@@ -19,7 +19,7 @@ function DayTooltip({ active, payload, label }: { active?: boolean; payload?: To
   if (!active || !payload?.length || typeof label !== "string") return null;
   const total = payload.reduce((sum, p) => sum + Number(p.value ?? 0), 0);
   return (
-    <div className="rounded-md border border-line bg-surface px-3 py-2 text-sm shadow-md">
+    <div className="rounded-lg border border-line bg-surface px-3 py-2 text-sm shadow-md">
       <p className="text-muted">{longDay.format(asDate(label))}</p>
       <p className="font-semibold">{formatInteger(total)} tahmin</p>
       <ul className="mt-1 space-y-0.5">
@@ -51,23 +51,23 @@ export default function DailyChart({ daily }: { daily: DailyCounts[] }) {
       <div className="h-64" role="img" aria-label="Günlere göre tahmin sayısı; risk grubuna göre yığılmış sütun grafik. Değerler aşağıdaki tabloda.">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-            <CartesianGrid vertical={false} stroke="#e7e7e7" />
+            <CartesianGrid vertical={false} stroke="#e3ebed" />
             <XAxis
               dataKey="date"
               tickFormatter={(d: string) => shortDay.format(asDate(d))}
-              tick={{ fill: "#55617a", fontSize: 12 }}
+              tick={{ fill: "#4b646c", fontSize: 12 }}
               tickLine={false}
-              axisLine={{ stroke: "#c2c2c2" }}
+              axisLine={{ stroke: "#b9c9cd" }}
               minTickGap={16}
             />
             <YAxis
               allowDecimals={false}
-              tick={{ fill: "#55617a", fontSize: 12 }}
+              tick={{ fill: "#4b646c", fontSize: 12 }}
               tickLine={false}
               axisLine={false}
               width={36}
             />
-            <Tooltip content={<DayTooltip />} cursor={{ fill: "#16202e", fillOpacity: 0.05 }} />
+            <Tooltip content={<DayTooltip />} cursor={{ fill: "#132a30", fillOpacity: 0.05 }} />
             {RISK_GROUPS.map((g) => (
               // Beyaz kenar çizgisi, yığındaki parçalar arasındaki 2 px yüzey boşluğudur.
               <Bar key={g} dataKey={g} stackId="g" fill={RISK_FILL[g]} stroke="#ffffff" strokeWidth={2} maxBarSize={24} isAnimationActive={false} />

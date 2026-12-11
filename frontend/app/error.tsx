@@ -9,7 +9,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   }, [error]);
 
   return (
-    <div role="alert" className="rounded-lg border border-risk-high/50 bg-red-50 p-6 text-risk-high">
+    <div role="alert" className="rounded-lg border border-risk-high/50 bg-risk-high-bg p-6 text-risk-high">
       <h1 className="text-xl font-semibold">
         <span aria-hidden="true">✕ </span>Sayfa gösterilemedi
       </h1>
@@ -19,7 +19,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
       <button
         type="button"
         onClick={() => retry()}
-        className="mt-4 rounded-md border border-risk-high/60 bg-surface px-4 py-2 text-sm font-medium hover:bg-red-100"
+        className="mt-4 rounded-md border border-risk-high/60 bg-surface px-4 py-2 text-sm font-medium hover:bg-risk-high-bg"
       >
         Yeniden dene
       </button>

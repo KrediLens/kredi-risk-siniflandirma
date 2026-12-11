@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { formatPercent, patchStoredResult, submitSample } from "./helpers";
 import type { ApplicationList, ApplicationListItem } from "../lib/types";
 

@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page } from "./fixtures";
 import type { ApplicationDetail, PredictionResponse } from "../lib/types";
 
 /** Formu örnek değerlerle doldurur (gönderilmez). */

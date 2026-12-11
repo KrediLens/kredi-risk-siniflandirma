@@ -114,12 +114,12 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
   if (scenario.emp_length !== base.emp_length)
     changes.push(`Çalışma süresi: ${empLengthLabel(base.emp_length)} → ${empLengthLabel(scenario.emp_length)}`);
 
-  const select = "mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm";
+  const select = "mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm";
 
   return (
     <div className="space-y-6">
       {source && (
-        <p role="note" className="rounded-md border border-line bg-surface px-4 py-3 text-sm text-muted">
+        <p role="note" className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted">
           {source} Kendi başvurunuzla başlamak için{" "}
           <Link href="/gecmis" className="font-medium text-brand underline">
             başvuru geçmişinden
@@ -128,7 +128,7 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
         </p>
       )}
       {applicationId !== undefined && (
-        <p className="text-sm text-muted">
+        <p className="card px-5 py-3.5 text-sm text-muted">
           Başlangıç:{" "}
           <Link href={`/sonuc/${applicationId}`} className="font-medium text-brand underline">
             {applicationId} numaralı başvuru
@@ -142,7 +142,7 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
         <form
           aria-label="Senaryo değerleri"
           onSubmit={(e) => e.preventDefault()}
-          className="space-y-5 rounded-lg border border-line bg-surface p-5"
+          className="card space-y-5 p-6 sm:p-7"
         >
           {SLIDERS.map((spec) => (
             <SliderField
@@ -194,7 +194,7 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
               </select>
             </label>
           </div>
-          <details open={bureauOpen} onToggle={(e) => setBureauOpen(e.currentTarget.open)} className="rounded-md border border-line p-4">
+          <details open={bureauOpen} onToggle={(e) => setBureauOpen(e.currentTarget.open)} className="rounded-lg border border-line p-4">
             <summary className="cursor-pointer text-sm font-semibold">
               Kredi raporu bilgileri <span className="font-normal text-muted">({BUREAU_SPECS.length} alan)</span>
             </summary>
@@ -225,7 +225,7 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
               setError(null);
               setResets((n) => n + 1);
             }}
-            className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50"
           >
             Başlangıç değerlerine dön
           </button>
@@ -233,7 +233,7 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
 
         <section
           aria-labelledby="senaryo-sonuc"
-          className="space-y-4 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-4"
+          className="space-y-4 card p-5 lg:sticky lg:top-4"
         >
           <h2 id="senaryo-sonuc" className="text-base font-semibold">
             Senaryonun sonucu
@@ -247,7 +247,7 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
                   setError(null);
                   setAttempt((n) => n + 1);
                 }}
-                className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:bg-canvas"
+                className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:bg-soft"
               >
                 Yeniden dene
               </button>
@@ -296,7 +296,7 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
         </section>
       </div>
 
-      {shown && !pending && <ExplanationSection explanation={shown.explanation} />}
+      {shown && !pending && <ExplanationSection explanation={shown.explanation} probability={shown.probability_default} />}
     </div>
   );
 }
@@ -376,7 +376,7 @@ function BureauBox({
             commit(e.currentTarget.value);
           }
         }}
-        className="mt-1 block w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm tabular-nums aria-[invalid=true]:border-risk-high"
+        className="mt-1 block w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-sm tabular-nums aria-[invalid=true]:border-risk-high"
       />
       {invalid ? (
         <p id={`${id}-hata`} className="mt-1 text-sm text-risk-high">
@@ -462,7 +462,7 @@ function SliderField({
               commit(e.currentTarget.value);
             }
           }}
-          className="w-28 rounded-md border border-line bg-surface px-2 py-1.5 text-right text-sm tabular-nums aria-[invalid=true]:border-risk-high"
+          className="w-28 rounded-lg border border-line bg-surface px-2 py-1.5 text-right text-sm tabular-nums aria-[invalid=true]:border-risk-high"
         />
       </div>
       {invalid && (

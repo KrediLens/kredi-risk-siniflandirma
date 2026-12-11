@@ -1,23 +1,78 @@
 @import "tailwindcss";
 
-/* KrediLens renkleri. Risk grubu renkleri yalnızca renge dayanmaz; her yerde yazı ve simgeyle birlikte kullanılır. */
+/*
+ * KrediLens renkleri: petrol mavisi marka, tonlu zemin, üç risk rengi.
+ * Risk renkleri uygulamanın her yerinde aynıdır (rozet, ölçek, grafikler) ve hiçbir yerde tek başına bilgi
+ * taşımaz; her zaman yazı ve simgeyle birlikte kullanılır. risk-* tonları beyaz zeminde metin için en az 4,5:1
+ * karşıtlık verir; grafik dolguları lib/risk.ts içindeki RISK_FILL'dedir.
+ */
 @theme inline {
-  --color-ink: #16202e;
-  --color-muted: #55617a;
-  --color-line: #d9dfe9;
+  --color-ink: #132a30;
+  --color-muted: #4b646c;
+  --color-line: #d9e3e5;
   --color-surface: #ffffff;
-  --color-canvas: #f4f6fa;
-  --color-brand: #1d4ed8;
-  --color-brand-dark: #1e3a8a;
-  --color-risk-low: #166534;
-  --color-risk-mid: #92400e;
-  --color-risk-high: #991b1b;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-canvas: #e9f0f1;
+  --color-soft: #eef5f6;
+  --color-brand: #12606f;
+  --color-brand-dark: #0a3943;
+  --color-petrol-900: #072c35;
+  --color-petrol-800: #0a3943;
+  --color-petrol-700: #0e4a57;
+  --color-petrol-600: #12606f;
+  --color-petrol-500: #18798a;
+  --color-aqua: #5fd0cb;
+  --color-risk-low: #1a7a43;
+  --color-risk-mid: #a85a04;
+  --color-risk-high: #c42b2b;
+  --color-risk-low-bg: #e4f4ea;
+  --color-risk-mid-bg: #fef1dc;
+  --color-risk-high-bg: #fce8e8;
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-num: var(--font-plex-cond), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
+}
+
+/* Sayılar: dar yazı tipi, hizalı rakamlar. */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kart: içerik bölümlerinin ortak kabı. */
+@layer components {
+  .card {
+    border-radius: 0.875rem;
+    border: 1px solid rgb(7 44 53 / 0.06);
+    background: var(--color-surface);
+    box-shadow:
+      0 1px 2px rgb(7 44 53 / 0.06),
+      0 10px 30px -16px rgb(7 44 53 / 0.28);
+  }
+
+  /* Karşılama bandı: sayfa başlığı ve sayfanın ana sonucu. Alttaki içerik bandın üzerine biner. */
+  .hero-band {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(900px 400px at 85% -10%, rgb(95 208 203 / 0.2), transparent 60%),
+      linear-gradient(135deg, var(--color-petrol-700) 0%, var(--color-petrol-600) 55%, var(--color-petrol-500) 100%);
+  }
+
+  .hero-band::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300'%3E%3Cg fill='none' stroke='white' stroke-opacity='.06'%3E%3Cpath d='M0 220 C150 160 300 260 600 180'/%3E%3Cpath d='M0 240 C160 180 310 280 600 200'/%3E%3Cpath d='M0 260 C170 200 320 300 600 220'/%3E%3Cpath d='M0 200 C140 140 290 240 600 160'/%3E%3Cpath d='M0 180 C130 120 280 220 600 140'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 900px 450px;
+    background-position: right bottom;
+    background-repeat: no-repeat;
+  }
 }
 
 /*
@@ -44,6 +99,21 @@ body {
   outline-offset: 2px;
 }
 
+.hero-band :focus-visible,
+.sidebar :focus-visible {
+  outline-color: var(--color-aqua);
+}
+
+/* Kullanıcı hareketi azaltmayı seçtiyse açılış hareketleri yapılmaz. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
 /* Yazdırma: beyaz zemin, gezinme ve düğmeler yok (print:hidden), renkli rozet ve çubuklar korunur. */
 @page {
   margin: 16mm 14mm;
@@ -58,6 +128,21 @@ body {
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  .card {
+    box-shadow: none;
+    border-color: var(--color-line);
+  }
+
+  /* Bant yazdırmada beyaz zemine döner; yazılar koyu okunur. */
+  .hero-band {
+    background: #fff;
+    color: var(--color-ink);
+  }
+
+  .hero-band::after {
+    display: none;
   }
 
   /* Bir kutu iki sayfaya bölünmesin; başlık, ait olduğu içerikten ayrılmasın. */

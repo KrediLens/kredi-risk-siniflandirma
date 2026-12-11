@@ -1,11 +1,12 @@
 "use client";
 
 import { distinctModelLabels, familyLabel, weightingLabel } from "@/lib/models";
-import type { ModelMetrics, ModelMetricsResponse } from "@/lib/types";
+import type { ModelMetrics, ModelMetricsResponse, TestResults } from "@/lib/types";
 import { useApiData } from "@/lib/useApiData";
 import AucDotPlot from "./AucDotPlot";
 import ScrollRegion from "./ScrollRegion";
 import { EmptyState, ErrorState, LoadingState } from "./StateViews";
+import TestResultsSection from "./TestResultsSection";
 
 const f3 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const f4 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
@@ -15,7 +16,7 @@ const num = (fmt: Intl.NumberFormat, x: number | null | undefined) => (typeof x 
 
 function Tag({ children }: { children: React.ReactNode }) {
   return (
-    <span className="ml-2 inline-block rounded border border-brand/40 bg-blue-50 px-1.5 py-0.5 text-xs font-medium text-brand-dark">
+    <span className="ml-2 inline-block rounded border border-brand/40 bg-soft px-1.5 py-0.5 text-xs font-medium text-brand-dark">
       {children}
     </span>
   );
@@ -23,6 +24,8 @@ function Tag({ children }: { children: React.ReactNode }) {
 
 export default function ModelsView() {
   const { data, error, reload } = useApiData<ModelMetricsResponse>("/models/metrics");
+  // Test sonuçları ayrı uç noktadan gelir; dosya yoksa (503) bölüm gösterilmez, sayfa doğrulama ölçütleriyle kalır.
+  const test = useApiData<TestResults>("/models/test-results").data;
 
   if (error) {
     return (
@@ -50,27 +53,31 @@ export default function ModelsView() {
 
   return (
     <div className="space-y-6">
-      <p role="note" className="rounded-md border border-line bg-surface px-4 py-3 text-sm">
+      <p role="note" className="rounded-lg border border-line bg-surface px-4 py-3 text-sm">
         Ölçütler <strong>doğrulama kümesinde</strong> hesaplanmıştır
         {data.evaluation_set_description && <>: {data.evaluation_set_description}</>}
         {typeof n === "number" && <>; {int.format(n)} kredi</>}.{" "}
-        {data.test_set_opened
-          ? "Test kümesi açılmıştır."
-          : "Test kümesi henüz açılmadı; bu değerler son sonuç değildir."}
+        {test
+          ? "Bu tablo model seçimi içindir; projenin son sonuçları aşağıdaki test kümesi bölümündedir."
+          : data.test_set_opened
+            ? "Test kümesi açılmıştır."
+            : "Test kümesi henüz açılmadı; bu değerler son sonuç değildir."}
       </p>
 
-      <section aria-labelledby="auc-baslik" className="rounded-lg border border-line bg-surface p-6">
+      {test && <TestResultsSection data={test} />}
+
+      <section aria-labelledby="auc-baslik" className="card p-6">
         <h2 id="auc-baslik" className="text-base font-semibold">
-          Ayırt etme gücü: ROC-AUC ve %95 güven aralığı
+          Doğrulama kümesinde ayırt etme gücü: ROC-AUC ve %95 güven aralığı
         </h2>
         <div className="mt-4">
           <AucDotPlot models={data.models} setKey={setKey} />
         </div>
       </section>
 
-      <section aria-labelledby="tablo-baslik" className="rounded-lg border border-line bg-surface p-6">
+      <section aria-labelledby="tablo-baslik" className="card p-6">
         <h2 id="tablo-baslik" className="text-base font-semibold">
-          Ölçüt tablosu
+          Doğrulama kümesi ölçüt tablosu
         </h2>
         <ScrollRegion label="Model ölçütleri tablosu" className="mt-3">
           <table className="w-full min-w-[52rem] text-sm">
@@ -128,7 +135,7 @@ export default function ModelsView() {
         </p>
       </section>
 
-      <section aria-labelledby="not-baslik" className="rounded-lg border border-line bg-surface p-6 text-sm">
+      <section aria-labelledby="not-baslik" className="card p-6 text-sm">
         <h2 id="not-baslik" className="text-base font-semibold">
           Notlar ve kaynak
         </h2>

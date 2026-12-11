@@ -49,7 +49,7 @@ const hasBureauText = (v: FormValues) => BUREAU_SPECS.some((s) => v[s.field].tri
 const hasBureauError = (e: FormErrors) => BUREAU_SPECS.some((s) => e[s.field]);
 
 const inputClass =
-  "mt-1 block w-full rounded-md border bg-surface px-3 py-2 text-base shadow-sm aria-[invalid=true]:border-risk-high border-line";
+  "mt-1.5 block w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-[15px] text-ink shadow-[inset_0_1px_2px_rgb(7_44_53/0.04)] transition-colors hover:border-petrol-500/50 focus:border-petrol-500 aria-[invalid=true]:border-risk-high";
 
 /**
  * Bu sekmede daha önce girilen değerler varsa form onlarla açılır. Sunucuda ve ilk çizimde form boştur;
@@ -187,7 +187,7 @@ function FormBody({ initial }: { initial: FormValues }) {
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="rounded-md border border-risk-high/50 bg-red-50 px-4 py-3 text-sm text-risk-high"
+          className="rounded-lg border border-risk-high/50 bg-risk-high-bg px-4 py-3 text-sm text-risk-high"
         >
           <p className="font-semibold">Form gönderilemedi: {errorEntries.length} alan düzeltilmeli</p>
           <ul className="mt-1 list-disc pl-5">
@@ -204,9 +204,9 @@ function FormBody({ initial }: { initial: FormValues }) {
       )}
       {submitError && <ErrorNotice error={submitError} title="Başvuru değerlendirilemedi" />}
 
-      <fieldset className="rounded-lg border border-line bg-surface p-5">
-        <legend className="px-1 text-base font-semibold">Kredi</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <fieldset className="card p-6 sm:p-7">
+        <legend className="float-left mb-5 w-full text-[17px] font-semibold tracking-tight">Kredi</legend>
+        <div className="clear-both grid gap-x-6 gap-y-5 sm:grid-cols-2">
           {numeric("loan_amnt", "decimal")}
           {field("purpose", (props) => (
             <select {...props} value={values.purpose} onChange={(e) => set("purpose", e.target.value)}>
@@ -221,9 +221,9 @@ function FormBody({ initial }: { initial: FormValues }) {
         </div>
       </fieldset>
 
-      <fieldset className="rounded-lg border border-line bg-surface p-5">
-        <legend className="px-1 text-base font-semibold">Başvuran</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <fieldset className="card p-6 sm:p-7">
+        <legend className="float-left mb-5 w-full text-[17px] font-semibold tracking-tight">Başvuran</legend>
+        <div className="clear-both grid gap-x-6 gap-y-5 sm:grid-cols-2">
           {numeric("annual_inc", "decimal")}
           {numeric("dti", "decimal")}
           {field(
@@ -253,9 +253,9 @@ function FormBody({ initial }: { initial: FormValues }) {
         </div>
       </fieldset>
 
-      <fieldset className="rounded-lg border border-line bg-surface p-5">
-        <legend className="px-1 text-base font-semibold">Kredi geçmişi</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <fieldset className="card p-6 sm:p-7">
+        <legend className="float-left mb-5 w-full text-[17px] font-semibold tracking-tight">Kredi geçmişi</legend>
+        <div className="clear-both grid gap-x-6 gap-y-5 sm:grid-cols-2">
           {numeric("fico", "numeric")}
           {field("earliest_cr_line", (props) => (
             <input
@@ -275,9 +275,9 @@ function FormBody({ initial }: { initial: FormValues }) {
       <details
         open={bureauOpen}
         onToggle={(e) => setBureauOpen(e.currentTarget.open)}
-        className="rounded-lg border border-line bg-surface p-5"
+        className="card p-6 sm:p-7"
       >
-        <summary className="cursor-pointer text-base font-semibold">
+        <summary className="cursor-pointer text-[17px] font-semibold tracking-tight">
           Kredi raporu bilgileri <span className="font-normal text-muted">(isteğe bağlı, {BUREAU_SPECS.length} alan)</span>
         </summary>
         <p id="kredi-raporu-aciklama" className="mt-2 text-sm text-muted">
@@ -294,7 +294,7 @@ function FormBody({ initial }: { initial: FormValues }) {
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-md bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+          className="inline-flex min-h-11 items-center rounded-lg bg-brand px-6 text-[15px] font-semibold text-white shadow-[0_6px_16px_-8px_rgb(18_96_111/0.7)] hover:bg-brand-dark disabled:opacity-60"
         >
           {submitting ? "Değerlendiriliyor…" : "Başvuruyu değerlendir"}
         </button>
@@ -305,7 +305,7 @@ function FormBody({ initial }: { initial: FormValues }) {
             setErrors({});
             setBureauOpen(true);
           }}
-          className="rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-medium hover:bg-canvas"
+          className="rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium hover:bg-soft"
         >
           Örnek değerlerle doldur
         </button>
@@ -315,7 +315,7 @@ function FormBody({ initial }: { initial: FormValues }) {
             // Taslağın silinmesi formu boş olarak yeniden kurar (hata iletileri de gider).
             clearDraft();
           }}
-          className="rounded-md px-3 py-2.5 text-sm font-medium text-muted hover:text-ink"
+          className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted hover:text-ink"
         >
           Temizle
         </button>

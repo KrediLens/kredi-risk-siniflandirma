@@ -29,7 +29,7 @@ export default function ApiStatus() {
   }, []);
 
   return (
-    <section aria-labelledby="durum-baslik" className="rounded-lg border border-line bg-surface p-5">
+    <section aria-labelledby="durum-baslik" className="card p-5">
       <h2 id="durum-baslik" className="text-base font-semibold">
         Servis durumu
       </h2>
@@ -53,7 +53,7 @@ export default function ApiStatus() {
             <dt className="text-muted">Model sürümü</dt>
             <dd className="break-all">{state.health.model_version}</dd>
             {state.health.is_mock_model && (
-              <dd className="col-span-2 mt-2 rounded border border-risk-mid/40 bg-amber-50 px-3 py-2 text-risk-mid">
+              <dd className="col-span-2 mt-2 rounded border border-risk-mid/40 bg-risk-mid-bg px-3 py-2 text-risk-mid">
                 ! Sahte (mock) model yüklü: eğitilmiş model dosyası bulunamadı. Gösterilen olasılıklar gerçek
                 değildir.
               </dd>

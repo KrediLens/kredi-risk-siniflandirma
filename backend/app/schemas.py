@@ -131,6 +131,11 @@ class Explanation(BaseModel):
     method: Literal["tree_shap", "linear_logit", "mock_linear"]
     unit: Literal["log_odds"]
     base_value: float = Field(..., description="Modelin taban log-odds değeri")
+    base_probability: Optional[float] = Field(
+        None,
+        description="Taban değerin kalibre edilmiş olasılığı (tüm etkenler ortalamadayken). Kalibrasyon log-odds'ta "
+        "doğrusal olduğu için ara olasılıklar bununla ve son olasılıkla tam hesaplanabilir; bilinmiyorsa boş.",
+    )
     factors: list[ExplanationFactor] = Field(..., description="Tüm değişken grupları, etkisi büyükten küçüğe")
     summary: list[str] = Field(..., description="En etkili gerekçelerin Türkçe cümleleri")
 

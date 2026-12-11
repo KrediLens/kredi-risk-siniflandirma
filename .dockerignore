@@ -22,3 +22,5 @@ frontend
 *.db
 *.log
 pgdata
+# Rapor şekilleri API tarafından okunmaz (yalnızca JSON/CSV); imaja girmez.
+reports/**/*.png

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("ana sayfa servis durumunu ve gezinmeyi gösterir", async ({ page, request }) => {
   const health = await (await request.get("/api/health")).json();

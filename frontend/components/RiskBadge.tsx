@@ -1,18 +1,18 @@
+import { RISK_ICON } from "@/lib/risk";
 import type { RiskGroup } from "@/lib/types";
 
 /** Risk grubu renge ek olarak simge ve yazıyla verilir; renk tek başına bilgi taşımaz. */
-const STYLES: Record<RiskGroup, { icon: string; className: string }> = {
-  Düşük: { icon: "✓", className: "border-risk-low text-risk-low bg-green-50" },
-  Orta: { icon: "!", className: "border-risk-mid text-risk-mid bg-amber-50" },
-  Yüksek: { icon: "▲", className: "border-risk-high text-risk-high bg-red-50" },
+const STYLES: Record<RiskGroup, string> = {
+  Düşük: "border-risk-low/40 text-risk-low bg-risk-low-bg",
+  Orta: "border-risk-mid/40 text-risk-mid bg-risk-mid-bg",
+  Yüksek: "border-risk-high/40 text-risk-high bg-risk-high-bg",
 };
 
 export default function RiskBadge({ group, size = "md" }: { group: RiskGroup; size?: "md" | "lg" }) {
-  const style = STYLES[group];
-  const sizing = size === "lg" ? "px-4 py-2 text-xl" : "px-2.5 py-0.5 text-sm";
+  const sizing = size === "lg" ? "px-4 py-1.5 text-lg" : "px-2.5 py-0.5 text-sm";
   return (
-    <span className={`inline-flex items-center gap-2 rounded-md border-2 font-semibold ${sizing} ${style.className}`}>
-      <span aria-hidden="true">{style.icon}</span>
+    <span className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border font-semibold ${sizing} ${STYLES[group]}`}>
+      <span aria-hidden="true">{RISK_ICON[group]}</span>
       {group} risk
     </span>
   );

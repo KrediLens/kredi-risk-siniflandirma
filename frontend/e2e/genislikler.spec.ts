@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { expectNoHorizontalOverflow, submitSample } from "./helpers";
 
 /** Denetlenen genişlikler: telefon, tablet, dizüstü. */
