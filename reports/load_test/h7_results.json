@@ -1,0 +1,202 @@
+{
+  "task": "H7 yanıt süresi ve yük testi",
+  "created": "2026-12-11T18:57:07+00:00",
+  "criterion": "Tek kullanıcı, kayıtlı POST /predict: uçtan uca p95 < 1000 ms ve hata yok",
+  "verdict": {
+    "result": "sağlandı",
+    "passed": true,
+    "p95_ms": 88.76,
+    "text": "Tek kullanıcıda kayıtlı tahminin uçtan uca p95 süresi 88,8 ms (eşik 1000 ms), 0 hata. p95, 20 eş zamanlı kullanıcıda 1 sn'yi aşıyor."
+  },
+  "health": {
+    "status": "ok",
+    "database": "ok",
+    "model_version": "lgbm_bureau20_platt",
+    "is_mock_model": false
+  },
+  "config": {
+    "base_url": "http://127.0.0.1:8001",
+    "warmup": 20,
+    "sequential": 500,
+    "sequential_nosave": 200,
+    "levels": [
+      5,
+      10,
+      20
+    ],
+    "per_level": 400,
+    "seed": 2026,
+    "timeout": 30.0,
+    "allow_mock": false,
+    "bureau_share_pct": 64.9,
+    "applications_generated": 1920
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count": 12,
+    "client_python": "3.14.6",
+    "docker_server": "29.10.1",
+    "git_commit": "aa46a493ec212e1b08db584f4182f22f5bd823a8",
+    "model_file": "models\\artifacts\\lgbm_bureau20_platt.joblib",
+    "model_sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c",
+    "note": "İstemci ve sunucu aynı bilgisayarda; ağ gecikmesi yerel döngü kadardır."
+  },
+  "phases": [
+    {
+      "phase": "Tek kullanıcı, kayıtlı",
+      "concurrency": 1,
+      "saved": true,
+      "requests": 500,
+      "ok": 500,
+      "errors": 0,
+      "error_kinds": [],
+      "wall_seconds": 29.88,
+      "throughput_rps": 16.73,
+      "client_ms": {
+        "n": 500,
+        "mean": 59.7,
+        "p50": 55.02,
+        "p90": 81.64,
+        "p95": 88.76,
+        "p99": 116.9,
+        "max": 140.8,
+        "share_under_1s": 1.0
+      },
+      "server_ms": {
+        "n": 500,
+        "mean": 55.54,
+        "p50": 51.53,
+        "p90": 76.5,
+        "p95": 82.17,
+        "p99": 96.69,
+        "max": 117.92,
+        "share_under_1s": 1.0
+      }
+    },
+    {
+      "phase": "Tek kullanıcı, kayıtsız",
+      "concurrency": 1,
+      "saved": false,
+      "requests": 200,
+      "ok": 200,
+      "errors": 0,
+      "error_kinds": [],
+      "wall_seconds": 10.67,
+      "throughput_rps": 18.74,
+      "client_ms": {
+        "n": 200,
+        "mean": 53.29,
+        "p50": 47.05,
+        "p90": 73.72,
+        "p95": 85.53,
+        "p99": 95.08,
+        "max": 165.92,
+        "share_under_1s": 1.0
+      },
+      "server_ms": {
+        "n": 200,
+        "mean": 49.31,
+        "p50": 43.64,
+        "p90": 68.36,
+        "p95": 76.77,
+        "p99": 87.38,
+        "max": 162.4,
+        "share_under_1s": 1.0
+      }
+    },
+    {
+      "phase": "Eş zamanlı, kayıtlı",
+      "concurrency": 5,
+      "saved": true,
+      "requests": 400,
+      "ok": 400,
+      "errors": 0,
+      "error_kinds": [],
+      "wall_seconds": 22.63,
+      "throughput_rps": 17.67,
+      "client_ms": {
+        "n": 400,
+        "mean": 282.57,
+        "p50": 276.54,
+        "p90": 357.48,
+        "p95": 384.06,
+        "p99": 451.58,
+        "max": 520.98,
+        "share_under_1s": 1.0
+      },
+      "server_ms": {
+        "n": 400,
+        "mean": 257.63,
+        "p50": 251.98,
+        "p90": 333.45,
+        "p95": 353.64,
+        "p99": 410.28,
+        "max": 471.29,
+        "share_under_1s": 1.0
+      }
+    },
+    {
+      "phase": "Eş zamanlı, kayıtlı",
+      "concurrency": 10,
+      "saved": true,
+      "requests": 400,
+      "ok": 400,
+      "errors": 0,
+      "error_kinds": [],
+      "wall_seconds": 22.81,
+      "throughput_rps": 17.53,
+      "client_ms": {
+        "n": 400,
+        "mean": 569.2,
+        "p50": 583.58,
+        "p90": 701.6,
+        "p95": 744.08,
+        "p99": 786.89,
+        "max": 846.44,
+        "share_under_1s": 1.0
+      },
+      "server_ms": {
+        "n": 400,
+        "mean": 518.48,
+        "p50": 535.31,
+        "p90": 647.78,
+        "p95": 687.37,
+        "p99": 743.13,
+        "max": 781.72,
+        "share_under_1s": 1.0
+      }
+    },
+    {
+      "phase": "Eş zamanlı, kayıtlı",
+      "concurrency": 20,
+      "saved": true,
+      "requests": 400,
+      "ok": 400,
+      "errors": 0,
+      "error_kinds": [],
+      "wall_seconds": 23.1,
+      "throughput_rps": 17.32,
+      "client_ms": {
+        "n": 400,
+        "mean": 1149.6,
+        "p50": 1181.79,
+        "p90": 1448.58,
+        "p95": 1585.97,
+        "p99": 1754.34,
+        "max": 1894.35,
+        "share_under_1s": 0.2325
+      },
+      "server_ms": {
+        "n": 400,
+        "mean": 1044.68,
+        "p50": 1086.56,
+        "p90": 1372.43,
+        "p95": 1469.86,
+        "p99": 1624.79,
+        "max": 1796.53,
+        "share_under_1s": 0.355
+      }
+    }
+  ]
+}
