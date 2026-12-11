@@ -48,6 +48,13 @@ class Settings:
             os.getenv("METRICS_PATH", str(PROJECT_ROOT / "reports" / "bureau_metrics.json"))
         )
     )
+    # Test kümesi sonuçları (Tunahan'ın final_test.py çıktısı, T9.1; GET /models/test-results). Aynı klasördeki
+    # t04/t06/t07 tabloları da okunur.
+    test_results_path: Path = field(
+        default_factory=lambda: Path(
+            os.getenv("TEST_RESULTS_PATH", str(PROJECT_ROOT / "reports" / "test" / "test_results.json"))
+        )
+    )
     # Girdi uyarı aralıkları (Tunahan'ın T7.4 tablosu; imaja reports/ ile girer). Yoksa uyarılar kapalı.
     input_ranges_path: Path = field(
         default_factory=lambda: Path(
