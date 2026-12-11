@@ -1,0 +1,715 @@
+{
+  "task": "H6 açıklanabilirlik — her başvuruda 3 Türkçe gerekçe",
+  "created": "2026-12-11T19:06:46+00:00",
+  "criterion": "Her başvuruda özet (summary) tam 3 Türkçe gerekçe cümlesi içerir",
+  "verdict": {
+    "result": "sağlandı",
+    "passed": true,
+    "text": "1000 başvurunun 1000'inde gerekçe üretildi; 1000'inde özet tam 3 Türkçe cümle (%100,0). Toplamsallık her başvuruda sağlanıyor (en büyük fark 5.5e-06)."
+  },
+  "model": {
+    "version": "lgbm_bureau20_platt",
+    "is_mock": false,
+    "method": "tree_shap",
+    "thresholds": {
+      "low": 0.1075,
+      "high": 0.2643
+    },
+    "thresholds_provisional": false
+  },
+  "config": {
+    "count": 1000,
+    "seed": 2026,
+    "fixed_now": "2026-12-01T12:00:00+00:00"
+  },
+  "metrics": {
+    "n": 1000,
+    "explained": 1000,
+    "summary_exact": 1000,
+    "summary_length_counts": {
+      "3": 1000
+    },
+    "additivity_max_abs_error": 5.5364509776723025e-06,
+    "additivity_checked": 1000,
+    "apps_with_missing_factor_skipped": 67,
+    "bureau_share": 0.625,
+    "risk_group_counts": {
+      "Düşük": 400,
+      "Orta": 498,
+      "Yüksek": 102
+    },
+    "explain_ms": {
+      "p50": 16.999,
+      "p95": 20.024,
+      "max": 34.508
+    }
+  },
+  "summary_groups": [
+    {
+      "feature": "fico",
+      "label": "FICO puanı",
+      "count": 649,
+      "share_of_apps": 0.649,
+      "increases_share": 0.5254
+    },
+    {
+      "feature": "annual_inc",
+      "label": "Yıllık gelir",
+      "count": 630,
+      "share_of_apps": 0.63,
+      "increases_share": 0.1762
+    },
+    {
+      "feature": "loan_to_income",
+      "label": "Kredi tutarının gelire oranı",
+      "count": 441,
+      "share_of_apps": 0.441,
+      "increases_share": 0.5805
+    },
+    {
+      "feature": "purpose",
+      "label": "Kredi amacı",
+      "count": 248,
+      "share_of_apps": 0.248,
+      "increases_share": 0.7137
+    },
+    {
+      "feature": "inq_last_6mths",
+      "label": "Son 6 aydaki kredi sorgusu",
+      "count": 180,
+      "share_of_apps": 0.18,
+      "increases_share": 0.8556
+    },
+    {
+      "feature": "loan_amnt",
+      "label": "Kredi tutarı",
+      "count": 178,
+      "share_of_apps": 0.178,
+      "increases_share": 0.9888
+    },
+    {
+      "feature": "acc_open_past_24mths",
+      "label": "Son 24 ayda açılan hesap",
+      "count": 154,
+      "share_of_apps": 0.154,
+      "increases_share": 0.8312
+    },
+    {
+      "feature": "dti",
+      "label": "Borç/gelir oranı",
+      "count": 142,
+      "share_of_apps": 0.142,
+      "increases_share": 0.831
+    },
+    {
+      "feature": "revol_util",
+      "label": "Döner kredi kullanım oranı",
+      "count": 87,
+      "share_of_apps": 0.087,
+      "increases_share": 0.6437
+    },
+    {
+      "feature": "open_acc",
+      "label": "Açık kredi hesabı sayısı",
+      "count": 38,
+      "share_of_apps": 0.038,
+      "increases_share": 0.9737
+    },
+    {
+      "feature": "mo_sin_old_rev_tl_op",
+      "label": "En eski döner hesabın yaşı (ay)",
+      "count": 30,
+      "share_of_apps": 0.03,
+      "increases_share": 0.0333
+    },
+    {
+      "feature": "total_bc_limit",
+      "label": "Toplam kredi kartı limiti",
+      "count": 28,
+      "share_of_apps": 0.028,
+      "increases_share": 1.0
+    },
+    {
+      "feature": "num_tl_op_past_12m",
+      "label": "Son 12 ayda açılan hesap",
+      "count": 28,
+      "share_of_apps": 0.028,
+      "increases_share": 1.0
+    },
+    {
+      "feature": "avg_cur_bal",
+      "label": "Hesap başına ortalama bakiye",
+      "count": 27,
+      "share_of_apps": 0.027,
+      "increases_share": 0.0
+    },
+    {
+      "feature": "mths_since_recent_bc",
+      "label": "En yeni kredi kartından bu yana geçen ay",
+      "count": 19,
+      "share_of_apps": 0.019,
+      "increases_share": 0.5263
+    },
+    {
+      "feature": "bc_open_to_buy",
+      "label": "Kredi kartlarında kullanılabilir limit",
+      "count": 19,
+      "share_of_apps": 0.019,
+      "increases_share": 1.0
+    },
+    {
+      "feature": "revol_bal",
+      "label": "Toplam döner kredi bakiyesi",
+      "count": 19,
+      "share_of_apps": 0.019,
+      "increases_share": 1.0
+    },
+    {
+      "feature": "bc_util",
+      "label": "Kredi kartı kullanım oranı",
+      "count": 14,
+      "share_of_apps": 0.014,
+      "increases_share": 1.0
+    },
+    {
+      "feature": "mths_since_recent_inq",
+      "label": "Son sorgudan bu yana geçen ay",
+      "count": 13,
+      "share_of_apps": 0.013,
+      "increases_share": 1.0
+    },
+    {
+      "feature": "mo_sin_old_il_acct",
+      "label": "En eski taksitli hesabın yaşı (ay)",
+      "count": 12,
+      "share_of_apps": 0.012,
+      "increases_share": 1.0
+    },
+    {
+      "feature": "mths_since_last_delinq",
+      "label": "Son gecikmeden bu yana geçen ay",
+      "count": 12,
+      "share_of_apps": 0.012,
+      "increases_share": 1.0
+    },
+    {
+      "feature": "total_rev_hi_lim",
+      "label": "Toplam döner kredi limiti",
+      "count": 12,
+      "share_of_apps": 0.012,
+      "increases_share": 1.0
+    },
+    {
+      "feature": "num_il_tl",
+      "label": "Taksitli hesap sayısı",
+      "count": 8,
+      "share_of_apps": 0.008,
+      "increases_share": 0.875
+    },
+    {
+      "feature": "percent_bc_gt_75",
+      "label": "Kullanımı %75'i aşan kart payı",
+      "count": 4,
+      "share_of_apps": 0.004,
+      "increases_share": 0.0
+    },
+    {
+      "feature": "home_ownership",
+      "label": "Ev sahipliği durumu",
+      "count": 3,
+      "share_of_apps": 0.003,
+      "increases_share": 1.0
+    },
+    {
+      "feature": "total_acc",
+      "label": "Kredi dosyasındaki toplam hesap sayısı",
+      "count": 2,
+      "share_of_apps": 0.002,
+      "increases_share": 1.0
+    },
+    {
+      "feature": "mo_sin_rcnt_tl",
+      "label": "En yeni hesabın yaşı (ay)",
+      "count": 2,
+      "share_of_apps": 0.002,
+      "increases_share": 0.0
+    },
+    {
+      "feature": "credit_age",
+      "label": "Kredi geçmişinin uzunluğu",
+      "count": 1,
+      "share_of_apps": 0.001,
+      "increases_share": 1.0
+    }
+  ],
+  "examples": [
+    {
+      "title": "Örnek 1 — Düşük risk",
+      "probability": 0.0761,
+      "risk_group": "Düşük",
+      "application_date": "2025-12-13",
+      "has_bureau": true,
+      "application": {
+        "acc_open_past_24mths": 8,
+        "bc_open_to_buy": 552.0,
+        "mths_since_recent_bc": 12,
+        "total_bc_limit": 6900.0,
+        "revol_bal": 9764.0,
+        "bc_util": 92.0,
+        "avg_cur_bal": 40808.0,
+        "mo_sin_old_il_acct": 86,
+        "tot_hi_cred_lim": 259000.0,
+        "mths_since_recent_inq": 10,
+        "mo_sin_old_rev_tl_op": 285,
+        "num_tl_op_past_12m": 4,
+        "total_acc": 22,
+        "num_il_tl": 8,
+        "mo_sin_rcnt_tl": 5,
+        "total_rev_hi_lim": 11500.0,
+        "total_bal_ex_mort": 23039.0,
+        "total_il_high_credit_limit": 34500.0,
+        "percent_bc_gt_75": 100.0,
+        "loan_amnt": 12500.0,
+        "annual_inc": 59000.0,
+        "dti": 20.8,
+        "emp_length": 2,
+        "home_ownership": "MORTGAGE",
+        "purpose": "credit_card",
+        "fico_range_low": 730,
+        "fico_range_high": 734,
+        "open_acc": 5,
+        "delinq_2yrs": 0,
+        "revol_util": 84.9,
+        "inq_last_6mths": 0,
+        "earliest_cr_line": "2001-09-01",
+        "application_date": "2025-12-13"
+      },
+      "inputs": {
+        "loan_amnt": "12.500 $",
+        "annual_inc": "59.000 $",
+        "dti": "%20,8",
+        "open_acc": "5",
+        "delinq_2yrs": "0",
+        "revol_util": "%84,9",
+        "inq_last_6mths": "0",
+        "fico": "730–734",
+        "credit_age": "24 yıl 3 ay",
+        "emp_length": "2 yıl",
+        "loan_to_income": "0,21",
+        "home_ownership": "ipotekli konut",
+        "purpose": "kredi kartı borcu",
+        "acc_open_past_24mths": "8",
+        "bc_open_to_buy": "552 $",
+        "mths_since_recent_bc": "12 ay",
+        "total_bc_limit": "6.900 $",
+        "revol_bal": "9.764 $",
+        "bc_util": "%92,0",
+        "avg_cur_bal": "40.808 $",
+        "mo_sin_old_il_acct": "86 ay",
+        "tot_hi_cred_lim": "259.000 $",
+        "mths_since_recent_inq": "10 ay",
+        "mo_sin_old_rev_tl_op": "285 ay",
+        "num_tl_op_past_12m": "4",
+        "total_acc": "22",
+        "num_il_tl": "8",
+        "mo_sin_rcnt_tl": "5 ay",
+        "total_rev_hi_lim": "11.500 $",
+        "total_bal_ex_mort": "23.039 $",
+        "total_il_high_credit_limit": "34.500 $",
+        "percent_bc_gt_75": "%100,0",
+        "mths_since_last_delinq": "kayıtlı gecikme yok"
+      },
+      "summary": [
+        "FICO puanı (730–734) riski azaltıyor.",
+        "Son 24 ayda açılan hesap (8) riski artırıyor.",
+        "Hesap başına ortalama bakiye (40.808 $) riski azaltıyor."
+      ],
+      "base_value": -2.124639,
+      "top_factors": [
+        {
+          "feature": "fico",
+          "label": "FICO puanı",
+          "value": "730–734",
+          "contribution": -0.339005,
+          "direction": "decreases_risk"
+        },
+        {
+          "feature": "acc_open_past_24mths",
+          "label": "Son 24 ayda açılan hesap",
+          "value": "8",
+          "contribution": 0.212831,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "avg_cur_bal",
+          "label": "Hesap başına ortalama bakiye",
+          "value": "40.808 $",
+          "contribution": -0.118242,
+          "direction": "decreases_risk"
+        },
+        {
+          "feature": "purpose",
+          "label": "Kredi amacı",
+          "value": "kredi kartı borcu",
+          "contribution": -0.113139,
+          "direction": "decreases_risk"
+        },
+        {
+          "feature": "num_tl_op_past_12m",
+          "label": "Son 12 ayda açılan hesap",
+          "value": "4",
+          "contribution": 0.113079,
+          "direction": "increases_risk"
+        }
+      ]
+    },
+    {
+      "title": "Örnek 2 — Orta risk",
+      "probability": 0.1531,
+      "risk_group": "Orta",
+      "application_date": "2026-03-03",
+      "has_bureau": true,
+      "application": {
+        "acc_open_past_24mths": 1,
+        "bc_open_to_buy": 9080.0,
+        "mths_since_recent_bc": 40,
+        "total_bc_limit": 27600.0,
+        "revol_bal": 24180.0,
+        "bc_util": 67.1,
+        "avg_cur_bal": 14502.0,
+        "mo_sin_old_il_acct": 244,
+        "tot_hi_cred_lim": 40500.0,
+        "mths_since_recent_inq": 2,
+        "mo_sin_old_rev_tl_op": 235,
+        "num_tl_op_past_12m": 1,
+        "total_acc": 5,
+        "num_il_tl": 1,
+        "mo_sin_rcnt_tl": 2,
+        "total_rev_hi_lim": 32500.0,
+        "total_bal_ex_mort": 29005.0,
+        "total_il_high_credit_limit": 8000.0,
+        "percent_bc_gt_75": 100.0,
+        "mths_since_last_delinq": 57,
+        "loan_amnt": 33500.0,
+        "annual_inc": 57000.0,
+        "dti": 18.0,
+        "emp_length": 3,
+        "home_ownership": "RENT",
+        "purpose": "debt_consolidation",
+        "fico_range_low": 685,
+        "fico_range_high": 689,
+        "open_acc": 2,
+        "delinq_2yrs": 0,
+        "revol_util": 74.4,
+        "inq_last_6mths": 4,
+        "earliest_cr_line": "2005-05-01",
+        "application_date": "2026-03-03"
+      },
+      "inputs": {
+        "loan_amnt": "33.500 $",
+        "annual_inc": "57.000 $",
+        "dti": "%18,0",
+        "open_acc": "2",
+        "delinq_2yrs": "0",
+        "revol_util": "%74,4",
+        "inq_last_6mths": "4",
+        "fico": "685–689",
+        "credit_age": "20 yıl 10 ay",
+        "emp_length": "3 yıl",
+        "loan_to_income": "0,59",
+        "home_ownership": "kiracı",
+        "purpose": "borç birleştirme",
+        "acc_open_past_24mths": "1",
+        "bc_open_to_buy": "9.080 $",
+        "mths_since_recent_bc": "40 ay",
+        "total_bc_limit": "27.600 $",
+        "revol_bal": "24.180 $",
+        "bc_util": "%67,1",
+        "avg_cur_bal": "14.502 $",
+        "mo_sin_old_il_acct": "244 ay",
+        "tot_hi_cred_lim": "40.500 $",
+        "mths_since_recent_inq": "2 ay",
+        "mo_sin_old_rev_tl_op": "235 ay",
+        "num_tl_op_past_12m": "1",
+        "total_acc": "5",
+        "num_il_tl": "1",
+        "mo_sin_rcnt_tl": "2 ay",
+        "total_rev_hi_lim": "32.500 $",
+        "total_bal_ex_mort": "29.005 $",
+        "total_il_high_credit_limit": "8.000 $",
+        "percent_bc_gt_75": "%100,0",
+        "mths_since_last_delinq": "57 ay"
+      },
+      "summary": [
+        "Son 6 aydaki kredi sorgusu (4) riski artırıyor.",
+        "Kredi tutarının gelire oranı (0,59) riski artırıyor.",
+        "Son 24 ayda açılan hesap (1) riski azaltıyor."
+      ],
+      "base_value": -2.124639,
+      "top_factors": [
+        {
+          "feature": "inq_last_6mths",
+          "label": "Son 6 aydaki kredi sorgusu",
+          "value": "4",
+          "contribution": 0.375215,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "loan_to_income",
+          "label": "Kredi tutarının gelire oranı",
+          "value": "0,59",
+          "contribution": 0.193468,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "acc_open_past_24mths",
+          "label": "Son 24 ayda açılan hesap",
+          "value": "1",
+          "contribution": -0.17,
+          "direction": "decreases_risk"
+        },
+        {
+          "feature": "mths_since_recent_bc",
+          "label": "En yeni kredi kartından bu yana geçen ay",
+          "value": "40 ay",
+          "contribution": -0.135697,
+          "direction": "decreases_risk"
+        },
+        {
+          "feature": "fico",
+          "label": "FICO puanı",
+          "value": "685–689",
+          "contribution": 0.120824,
+          "direction": "increases_risk"
+        }
+      ]
+    },
+    {
+      "title": "Örnek 3 — Yüksek risk",
+      "probability": 0.3184,
+      "risk_group": "Yüksek",
+      "application_date": "2026-02-26",
+      "has_bureau": true,
+      "application": {
+        "acc_open_past_24mths": 3,
+        "bc_open_to_buy": 5220.0,
+        "mths_since_recent_bc": 33,
+        "total_bc_limit": 22500.0,
+        "revol_bal": 25256.0,
+        "bc_util": 76.8,
+        "avg_cur_bal": 8425.0,
+        "mo_sin_old_il_acct": 82,
+        "tot_hi_cred_lim": 335500.0,
+        "mths_since_recent_inq": 0,
+        "mo_sin_old_rev_tl_op": 61,
+        "num_tl_op_past_12m": 3,
+        "total_acc": 23,
+        "num_il_tl": 1,
+        "mo_sin_rcnt_tl": 6,
+        "total_rev_hi_lim": 28000.0,
+        "total_bal_ex_mort": 43515.0,
+        "total_il_high_credit_limit": 21500.0,
+        "percent_bc_gt_75": 100.0,
+        "loan_amnt": 27000.0,
+        "annual_inc": 25000.0,
+        "dti": 12.6,
+        "emp_length": 2,
+        "home_ownership": "MORTGAGE",
+        "purpose": "debt_consolidation",
+        "fico_range_low": 675,
+        "fico_range_high": 679,
+        "open_acc": 21,
+        "delinq_2yrs": 0,
+        "revol_util": 90.2,
+        "inq_last_6mths": 3,
+        "earliest_cr_line": "2018-12-01",
+        "application_date": "2026-02-26"
+      },
+      "inputs": {
+        "loan_amnt": "27.000 $",
+        "annual_inc": "25.000 $",
+        "dti": "%12,6",
+        "open_acc": "21",
+        "delinq_2yrs": "0",
+        "revol_util": "%90,2",
+        "inq_last_6mths": "3",
+        "fico": "675–679",
+        "credit_age": "7 yıl 2 ay",
+        "emp_length": "2 yıl",
+        "loan_to_income": "1,08",
+        "home_ownership": "ipotekli konut",
+        "purpose": "borç birleştirme",
+        "acc_open_past_24mths": "3",
+        "bc_open_to_buy": "5.220 $",
+        "mths_since_recent_bc": "33 ay",
+        "total_bc_limit": "22.500 $",
+        "revol_bal": "25.256 $",
+        "bc_util": "%76,8",
+        "avg_cur_bal": "8.425 $",
+        "mo_sin_old_il_acct": "82 ay",
+        "tot_hi_cred_lim": "335.500 $",
+        "mths_since_recent_inq": "0 ay",
+        "mo_sin_old_rev_tl_op": "61 ay",
+        "num_tl_op_past_12m": "3",
+        "total_acc": "23",
+        "num_il_tl": "1",
+        "mo_sin_rcnt_tl": "6 ay",
+        "total_rev_hi_lim": "28.000 $",
+        "total_bal_ex_mort": "43.515 $",
+        "total_il_high_credit_limit": "21.500 $",
+        "percent_bc_gt_75": "%100,0",
+        "mths_since_last_delinq": "kayıtlı gecikme yok"
+      },
+      "summary": [
+        "Kredi tutarının gelire oranı (1,08) riski artırıyor.",
+        "Yıllık gelir (25.000 $) riski artırıyor.",
+        "Son 6 aydaki kredi sorgusu (3) riski artırıyor."
+      ],
+      "base_value": -2.124639,
+      "top_factors": [
+        {
+          "feature": "loan_to_income",
+          "label": "Kredi tutarının gelire oranı",
+          "value": "1,08",
+          "contribution": 0.448685,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "annual_inc",
+          "label": "Yıllık gelir",
+          "value": "25.000 $",
+          "contribution": 0.341897,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "inq_last_6mths",
+          "label": "Son 6 aydaki kredi sorgusu",
+          "value": "3",
+          "contribution": 0.204473,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "fico",
+          "label": "FICO puanı",
+          "value": "675–679",
+          "contribution": 0.187975,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "revol_util",
+          "label": "Döner kredi kullanım oranı",
+          "value": "%90,2",
+          "contribution": 0.171363,
+          "direction": "increases_risk"
+        }
+      ]
+    },
+    {
+      "title": "Örnek 4 — kredi raporu alanları boş (Orta risk)",
+      "probability": 0.1243,
+      "risk_group": "Orta",
+      "application_date": "2025-12-29",
+      "has_bureau": false,
+      "application": {
+        "loan_amnt": 22000.0,
+        "annual_inc": 152000.0,
+        "dti": 20.1,
+        "emp_length": 10,
+        "home_ownership": "MORTGAGE",
+        "purpose": "credit_card",
+        "fico_range_low": 675,
+        "fico_range_high": 679,
+        "open_acc": 21,
+        "delinq_2yrs": 0,
+        "revol_util": 88.8,
+        "inq_last_6mths": 1,
+        "earliest_cr_line": "2019-09-01",
+        "application_date": "2025-12-29"
+      },
+      "inputs": {
+        "loan_amnt": "22.000 $",
+        "annual_inc": "152.000 $",
+        "dti": "%20,1",
+        "open_acc": "21",
+        "delinq_2yrs": "0",
+        "revol_util": "%88,8",
+        "inq_last_6mths": "1",
+        "fico": "675–679",
+        "credit_age": "6 yıl 3 ay",
+        "emp_length": "10 yıl ve üzeri",
+        "loan_to_income": "0,14",
+        "home_ownership": "ipotekli konut",
+        "purpose": "kredi kartı borcu",
+        "acc_open_past_24mths": "bilinmiyor",
+        "bc_open_to_buy": "bilinmiyor",
+        "mths_since_recent_bc": "bilinmiyor",
+        "total_bc_limit": "bilinmiyor",
+        "revol_bal": "bilinmiyor",
+        "bc_util": "bilinmiyor",
+        "avg_cur_bal": "bilinmiyor",
+        "mo_sin_old_il_acct": "bilinmiyor",
+        "tot_hi_cred_lim": "bilinmiyor",
+        "mths_since_recent_inq": "bilinmiyor",
+        "mo_sin_old_rev_tl_op": "bilinmiyor",
+        "num_tl_op_past_12m": "bilinmiyor",
+        "total_acc": "bilinmiyor",
+        "num_il_tl": "bilinmiyor",
+        "mo_sin_rcnt_tl": "bilinmiyor",
+        "total_rev_hi_lim": "bilinmiyor",
+        "total_bal_ex_mort": "bilinmiyor",
+        "total_il_high_credit_limit": "bilinmiyor",
+        "percent_bc_gt_75": "bilinmiyor",
+        "mths_since_last_delinq": "kayıtlı gecikme yok"
+      },
+      "summary": [
+        "Döner kredi kullanım oranı (%88,8) riski artırıyor.",
+        "Kredi amacı (kredi kartı borcu) riski azaltıyor.",
+        "Yıllık gelir (152.000 $) riski azaltıyor."
+      ],
+      "base_value": -2.124639,
+      "top_factors": [
+        {
+          "feature": "revol_util",
+          "label": "Döner kredi kullanım oranı",
+          "value": "%88,8",
+          "contribution": 0.20855,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "purpose",
+          "label": "Kredi amacı",
+          "value": "kredi kartı borcu",
+          "contribution": -0.195118,
+          "direction": "decreases_risk"
+        },
+        {
+          "feature": "annual_inc",
+          "label": "Yıllık gelir",
+          "value": "152.000 $",
+          "contribution": -0.190284,
+          "direction": "decreases_risk"
+        },
+        {
+          "feature": "fico",
+          "label": "FICO puanı",
+          "value": "675–679",
+          "contribution": 0.183817,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "loan_to_income",
+          "label": "Kredi tutarının gelire oranı",
+          "value": "0,14",
+          "contribution": -0.10674,
+          "direction": "decreases_risk"
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.6",
+    "git_commit": "aa46a493ec212e1b08db584f4182f22f5bd823a8",
+    "model_sha256": "1ee6396a42f9c56f71077a1dac080e9d2f5de9343a3de3beb7ad1a469139eb8c"
+  }
+}
