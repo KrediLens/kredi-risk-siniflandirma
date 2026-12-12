@@ -65,6 +65,21 @@ dahil, katkı ve yönleriyle içerir; taban değer ile bu katkıların toplamı 
 *Kaynak: `backend/app/explain.py` (`display_values`, `Explainer.explain`, `TOP_K = 3`); `backend/README.md`
 ("Gerekçe" bölümü).*
 
+**Olasılık ölçeğinde gösterim.** Gerekçeye taban değerin kalibre olasılığı da eklenir (`base_probability`; bütün
+değişkenler ortalama bir başvurudaki gibiyken modelin vereceği olasılık). Platt kalibratörü log-oranda doğrusal
+olduğu için, taban olasılık ile son olasılık arasındaki bütün ara olasılıklar katkılardan tam olarak hesaplanabilir:
+katkılar ortak bir k = (logit(p) − logit(p₀)) / Σkatkı katsayısıyla kalibre log-orana çevrilir ve taban değerden
+başlayarak sırayla eklenir. Sonuç sayfası bunu bir şelale olarak gösterir: başlangıç olasılığı, mutlak etkisi en
+büyük beş grubun her birinin olasılığı kaç puan değiştirdiği, kalan grupların toplam etkisi ve son olasılık. Puanlar
+toplanınca son olasılığa tam ulaşılır. Ancak olasılık log-orana göre doğrusal olmadığından, bir grubun kaç puan
+tuttuğu kendinden önce eklenen gruplara bağlıdır; ekranda bu sıra mutlak katkı sırasıdır ve kullanıcıya not olarak
+yazılır. Taban olasılık Platt (sigmoid) kalibratöründe ya da kalibratörsüz modelde (doğrudan lojistik fonksiyonla)
+hesaplanır; izotonik ya da çok katlı kalibrasyonda dönüşüm log-oranda doğrusal olmadığından boş döner ve ekranda
+yalnızca göreli çubuklar gösterilir. Bu alandan önce kaydedilmiş tahminlere taban olasılık,
+okunurken aynı modelle eklenir.
+*Kaynak: `backend/app/model_service.py` (`margin_to_probability`, `with_base_probability`), `backend/app/history.py`,
+`frontend/lib/waterfall.ts` (`buildWaterfall`), `backend/tests/test_base_probability.py`.*
+
 **Hata durumu.** Gerekçe tahmini engellemez: gerekçe hesaplanamazsa (ör. desteklenmeyen model türü ya da beklenmeyen
 bir hata) olasılık ve risk grubu yine döner, `explanation` alanı boş gelir ve hata günlüğe yazılır.
 *Kaynak: `backend/app/model_service.py` (`ModelService.predict`).*

@@ -58,7 +58,9 @@ katkıları `reports/h6/h6_summary.md`'dedir.
 
 **Yorum ve sınırlar.** Gerekçeler kalibratörün içindeki ağaç modelinden, log-oran ölçeğinde hesaplanır (Bölüm
 4.10). Platt dönüşümü tekdüze olduğu için bir katkının yönü (riski artırıyor / azaltıyor) kalibre olasılıkta da
-aynıdır, ama katkının büyüklüğü olasılık puanı olarak okunamaz. Gerekçe modelin neye baktığını anlatır, nedensellik
+aynıdır, ama ham katkının büyüklüğü doğrudan olasılık puanı olarak okunamaz. Sonuç sayfasındaki şelale katkıları
+taban olasılıktan başlayarak olasılık puanına çevirir; bir grubun kaç puan tuttuğu kendinden önce eklenen gruplara
+bağlıdır (Bölüm 4.10). Gerekçe modelin neye baktığını anlatır, nedensellik
 iddia etmez: "FICO puanı riski azaltıyor" cümlesi, puan değişirse kredinin sonucunun değişeceği anlamına gelmez.
 Gerekçelerin kullanıcı için anlaşılırlığı bu bölümde ölçülmemiştir.
 
@@ -97,7 +99,8 @@ ayarıdır; birden çok işçiyle resmî ölçüm yapılmamıştır.
 **Ölçüm koşulları ve sınırlar.** Ölçüm tek bir bilgisayarda yapılmıştır (Windows 11, 12 mantıksal çekirdek,
 Docker 29.10.1). İstemci ile sunucu aynı makinededir; ağ gecikmesi yoktur ve istemci aynı işlemciyi paylaşır.
 Gerçek bir ağda süreye bağlantı gecikmesi eklenir. Ölçülen kod `main` `aa46a49`, model dosyası SHA-256
-`1ee6396a…`'dır (manifestodaki dondurulmuş model).
+`1ee6396a…`'dır (manifestodaki dondurulmuş model). Ölçümden sonra gerekçeye taban olasılık eklenmiştir (Bölüm 4.10);
+bu, istek başına tek bir sigmoid hesabıdır ve ölçüm yenilenmemiştir.
 *Kaynak: `reports/load_test/h7_results.json` (`environment`, `config`).*
 
 #### 5.10.3 H7 — Yedi sayfa *(Furkan)*
