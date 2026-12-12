@@ -10,6 +10,29 @@ uçtan uca bir makine öğrenmesi sistemidir.
 kurumun kendi A–G notlarından daha yüksek ayırt etme gücüne (ROC-AUC ≥ 0,70, KS) ulaşıyor mu ve aynı
 red oranında ne kadar net parasal etki yaratıyor?
 
+![Başvuru sonucu ekranı](docs/kilavuz/05_sonuc.jpg)
+
+## Sonuçlar (test kümesi, 2015)
+
+Dondurulmuş ana model (LightGBM, 33 girdi, Platt kalibrasyonu; `lgbm_bureau20_platt`), seçimlerde hiç
+kullanılmamış 283.026 kredilik 2015 kümesinde 10 Aralık 2026'da bir kez ölçüldü.
+
+| Hipotez | Sonuç | Karar |
+|---|---|---|
+| H3 — ROC-AUC en az 0,70 | 0,6842 [0,6816; 0,6869] | Sağlanmadı |
+| H4 — Aynı red oranında (%7,4) kurum notundan daha iyi | ROC-AUC +0,0167 [+0,0144; +0,0192]; net kâr +2,33 $ / 1.000 $ [+1,94; +2,68] | Desteklendi |
+| H5 — Yüksek grubun batık oranı Düşük grubunkinin en az 3 katı | 4,38 kat [4,26; 4,51] | Sağlandı |
+| H6 — Her başvuruda 3 Türkçe gerekçe | 1.000 / 1.000 başvuruda | Sağlandı |
+| H7 — Tek kullanıcıda yanıt süresi (p95) | 88,8 ms | Sağlandı |
+| H8 — Tümünü kabule göre net kâr | +2,74 $ / 1.000 $ | Pozitif |
+
+Kalibrasyon hatası (ECE) 0,0139. Köşeli ayraçlar %95 güven aralığıdır.
+
+- Ayrıntılar ve tartışma: [`docs/final_rapor_sonuclar.md`](docs/final_rapor_sonuclar.md) (sayılar
+  `reports/test/` çıktısından betikle doldurulur), model kartı: [`docs/model_karti.md`](docs/model_karti.md)
+- H6 ve H7 arka ucun kendi ölçümleridir (test kümesi gerekmez):
+  [`docs/final_rapor_5_10_h6_h7.md`](docs/final_rapor_5_10_h6_h7.md), `reports/h6/`, `reports/load_test/`
+
 ---
 
 ## Ekip
@@ -27,7 +50,8 @@ Takım kaptanlığı haftalık dönüşümlüdür.
 - Kaynak: [All Lending Club loan data (Kaggle)](https://www.kaggle.com/datasets/wordsforthewise/lending-club) — `accepted_2007_to_2018Q4.csv.gz`
 - Kapsam: **36 ay vadeli**, **2007–2015** arasında verilmiş, sonucu kesinleşmiş (**Fully Paid / Charged Off**) krediler
 - Hedef: `loan_status` → Fully Paid = 0, Charged Off = 1
-- Zamana göre bölme: **eğitim 2007–2013**, **doğrulama 2014**, **test 2015** (test kümesi kilitli; dönem sonunda bir kez açılır)
+- Zamana göre bölme: **eğitim 2007–2013**, **doğrulama 2014**, **test 2015** (test kümesi model dondurulana
+  kadar kilitli tutuldu ve 10 Aralık 2026'da tek seferde açıldı; açılış planı: [`docs/test_acilis_plani.md`](docs/test_acilis_plani.md))
 
 > Ham veri ve Parquet çıktıları GitHub boyut sınırını aştığı için **depoya eklenmez**; ekibin Drive
 > klasöründe tutulur. `data/raw/` altına elle indirilir.
@@ -52,7 +76,9 @@ kredi-risk-siniflandirma/
 │   ├── processed/      # train_2007_2013.parquet, valid_2014.parquet (git'e girmez)
 │   ├── locked/         # test_2015.parquet — dönem sonuna kadar açılmaz (git'e girmez)
 │   └── benchmark/      # id + grade, yalnızca H4 karşılaştırması (git'e girmez)
-├── docs/               # sızıntı listesi, değişken sözlüğü, model kartı
+├── docs/               # sızıntı listesi, model kartı, final raporu bölümleri, kullanım kılavuzu
+│   └── kilavuz/        # kılavuzun ekran görüntüleri
+├── models/artifacts/   # dondurulmuş model + model_card.json (git'e girmez, elle konur)
 ├── notebooks/          # keşifsel analiz defterleri
 ├── src/
 │   ├── data/           # süzme, sızıntı kontrolü, zamana göre bölme
@@ -60,8 +86,9 @@ kredi-risk-siniflandirma/
 │   └── evaluation/     # ROC-AUC, KS, Brier, net kâr eğrisi, bootstrap
 ├── backend/            # FastAPI + PostgreSQL
 ├── frontend/           # Next.js + Tailwind + Recharts (7 sayfa)
+├── scripts/            # başlatma, yedek, H6 / H7 ölçüm betikleri
 ├── tests/
-├── reports/figures/
+├── reports/            # ölçütler, test sonuçları (test/), H6 (h6/) ve H7 (load_test/) çıktıları
 ├── docker-compose.yml
 ├── requirements.txt
 └── README.md
@@ -76,6 +103,16 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+## Web uygulaması
+
+Yedi sayfa: ana sayfa, yeni başvuru, başvuru sonucu (risk grubu, olasılık, gerekçe şelalesi, model güvenilirliği),
+başvuru geçmişi, senaryo simülatörü, portföy paneli ve model karşılaştırma. Her sayfanın ekran görüntüsü, kullanımı
+ve sık yapılan hatalar: **[`docs/kullanim_kilavuzu.md`](docs/kullanim_kilavuzu.md)**.
+
+| Sonucun gerekçesi | Senaryo simülatörü |
+|---|---|
+| ![Gerekçe şelalesi](docs/kilavuz/06_sonuc_gerekce.jpg) | ![Simülatör](docs/kilavuz/09_simulator_degisiklik.jpg) |
 
 ## Docker ile çalıştırma (web uygulaması)
 
@@ -104,6 +141,10 @@ docker compose up --build       # arka planda: docker compose up --build -d --wa
 > bileşik yazımla yeniden girin:
 > `cd "$(pwd | iconv -f UTF-8-MAC -t UTF-8)"`
 
+> **Windows'ta OneDrive'a koymayın:** Depo OneDrive ile eşitlenen bir klasördeyse (ör. Masaüstü ya da Belgeler)
+> OneDrive dosyaları bulutta tutabilir ve Docker derlemesi `invalid file request` hatasıyla durur. Depoyu eşitlenmeyen
+> bir klasöre kopyalayın (ör. `C:\Projeler\kredi-risk-siniflandirma`). Betiği Git Bash ile çalıştırın.
+
 | Adres | İçerik |
 |---|---|
 | http://localhost:3000 | Web uygulaması |
@@ -111,8 +152,11 @@ docker compose up --build       # arka planda: docker compose up --build -d --wa
 
 - **Başlatma sırası:** `api`, veritabanı sağlık denetiminden geçince; `web`, API'nin `/health` yanıtı
   veritabanını "ok" gösterince başlar.
-- **Model dosyası:** eğitilmiş model git'e girmez. Dosyayı `models/artifacts/` altına koyun; klasör `api`
-  konteynerine salt okunur bağlanır. Dosya yoksa API **sahte modelle** açılır ve arayüz bunu uyarı olarak gösterir.
+- **Model dosyası:** eğitilmiş model git'e girmez. `lgbm_bureau20_platt.joblib` ve `model_card.json` dosyalarını
+  `models/artifacts/` altına koyun; klasör `api` konteynerine salt okunur bağlanır. Dosya yoksa API **sahte modelle**
+  (`mock-0`) açılır ve arayüz bunu uyarı olarak gösterir. Gösterimde yanlışlıkla sahte modelle çalışmamak için
+  `.env` içinde `ALLOW_MOCK_MODEL=0` yapın: model dosyası yoksa API hiç açılmaz. Karttaki eşikler yalnızca kartın
+  `model_sha256` değeri model dosyasıyla eşleşirse kullanılır.
 - **Adresler:** tarayıcı yalnızca web servisiyle konuşur; web servisi API'ye Compose ağı içinden
   `http://api:8000` adresiyle ulaşır (`API_INTERNAL_URL`). Bu yüzden API'de CORS ayarı gerekmez.
 - **Veri:** başvurular `pgdata` adlı birimde tutulur ve `docker compose down` sonrasında kalır.
