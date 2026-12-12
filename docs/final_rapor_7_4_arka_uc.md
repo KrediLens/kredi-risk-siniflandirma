@@ -13,10 +13,11 @@
 - **Gerekçelerin kullanıcıyla sınanması.** H6 gerekçe sayısını ölçer; gerekçelerin kredi uzmanı için anlaşılır ve
   yararlı olup olmadığı ölçülmemiştir. Kısa bir kullanıcı çalışmasıyla (gerekçeli ve gerekçesiz ekranda karar
   tutarlılığı, güven, anlama soruları) sınanması.
-- **Gerekçenin olasılık ölçeğinde gösterimi.** Katkılar log-oran birimindedir; ekranda yönleri ve birbirine göre
-  büyüklükleri (çubuk uzunluğu) gösterilir, birimin kullanıcı için doğrudan bir anlamı yoktur. Kalibre log-oran
-  ham log-oranın doğrusal dönüşümü olduğundan (Bölüm 4.10), katkılar kalibre ölçeğe çevrilip "olasılığa yaklaşık
-  etkisi" biçiminde de gösterilebilir.
+- **Sıradan bağımsız olasılık katkıları.** Sonuç sayfası katkıları taban olasılıktan başlayan bir şelaleyle
+  olasılık puanına çevirir (Bölüm 4.10). Olasılık log-orana göre doğrusal olmadığından bir grubun kaç puan
+  tuttuğu ekleme sırasına bağlıdır; ekranda tek bir sıra (mutlak katkı sırası) kullanılır. Puanların bütün
+  sıralar üzerinden ortalamasının alınması ya da doğrudan olasılık çıktısı üzerinde SHAP hesaplanması, ve
+  hangisinin kullanıcı için daha anlaşılır olduğunun sınanması.
 - **"Ne değişirse sonuç değişir" açıklamaları.** SHAP mevcut başvurunun neden bu sonucu aldığını anlatır; risk
   grubunu değiştirecek en küçük girdi değişikliğini göstermez. Karşı olgusal açıklamalar (Wachter vd., 2018) ile,
   değiştirilemeyen alanlar (ör. kredi geçmişinin uzunluğu) dışarıda tutularak eklenmesi.
@@ -32,7 +33,7 @@
   gerektirir. Her tahminde model sürümü ve eşikler kaydedildiği için (Bölüm 6.2) birden çok sürümün yan yana
   çalıştırılması ve karşılaştırılması bu kayıtların üzerine kurulabilir.
 
-*Kaynak: `reports/load_test/h7_results.json`, `backend/app/explain.py`, `frontend/components/ExplanationSection.tsx`,
+*Kaynak: `reports/load_test/h7_results.json`, `backend/app/explain.py`, `frontend/lib/waterfall.ts`,
 `backend/app/input_warnings.py`, `backend/app/db.py` (`init_db`, `add_missing_columns`), `backend/app/main.py`, `backend/app/model_service.py`.*
 
 **Kaynakça (bu bölüm için).**

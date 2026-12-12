@@ -45,8 +45,8 @@ joblib 1.6.0) modelin kaydedildiği sürümlere sabitlenmiştir; joblib dosyası
    ön işlemesi ve kalibre modeli batık olasılığını verir.
 3. *Risk grubu.* Olasılık, model kartındaki dondurulmuş eşiklerle (düşük 0,1075, yüksek 0,2643) Düşük / Orta /
    Yüksek grubuna ayrılır.
-4. *Gerekçe.* SHAP katkıları ve üç cümlelik Türkçe özet üretilir (Bölüm 4.10). Gerekçe hatası tahmini
-   engellemez.
+4. *Gerekçe.* SHAP katkıları, üç cümlelik Türkçe özet ve ön yüzün olasılık şelalesi için taban olasılık
+   üretilir (Bölüm 4.10). Gerekçe hatası tahmini engellemez.
 5. *Girdi uyarıları.* Değerler, model ekibinin eğitim verisinden çıkardığı olağan aralıklarla (eğitimin
    %0,1–%99,9 dilimleri) karşılaştırılır. Aralık dışındaki değer isteği reddetmez; yanıtta uyarı olarak döner,
    çünkü model böyle bir değerde eğitim verisinin dışına çıkmaktadır.
@@ -86,14 +86,14 @@ okunur. Doğrulama uç noktası test sonucu içeren dosyayı, test uç noktası 
 dosyayı reddeder (503); böylece doğrulama provasının sayıları test sonucu gibi gösterilemez.
 *Kaynak: `backend/app/metrics.py`, `backend/app/test_results.py`.*
 
-**Sınama.** Arka uçta pytest ile 185 sınama vardır: uç noktalar ve şema sınırları, kredi raporu alanları, gerekçe
-servisi (toplamsallık, gruplama, Türkçe biçimler, özet kuralları), model yolu ve eşik SHA denetimi, girdi
+**Sınama.** Arka uçta pytest ile 191 sınama vardır: uç noktalar ve şema sınırları, kredi raporu alanları, gerekçe
+servisi (toplamsallık, gruplama, Türkçe biçimler, özet kuralları, taban olasılık), model yolu ve eşik SHA denetimi, girdi
 uyarıları, hata yanıtları, başvuru geçmişi, portföy özeti ve ölçüt uç noktaları, demo verisi üreteci ve
 koşut isteklerde veritabanı erişimi. Sınamalar sahte modelle ve bellek içi veritabanıyla çalışır; gerçek model
 dosyası gerektirenler, dosya yoksa atlanır. Arka uç dosyalarını değiştiren her çekme isteğinde ve gönderimde sürekli tümleştirme
 (GitHub Actions, Python 3.12) arka uç sınamalarını çalıştırır.
-*Kaynak: `backend/tests/`, `.github/workflows/ci.yml`. Sayı, PR #56 (test sonuçları uç noktası) birleştikten
-sonraki `main` içindir; öncesinde 176.*
+*Kaynak: `backend/tests/`, `.github/workflows/ci.yml`. Sayı, PR #60 (taban olasılık) birleştikten sonraki `main`
+içindir (`pytest --collect-only`, 12 Aralık 2026).*
 
 **Performans.** Tek kullanıcıda kayıtlı bir tahminin uçtan uca p95 süresi 88,8 ms'dir; ayrıntılar ve eş zamanlı
 kullanım sınırı Bölüm 5.10.2'dedir.
