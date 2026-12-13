@@ -31,4 +31,9 @@ RUN useradd --create-home --uid 10001 app \
 USER app
 
 EXPOSE 8000
-CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Başlatma iki adımdır:
+# 1) Veritabanı şeması tek süreçte hazırlanır (eksik tablolar ve sütunlar). Birden çok işçi boş bir veritabanında
+#    aynı anda tablo oluşturmaya kalkınca çakışıp çöküyordu; şema önce burada kurulunca işçiler hazır bulur.
+# 2) uvicorn başlar. İşçi sayısı WEB_CONCURRENCY ortam değişkeniyle verilir (uvicorn --workers olarak okur);
+#    verilmezse tek süreç. Compose'da .env içindeki API_WORKERS ile ayarlanır.
+CMD ["sh", "-c", "python -c 'from backend.app.config import get_settings; from backend.app.db import init_db, make_engine; init_db(make_engine(get_settings().database_url))' && exec uvicorn backend.app.main:app --host 0.0.0.0 --port 8000"]

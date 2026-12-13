@@ -157,6 +157,9 @@ docker compose up --build       # arka planda: docker compose up --build -d --wa
   (`mock-0`) açılır ve arayüz bunu uyarı olarak gösterir. Gösterimde yanlışlıkla sahte modelle çalışmamak için
   `.env` içinde `ALLOW_MOCK_MODEL=0` yapın: model dosyası yoksa API hiç açılmaz. Karttaki eşikler yalnızca kartın
   `model_sha256` değeri model dosyasıyla eşleşirse kullanılır.
+- **API işçi sayısı:** API varsayılan olarak tek süreçle çalışır; istekler sırayla işlenir. Eş zamanlı kullanıcı
+  çoksa `.env` içinde `API_WORKERS` artırılabilir (ör. `4`). Her işçi modeli ayrı yükler, bellek kullanımı
+  işçi sayısıyla artar. Veritabanı şeması işçiler başlamadan önce tek süreçte hazırlanır.
 - **Adresler:** tarayıcı yalnızca web servisiyle konuşur; web servisi API'ye Compose ağı içinden
   `http://api:8000` adresiyle ulaşır (`API_INTERNAL_URL`). Bu yüzden API'de CORS ayarı gerekmez.
 - **Veri:** başvurular `pgdata` adlı birimde tutulur ve `docker compose down` sonrasında kalır.
