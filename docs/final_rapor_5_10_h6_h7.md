@@ -105,4 +105,57 @@ bu, istek başına tek bir sigmoid hesabıdır ve ölçüm yenilenmemiştir.
 
 #### 5.10.3 H7 — Yedi sayfa *(Furkan)*
 
-*Bu kısım Furkan tarafından yazılacak (sayfalar, uçtan uca sınamalar, kullanıcı denemesi).*
+> Hazırlayan: Furkan COŞKUN · 13 Aralık 2026. Sayfaların ne yaptığı Bölüm 6.3'te anlatılır; burada ölçütün
+> sağlandığının kanıtı vardır. Sayılar uçtan uca sınamaların çıktısından alınmıştır.
+
+**Ölçüt (Hafta 1):** web uygulaması 7 sayfadır. **Karar (sayfalar): sağlandı.**
+
+Uygulamada yedi sayfa vardır: ana sayfa, yeni başvuru, başvuru sonucu, başvuru geçmişi, senaryo simülatörü,
+portföy paneli ve model karşılaştırma. Yedisi de çalışan yığında açılmakta ve kendi uç noktalarından gelen veriyi
+göstermektedir. Bu, sayfaların var olmasıyla değil, aşağıdaki uçtan uca senaryoların geçmesiyle gösterilmiştir.
+*Kaynak: `frontend/app/` (sayfa dosyaları), `frontend/lib/nav.ts`.*
+
+**Uçtan uca sınamalar.** Senaryolar Playwright ile yazılmıştır ve tek tek bileşenleri değil, üç servisin
+(web, API, PostgreSQL) birlikte çalıştığı yığını sınar: tarayıcı gerçek sayfayı açar, form gerçek API'ye gider,
+kayıt gerçek veritabanına yazılır. Yalnızca hata durumları (ör. arka ucun 503 ya da 422 dönmesi, bağlantının
+kopması) isteğin yanıtı tarayıcıda değiştirilerek üretilir. Dokuz dosyada 65 senaryo vardır.
+
+| Dosya | Senaryo | Kapsam |
+|---|---:|---|
+| `ana-sayfa.spec.ts` | 3 | Servis durumu ve gezinme; arka uç yanıt vermediğinde ileti; "İçeriğe geç" bağlantısı |
+| `basvuru.spec.ts` | 11 | Form doğrulaması, 422 alan hataları, bağlantı hatası, kredi raporu alanları, sonuç sayfası |
+| `gecmis.spec.ts` | 10 | Geçmiş listesi, sayfalama, boş ve hata durumları; sonucun kayıttan okunması |
+| `simulator.spec.ts` | 12 | Kayıtsız tahmin, kaydırıcıda tek istek, geçersiz değerler, sonuçtan açılma, hata durumu |
+| `portfoy.spec.ts` | 4 | Sayıların arka uçla aynı olması, süzgeçler, boş ve hata durumları |
+| `modeller.spec.ts` | 2 | Sayıların ölçüt uç noktasıyla aynı olması; ölçüt dosyası yokken (503) açıklama |
+| `iyilestirmeler.spec.ts` | 10 | Binlik ayırıcı, form taslağının korunması, yazdırma görünümü, terim açıklamaları, 404 sayfası |
+| `erisilebilirlik.spec.ts` | 10 | Yedi sayfada kendiliğinden erişilebilirlik denetimi ve yatay taşma |
+| `genislikler.spec.ts` | 3 | Yedi sayfa 360, 768 ve 1280 piksel genişlikte |
+
+Senaryolar üç tarayıcı ayarında koşar: masaüstü Chromium, dar ekran (telefon) Chromium ve masaüstü WebKit. Bu
+195 koşu eder. Genişlik denetimi genişliği kendisi verdiği için yalnızca masaüstü Chromium'da koşar (6 koşu
+atlanır); klavye odağı senaryosu WebKit'te atlanır, çünkü WebKit Tab tuşuyla bağlantılara varsayılan olarak
+odaklanmaz. Sürekli tümleştirmedeki son koşuda 188 koşu geçmiş, 7'si atlanmış, hiçbiri başarısız olmamıştır.
+*Kaynak: `frontend/e2e/`, `frontend/playwright.config.ts`; sayılar `npx playwright test --list` çıktısından
+(13 Aralık 2026). Sonuç: GitHub Actions koşusu 49087239810, "Uçtan uca (Compose + Playwright)" işi, 13 Aralık
+2026 (dal `feature/furkan-lint-node-modules`, `f350a2a`; `main` `b601f88` üzerine yalnızca lint ayarı).*
+
+**Erişilebilirlik ve ekran genişlikleri.** Erişilebilirlik senaryoları yedi sayfayı, ayrıca hata durumundaki
+formu, açık gerekçeyi, açık tabloları ve bulunamayan sayfayı axe ile tarar (WCAG 2.0, 2.1 ve 2.2'nin A ve AA
+kuralları ile iyi uygulama kuralları); bir ihlal bile senaryoyu başarısız kılar. Genişlik senaryoları yedi
+sayfayı 360, 768 ve 1280 pikselde açar ve üç şeyi denetler: yatay taşma olmaması, hiçbir metnin kesilmemesi ve
+dokunma hedeflerinin en az 44 × 44 piksel olması (metin içi bağlantılar, kaydırıcı ve onay kutusu kapsam
+dışıdır). Kendiliğinden denetim erişilebilirlik sorunlarının yalnızca bir kısmını yakalar; ekran okuyucuyla elle
+deneme yapılmamıştır.
+*Kaynak: `frontend/e2e/erisilebilirlik.spec.ts`, `frontend/e2e/genislikler.spec.ts`.*
+
+**Sınırlar.** Sürekli tümleştirmede model dosyası bulunmadığı için uçtan uca senaryolar sahte modelle koşar.
+Senaryolar arayüzün doğru çalıştığını gösterir, modelin doğruluğu hakkında bilgi vermez; olasılık ve gerekçe
+değerlerinin kendisi değil, arka ucun yanıtıyla aynı gösterilip gösterilmediği sınanır. Dondurulmuş gerçek
+modelle uçtan uca senaryolar bu bölüm için koşturulmamıştır. Yanıt süresi burada ölçülmez (Bölüm 5.10.2).
+*Kaynak: `.github/workflows/ci.yml`, `docker-compose.yml` (`ALLOW_MOCK_MODEL`).*
+
+**Kullanıcı denemesi.** *(Furkan dolduracak.)* Depoda kullanıcı denemesine ait bir kayıt (katılımcı sayısı,
+görevler, bulgular) yoktur; bu yüzden buraya sonuç yazılmamıştır. Deneme yapıldıysa kaydı depoya eklenip bu
+paragraf ondan yazılmalı; yapılmadıysa paragraf "kullanıcı denemesi yapılmamıştır" diye kapatılmalı ve Bölüm
+7.4'e sınırlılık olarak geçmelidir.
