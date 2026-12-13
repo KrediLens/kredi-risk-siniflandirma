@@ -100,8 +100,175 @@ kullanım sınırı Bölüm 5.10.2'dedir.
 
 ### 6.3 Ön yüz *(Furkan)*
 
-*Bu kısım Furkan tarafından yazılacak (7 sayfa, API ile iletişim, girdi uyarılarının ve gerekçenin gösterimi).*
+> Hazırlayan: Furkan COŞKUN · 13 Aralık 2026. Metin yalnızca depodaki koddan yazılmıştır; her paragrafın sonunda
+> kaynağı yazılıdır. Arayüzün adım adım kullanımı `docs/kullanim_kilavuzu.md`'dedir.
+
+Ön yüz Next.js 16 (React 19, TypeScript) ile yazılmıştır; biçimlendirme Tailwind CSS 4, grafikler Recharts
+iledir. Arayüzün dili Türkçedir; sayılar, tutarlar ve tarihler Türkçe yerel ayarla yazılır. Ön yüz hiçbir hesap
+yapmaz: olasılık, risk grubu, gerekçe ve bütün ölçütler arka uçtan gelir. Tek istisna, gerekçe şelalesindeki ara
+olasılıkların arka ucun verdiği taban olasılık ve katkılardan çizim için hesaplanmasıdır (aşağıda).
+*Kaynak: `frontend/package.json`, `frontend/app/layout.tsx`, `frontend/lib/format.ts`.*
+
+**Sayfalar.** Uygulama yedi sayfadan oluşur. Altısı yan menüden açılır; sonuç sayfasına başvuru gönderilince ya
+da geçmişteki bir satırdan gidilir.
+
+| Sayfa | Adres | Görev | Kullandığı uç noktalar |
+|---|---|---|---|
+| Ana sayfa | `/` | Servis durumu (arka uç, veritabanı, yüklü model), risk gruplarının dağılımı, son 5 başvuru | `/health`, `/stats/summary`, `/applications` |
+| Yeni başvuru | `/basvuru` | Başvuru formu: kredi, başvuran, kredi geçmişi ve isteğe bağlı 20 kredi raporu alanı | `POST /predict` |
+| Başvuru sonucu | `/sonuc/{no}` | Olasılık, risk grubu, ölçekteki yeri, gerekçe, model güvenilirliği, portföydeki yeri, girilen bilgiler | `/applications/{id}`, `/models/test-results`, `/applications` |
+| Başvuru geçmişi | `/gecmis` | Kayıtlı başvurular, en yeniden eskiye, 20'şerli sayfalarla | `/applications` |
+| Senaryo simülatörü | `/simulator` | Bir başvurunun değerlerini değiştirip sonucun nasıl değiştiğini görme; kayıt yazmaz | `POST /predict?save=false`, `/applications/{id}` |
+| Portföy paneli | `/portfoy` | Risk grubu dağılımı, günlük sayılar, model sürümüne göre sayılar; tarih, sürüm ve sahte model süzgeçleri | `/stats/summary` |
+| Model karşılaştırma | `/modeller` | Doğrulama ölçütleri tablosu ve ROC-AUC grafiği; 2015 test kümesi sonuçları | `/models/metrics`, `/models/test-results` |
+
+*Kaynak: `frontend/app/` (sayfa dosyaları), `frontend/lib/nav.ts`, `frontend/components/` (`ApiStatus`,
+`HomeOverview`, `ApplicationForm`, `ResultView`, `HistoryView`, `SimulatorView`, `PortfolioView`, `ModelsView`,
+`TestResultsSection`).*
+
+**API ile iletişim.** Tarayıcı arka uca doğrudan gitmez. Bütün istekler aynı kökenli `/api/...` yoluna atılır;
+Next.js sunucusundaki vekil yol isteği arka uca iletir. Böylece tarayıcıda CORS gerekmez ve arka ucun adresi
+yalnızca sunucu tarafında bilinir. Adres istek anında `API_INTERNAL_URL` ortam değişkeninden okunur; aynı imaj
+farklı ortamlarda yeniden derlenmeden çalışır. Vekil yalnızca ön yüzün kullandığı beş kökü iletir (`health`,
+`predict`, `stats`, `models`, `applications`); başka bir yol 404 döner. Arka uca ulaşılamazsa vekil 502 ve
+açıklayıcı bir ileti döndürür. Yanıtlar önbelleğe alınmaz.
+*Kaynak: `frontend/app/api/[...path]/route.ts`, `frontend/lib/api.ts`.*
+
+**Yükleme, boş ve hata durumları.** Okuma istekleri tek bir yardımcıdan geçer. Yeni istek sürerken önceki veri
+ekranda kalır; böylece süzgeç değişince içerik kaybolup geri gelmez. Her veri bölümünün üç durumu vardır:
+yükleniyor, kayıt yok (boş durum, yapılacak işe yönlendirir) ve hata. Hata kutusu arka ucun iletisini, istek
+numarasını ve "Yeniden dene" düğmesini gösterir; istek numarası arka ucun günlüğündeki satırı bulmak içindir
+(Bölüm 6.2). Sunucuya hiç ulaşılamazsa ayrı bir ileti yazılır.
+*Kaynak: `frontend/lib/useApiData.ts`, `frontend/lib/api.ts` (`ApiError`), `frontend/components/StateViews.tsx`.*
+
+**Başvuru formu.** Form gönderilmeden önce tarayıcıda doğrulanır; sınırlar arka uç şemasındakilerle aynıdır.
+Hata varsa istek atılmaz: sayfanın başında odağı alan bir hata özeti çıkar ve her hata kendi alanının altında
+yazar. Arka ucun 422 yanıtındaki alan hataları da ilgili alanın altında gösterilir. Ondalık ayırıcı olarak
+virgül de nokta da kabul edilir; tutar alanları odaktan çıkınca binlik ayırıcıyla yazılır ve arka uca sayı
+olarak gider. Kredi raporu bölümü kapalı gelir; boş bırakılan alanlar arka uca boş (bilinmiyor) gider. Girilen
+değerler tarayıcı oturumunda taslak olarak tutulur: sayfa yenilenince ya da sonuçtan "Bilgileri düzenle" ile
+dönülünce kaybolmaz; taslak yalnızca o sekmede yaşar ve sunucuya gönderilmez. Kredi notu, faiz oranı ve taksit
+gibi kurumun kararından sonra oluşan alanlar formda yoktur ve arka uca gönderilmez.
+*Kaynak: `frontend/components/ApplicationForm.tsx`, `frontend/lib/applicationForm.ts`, `frontend/lib/bureau.ts`,
+`frontend/lib/formDraft.ts`; `frontend/e2e/basvuru.spec.ts`, `frontend/e2e/iyilestirmeler.spec.ts`.*
+
+**Sonuç sayfası.** Sonuç, gönderim anındaki yanıttan değil kayıtlı başvurudan okunur
+(`GET /applications/{id}`); bu yüzden bağlantı sayfa yenilenince, başka bir sekmede ve sonradan da açılır. Sayfanın
+başındaki bantta batık olasılığı, risk grubu rozeti ve olasılığın risk ölçeğindeki yeri bulunur. Ölçek %0'dan
+başlar, üst ucu en az %40'tır; grup adları ve eşikler sayıyla yazılır. Üç risk grubu uygulamanın her yerinde aynı
+üç renkle gösterilir (Düşük yeşil, Orta kehribar, Yüksek kırmızı), ama renk tek başına bilgi taşımaz: her
+gösterimde grubun adı ya da simgesi de vardır. Sonuç sahte modelle ya da geçici eşiklerle üretilmişse sayfada
+bunu söyleyen bir uyarı çıkar. Sayfadan başvuru forma geri taşınabilir ("Bilgileri düzenle"), simülatörde
+açılabilir ve yazdırılabilir.
+*Kaynak: `frontend/components/ResultView.tsx`, `frontend/components/ProbabilityScale.tsx`,
+`frontend/components/RiskBadge.tsx`, `frontend/components/ModelWarnings.tsx`, `frontend/lib/risk.ts`.*
+
+**Gerekçenin gösterimi.** Gerekçe bölümü önce arka ucun üç cümlelik Türkçe özetini olduğu gibi yazar. Altında
+olasılık şelalesi vardır: taban olasılıktan başlar, en etkili beş etkenin her biri olasılığı bir miktar artırır
+ya da azaltır, kalan etkenler tek adımda toplanır ve son satır modelin olasılığına ulaşır. Her satırda değişim
+yüzde puan olarak yazılır. Arka uç katkıları log-oran biriminde verir; ön yüz bunları olasılığa şu yolla çevirir:
+ölçek k = (logit(p) − logit(p₀)) / Σkatkı alınır ve her adımdaki olasılık, o adıma kadarki katkıların k ile
+çarpılıp taban log-orana eklenmesiyle bulunur. Platt kalibrasyonu log-oranda doğrusal olduğu için bu ara
+olasılıklar tamdır (Bölüm 4.10). Taban olasılık yoksa (Platt dışı kalibrasyon ya da eski kayıt), toplam katkı
+sıfırsa ya da ölçek pozitif çıkmazsa şelale çizilmez; onun yerine etkenlerin yalnızca yönünü ve göreli
+büyüklüğünü gösteren çubuklar çizilir. Gerekçe hiç üretilememişse sonuç yine gösterilir.
+*Kaynak: `frontend/components/ExplanationSection.tsx`, `frontend/lib/waterfall.ts`;
+`frontend/e2e/basvuru.spec.ts` ("gerekçe üretilemediğinde sonuç yine gösterilir").*
+
+**Model güvenilirliği ve girdi uyarıları.** Sonuç sayfasındaki "Model güvenilirliği" kutusu, modelin 2015 test
+kümesindeki sonucunu `GET /models/test-results` uç noktasından okur: ROC-AUC, %95 güven aralığı, dönem hedefinin
+karşılanıp karşılanmadığı, kalibrasyon hatası (ECE) ve kurum notuna göre fark. Bu sayılar yalnızca sonucu üreten
+model sürümü test edilen modelle aynıysa gösterilir; değilse kutu test sonucunun bulunamadığını yazar. Aynı
+kutunun "Girdi denetimi" bölümü arka ucun `input_warnings` listesini gösterir: her uyarı, arka ucun yazdığı
+Türkçe cümleyle ayrı bir satırdır; liste boşsa bütün girdilerin eğitim verisindeki olağan aralıkta olduğu
+yazılır. Uyarı tahmini engellemez (Bölüm 6.2). Yanındaki "portföydeki yeri" kutusu, başvuruyu aynı modelle
+değerlendirilmiş son kayıtlı başvurularla (en çok 200) karşılaştırır; sahte modelle üretilmiş kayıtlar
+karşılaştırmaya girmez.
+*Kaynak: `frontend/components/ModelReliability.tsx`, `frontend/components/PortfolioPosition.tsx`,
+`frontend/lib/types.ts` (`InputWarning`).*
+
+**Senaryo simülatörü.** Simülatör örnek bir başvuruyla ya da sonuç sayfasından gelindiyse o başvurunun
+değerleriyle açılır. Sekiz sayısal alan kaydırıcı ve sayı kutusuyla, kredi amacı, ev sahipliği ve çalışma süresi listeden seçilerek,
+kredi raporu alanları sayı kutusuyla değiştirilir.
+Her değişiklikte arka uçtan yeni tahmin istenir; bütün istekler kayıtsız kipte gider (`save=false`), bu yüzden
+denemeler geçmişe ve portföy paneline girmez. Kaydırıcı her adımda istek atmasın diye son değişiklikten sonra
+300 ms beklenir ve süren önceki istek iptal edilir. Geçersiz bir değer senaryoya yansımaz ve istek atılmaz.
+Sayfa, başlangıca göre olasılık farkını yüzde puan olarak ve risk grubu değiştiyse ayrıca yazıyla gösterir.
+*Kaynak: `frontend/components/SimulatorView.tsx`, `frontend/lib/simulator.ts`; `frontend/e2e/simulator.spec.ts`.*
+
+**Erişilebilirlik, dar ekran ve yazdırma.** Sayfa dili Türkçe olarak işaretlidir ve klavyeyle ilk odaklanan öğe
+"İçeriğe geç" bağlantısıdır. Grafiklerin yanında aynı veriyi veren tablolar bulunur; geniş tablolar klavyeyle
+kaydırılabilen adlandırılmış bölgelerdir. Dar ekranda yan menü sayfanın üstüne taşınır. Yazdırma görünümünde
+gezinme, düğmeler ve terim açıklamaları gizlenir; koyu bant beyaz zemine döner ve bir kutu iki sayfaya bölünmez.
+Bu özelliklerin kendiliğinden denetlenen kısmı Bölüm 5.10.3'tedir.
+*Kaynak: `frontend/app/layout.tsx`, `frontend/app/globals.css` (`@media print`), `frontend/components/SiteHeader.tsx`,
+`frontend/components/NavList.tsx`; `frontend/e2e/erisilebilirlik.spec.ts`, `frontend/e2e/iyilestirmeler.spec.ts`.*
+
+**Sınama.** Ön yüzde üç denetim vardır: ESLint, TypeScript tür denetimi ve Playwright ile uçtan uca senaryolar.
+Uçtan uca senaryolar tek tek bileşenleri değil, çalışan üç servisli yığını (web, API, veritabanı) sınar;
+ayrıntıları ve sayıları Bölüm 5.10.3'tedir.
+*Kaynak: `frontend/package.json` (`lint`, `typecheck`, `e2e`), `frontend/playwright.config.ts`.*
 
 ### 6.4 Kurulum ve dağıtım *(Furkan)*
 
-*Bu kısım Furkan tarafından yazılacak (Docker Compose, tek komut betiği, demo verisi, yedekleme, CI).*
+**Servisler.** Uygulama Docker Compose ile üç servis olarak çalışır: `db` (PostgreSQL 16), `api` (FastAPI) ve
+`web` (Next.js). Başlatma sırası sağlık denetimleriyle kurulur: veritabanı bağlantı kabul edince API, API'nin
+`/health` yanıtı veritabanını "ok" gösterince web başlar. Web ve API portları yalnızca bilgisayarın kendisine
+(127.0.0.1) açılır; veritabanı dışarıya hiç açılmaz. Veritabanı verisi adlandırılmış bir birimde tutulur ve
+`docker compose down` ile silinmez (`down -v` siler). Portlar, veritabanı kullanıcısı ve model yolları `.env`
+dosyasından okunur; dosyanın örneği depodadır, kendisi git'e girmez.
+*Kaynak: `docker-compose.yml`, `.env.example`, `.gitignore`.*
+
+**İmajlar.** API imajı `python:3.12-slim` üzerine kurulur; derleme bağlamı depo köküdür, çünkü arka uç model
+dosyasını açarken `src/` altındaki ön işleme kodunu da içe aktarır. İmaja `backend/`, `src/` ve `reports/`
+girer; veri, belgeler, ön yüz ve rapor şekilleri bağlama gönderilmez. API kök olmayan bir kullanıcıyla ve tek bir
+uvicorn süreciyle çalışır. Web imajı üç aşamalıdır (bağımlılıklar, derleme, çalışma): son aşamaya yalnızca
+Next.js'in kendi başına çalışan çıktısı taşınır, kaynak kod ve `node_modules` taşınmaz; o da kök olmayan
+kullanıcıyla çalışır.
+*Kaynak: `backend/Dockerfile`, `frontend/Dockerfile`, `.dockerignore`, `frontend/.dockerignore`,
+`frontend/next.config.ts`.*
+
+**Model dosyası.** Eğitilmiş model git'e ve imaja girmez. `models/artifacts/` klasörü API konteynerine salt
+okunur birim olarak bağlanır; model dosyası ve model kartı bu klasöre elle konur. Klasör boşsa ve
+`ALLOW_MOCK_MODEL=1` ise (Compose'daki varsayılan) API sahte modelle açılır ve bunu her yanıtta bildirir; ön yüz
+yan menüdeki durum kutusunda (geniş ekranda) ve sonuç sayfasında uyarı gösterir. Gösterimde ve ölçümde `ALLOW_MOCK_MODEL=0` kullanılır; o zaman
+model dosyası yoksa API açılmaz (Bölüm 6.2).
+*Kaynak: `docker-compose.yml` (`api.volumes`, `ALLOW_MOCK_MODEL`), `backend/Dockerfile`,
+`frontend/components/SidebarStatus.tsx`, `frontend/components/ModelWarnings.tsx`.*
+
+**Tek komutla başlatma.** `scripts/baslat.sh` yığını derler, arka planda başlatır, servisler sağlıklı olana
+kadar bekler ve web ile API adreslerini yazar. `docker compose up --build -d --wait` ile aynı işi yapar; farkı
+şudur: hangi klasörden çağrılırsa çağrılsın depo kökünde çalışır, `.env` yoksa örnekten oluşturur, Docker kurulu
+ya da çalışır değilse nedenini söyler ve başlatma başarısız olursa servislerin durumunu gösterir. Yüklü model
+sahteyse sonunda açık bir uyarı yazar. Betik ayrıca macOS'ta depo yolunda Türkçe karakter bulunduğunda görülen
+bir derleme sorununu giderir: kabuk klasöre ayrışık Unicode yazımıyla girdiyse Docker'ın derleme aracı çalışma
+klasörünü tanımaz ve durur; betik klasöre bileşik yazımla girer.
+*Kaynak: `scripts/baslat.sh`.*
+
+**Demo verisi.** Başvuru geçmişi ve portföy paneli boş açılmasın diye veritabanına yapay başvurular
+eklenebilir (`scripts/baslat.sh --tohum` ya da `docker compose exec api python -m backend.db.seed_demo`).
+Varsayılan 60 başvurudur ve son 14 güne yayılır. Başvurular betikte üretilir, gerçek kredi verisinden alınmaz;
+tahminleri elle yazılmaz, her biri `/predict` ile aynı model servisinden geçer. Bu kayıtların istek numarası
+`tohum-` ile başlar; yeniden üretme ve silme seçenekleri yalnızca bu kayıtlara dokunur, arayüzden girilen
+başvurular kalır.
+*Kaynak: `backend/db/seed_demo.py`, `scripts/baslat.sh`.*
+
+**Yedekleme ve geri yükleme.** `scripts/backup_db.sh` çalışan veritabanının yedeğini `pg_dump` ile alır
+(varsayılan konum `backups/`, dosya adında UTC zamanı). Yedek uygulama çalışırken alınabilir; var olan dosyanın
+üzerine yazılmaz ve alınan dosya okunabilir bir yedek olduğu doğrulanmadan yerine konmaz. `scripts/restore_db.sh`
+bir yedeği geri yükler: mevcut kayıtlar silinip yerine yedektekiler gelir, bu yüzden onay ister (betiklerden
+çağırmak için `--yes`). Geri yükleme tek işlemdir; hata olursa mevcut veri kalır. Yükleme sırasında araya kayıt
+girmesin diye API durdurulur ve betik başladığında çalışıyorsa yeniden başlatılır. Yedek dosyaları başvuru
+kayıtlarını içerdiği için `backups/` klasörü git'e girmez.
+*Kaynak: `scripts/backup_db.sh`, `scripts/restore_db.sh`, `scripts/_db_common.sh`, `backups/.gitignore`.*
+
+**Sürekli tümleştirme.** GitHub Actions akışında üç iş vardır. *Ön yüz:* lint, tür denetimi ve üretim
+derlemesi (Node 24). *Python:* arka uç ve model sınamaları (Python 3.12; Bölüm 6.2). *Uçtan uca:* üç servisli
+Compose yığını derlenip başlatılır, sağlık denetimi yapılır ve Playwright senaryoları Chromium ve WebKit'te bu
+yığına karşı koşturulur; hata olursa servis günlükleri ve Playwright raporu saklanır, sonunda yığın birimiyle
+birlikte kaldırılır. Model dosyası depoda olmadığı için bu işte API sahte modelle çalışır; gerçek modelle uçtan
+uca deneme sürekli tümleştirmenin kapsamında değildir. Akış her çekme isteğinde ve `main`'e her gönderimde,
+yalnızca kod, Compose ya da akış dosyaları değiştiğinde çalışır; yalnızca belge değiştiren çekme isteklerinde
+çalışmaz. Aynı dalın yeni gönderimi süren koşuyu iptal eder. `main`'e doğrudan gönderim yapılmaz; her iş kendi
+dalında, çekme isteğiyle birleşir.
+*Kaynak: `.github/workflows/ci.yml`.*
