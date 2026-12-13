@@ -35,6 +35,9 @@ services:
       MODEL_CARD_PATH: ${MODEL_CARD_PATH:-models/artifacts/model_card.json}
       METRICS_PATH: ${METRICS_PATH:-reports/bureau_metrics.json}
       ALLOW_MOCK_MODEL: ${ALLOW_MOCK_MODEL:-1}
+      # API işçi (süreç) sayısı; uvicorn bu değişkeni --workers olarak okur. Varsayılan 1.
+      # Her işçi modeli ayrı yükler (bellek işçi sayısıyla artar); ayrıntı .env.example'da.
+      WEB_CONCURRENCY: ${API_WORKERS:-1}
     volumes:
       # Eğitilmiş model git'e girmez; yerelde models/artifacts altına konur ve salt okunur bağlanır.
       # Klasör boşsa API sahte modelle açılır (yanıtlarda is_mock_model: true).
