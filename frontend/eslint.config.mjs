@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Bağımlılıklar denetlenmez. ESLint bunu kendiliğinden de yok sayar; açıkça yazılması, Windows'ta
+    // node_modules içindeki paketlerin kendi eslint.config dosyalarının yüklenip çökmesini önlemek içindir.
+    "node_modules/**",
   ]),
 ]);
 
