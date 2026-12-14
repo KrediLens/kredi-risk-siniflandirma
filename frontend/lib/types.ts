@@ -108,6 +108,10 @@ export interface PredictionResponse {
   thresholds: Record<string, number>;
   thresholds_provisional: boolean;
   explanation: Explanation | null;
+  /** Eğitim verisinin olağan aralığı dışındaki girdiler; istek yine de değerlendirilir. */
+  input_warnings?: InputWarning[];
+  /** false ise aralık tablosu yüklenememiştir; denetim yapılmamıştır. */
+  input_warnings_checked?: boolean;
   created_at: string;
 }
 

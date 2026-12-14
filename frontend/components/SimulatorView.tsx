@@ -22,6 +22,7 @@ import type { ApplicationDetail, HomeOwnership, PredictionResponse, Purpose } fr
 import { useApiData } from "@/lib/useApiData";
 import ErrorNotice from "./ErrorNotice";
 import ExplanationSection from "./ExplanationSection";
+import InputWarnings from "./InputWarnings";
 import ModelWarnings from "./ModelWarnings";
 import ProbabilityScale from "./ProbabilityScale";
 import RiskBadge from "./RiskBadge";
@@ -280,6 +281,13 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
           <p className="text-xs text-muted" role="status">
             {pending ? "Güncelleniyor…" : " "}
           </p>
+          {shown && ((shown.input_warnings?.length ?? 0) > 0 || shown.input_warnings_checked === false) && (
+            // Yalnızca söylenecek bir şey varken gösterilir; "hepsi olağan" satırı her adımda yinelenmez.
+            <div data-testid="girdi-denetimi">
+              <h3 className="text-sm font-semibold">Girdi denetimi</h3>
+              <InputWarnings warnings={shown.input_warnings ?? []} checked={shown.input_warnings_checked} />
+            </div>
+          )}
           {changes.length > 0 && (
             <div>
               <h3 className="text-sm font-semibold">Değiştirilenler</h3>

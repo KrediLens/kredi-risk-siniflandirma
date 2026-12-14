@@ -182,7 +182,11 @@ export default function ResultView({ params }: { params: Promise<{ id: string }>
         <ExplanationSection explanation={result.explanation} probability={result.probability_default} />
 
         <div className="grid gap-6 xl:grid-cols-2">
-          <ModelReliability modelVersion={result.model_version} warnings={data.input_warnings ?? []} />
+          <ModelReliability
+            modelVersion={result.model_version}
+            warnings={data.input_warnings ?? []}
+            checked={data.input_warnings_checked}
+          />
           {hasThresholds && !result.is_mock_model ? (
             <PortfolioPosition
               id={data.id}
