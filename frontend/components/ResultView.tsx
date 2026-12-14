@@ -20,6 +20,7 @@ import PortfolioPosition from "./PortfolioPosition";
 import PrintButton from "./PrintButton";
 import ProbabilityScale from "./ProbabilityScale";
 import RiskBadge from "./RiskBadge";
+import SubgroupNote from "./SubgroupNote";
 import { EmptyState, ErrorState, LoadingState } from "./StateViews";
 
 function applicationRows(a: StoredApplication): [string, string][] {
@@ -178,6 +179,7 @@ export default function ResultView({ params }: { params: Promise<{ id: string }>
 
       <PageBody>
         <ModelWarnings isMock={result.is_mock_model} provisional={result.thresholds_provisional} />
+        <SubgroupNote purpose={application.purpose} />
 
         <ExplanationSection explanation={result.explanation} probability={result.probability_default} />
 

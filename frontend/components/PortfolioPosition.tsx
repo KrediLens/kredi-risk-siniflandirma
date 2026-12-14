@@ -10,6 +10,9 @@ import { CardHeader } from "./PageHero";
  * Bu başvurunun, aynı modelle değerlendirilmiş son kayıtlı başvurular arasındaki yeri (en çok 200 kayıt).
  * Sahte modelle üretilmiş kayıtlar karşılaştırmaya girmez.
  */
+/** Bir sütunda üst üste çizilen en çok nokta; fazlası grafiğin dışına taşardı. Sayılar alttaki kutularda tamdır. */
+const MAX_STACK = 6;
+
 export default function PortfolioPosition({
   id,
   probability,
@@ -47,7 +50,8 @@ export default function PortfolioPosition({
       const level = stacks.get(bin) ?? 0;
       stacks.set(bin, level + 1);
       return { p, level };
-    });
+    })
+    .filter((d) => d.level < MAX_STACK);
 
   return (
     <section aria-labelledby="portfoy-yer-baslik" className="card p-6 sm:p-7">
@@ -56,7 +60,7 @@ export default function PortfolioPosition({
         title="Portföydeki yeri"
         description={`Aynı modelle değerlendirilen son ${formatInteger(others.length)} başvurudan ${formatInteger(riskier)} tanesi bu başvurudan daha riskli.`}
       />
-      <div aria-hidden="true" className="relative mt-8 h-24">
+      <div aria-hidden="true" data-testid="portfoy-yer-grafik" className="relative mt-8 h-24">
         {/* Grup bölgeleri */}
         <div className="absolute inset-x-0 bottom-5 top-0 flex overflow-hidden rounded-lg">
           <div style={{ width: x(low), background: "#e4f4ea" }} />
@@ -66,6 +70,7 @@ export default function PortfolioPosition({
         {dots.map((d, i) => (
           <span
             key={i}
+            data-testid="portfoy-yer-nokta"
             className="absolute size-2.5 -translate-x-1/2 rounded-full ring-1 ring-white"
             style={{ left: x(d.p), bottom: `calc(1.5rem + ${d.level * 11}px)`, background: RISK_FILL[groupOf(d.p)], opacity: 0.8 }}
           />

@@ -164,12 +164,16 @@ docker compose up --build       # arka planda: docker compose up --build -d --wa
   `http://api:8000` adresiyle ulaşır (`API_INTERNAL_URL`). Bu yüzden API'de CORS ayarı gerekmez.
 - **Veri:** başvurular `pgdata` adlı birimde tutulur ve `docker compose down` sonrasında kalır.
   Sıfırlamak için: `docker compose down -v`.
-- **Konteynerde arka uç sınamaları:** `docker compose exec api python -m pytest backend/tests -q -p no:cacheprovider`
+- **Konteynerde arka uç sınamaları:** `docker compose exec -e ALLOW_MOCK_MODEL=1 api python -m pytest backend/tests -q -p no:cacheprovider`
+  (sınamaların bir kısmı sahte modelle çalışır; `.env` içinde `ALLOW_MOCK_MODEL=0` iken bu değişken verilmezse başarısız olurlar)
+- **Aynı bilgisayarda ikinci bir kopya:** Compose proje adı sabittir (`kredilens`); deponun ikinci bir kopyası aynı
+  konteynerleri ve aynı veritabanı birimini kullanır. Ayrı tutmak için: `COMPOSE_PROJECT_NAME=<ad> scripts/baslat.sh`
 
 Ön yüzü Docker olmadan geliştirmek için: [`frontend/README.md`](frontend/README.md).
 
 Gösterimde geçmiş ve portföy panelinin dolu açılması için yapay başvurular eklenebilir (ayrıntı:
-`backend/README.md`):
+`backend/README.md`); sunum akışı ve canlı gösterim adımları:
+[`docs/sunum_akisi.md`](docs/sunum_akisi.md)):
 
 ```bash
 docker compose exec api python -m backend.db.seed_demo

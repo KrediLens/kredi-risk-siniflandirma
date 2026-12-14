@@ -118,7 +118,7 @@ göstermektedir. Bu, sayfaların var olmasıyla değil, aşağıdaki uçtan uca 
 **Uçtan uca sınamalar.** Senaryolar Playwright ile yazılmıştır ve tek tek bileşenleri değil, üç servisin
 (web, API, PostgreSQL) birlikte çalıştığı yığını sınar: tarayıcı gerçek sayfayı açar, form gerçek API'ye gider,
 kayıt gerçek veritabanına yazılır. Yalnızca hata durumları (ör. arka ucun 503 ya da 422 dönmesi, bağlantının
-kopması) isteğin yanıtı tarayıcıda değiştirilerek üretilir. Dokuz dosyada 65 senaryo vardır.
+kopması) isteğin yanıtı tarayıcıda değiştirilerek üretilir. On iki dosyada 81 senaryo vardır.
 
 | Dosya | Senaryo | Kapsam |
 |---|---:|---|
@@ -131,14 +131,19 @@ kopması) isteğin yanıtı tarayıcıda değiştirilerek üretilir. Dokuz dosya
 | `iyilestirmeler.spec.ts` | 10 | Binlik ayırıcı, form taslağının korunması, yazdırma görünümü, terim açıklamaları, 404 sayfası |
 | `erisilebilirlik.spec.ts` | 10 | Yedi sayfada kendiliğinden erişilebilirlik denetimi ve yatay taşma |
 | `genislikler.spec.ts` | 3 | Yedi sayfa 360, 768 ve 1280 piksel genişlikte |
+| `girdi-uyarilari.spec.ts` | 5 | Girdi uyarılarının sonuç sayfasında ve simülatörde gösterimi; denetim yapılamadığında ileti |
+| `yavas-ag.spec.ts` | 6 | API yanıtı 1,5 saniye geciktiğinde yer tutucular; yavaş yanıtta çift gönderim olmaması |
+| `sinirliliklar.spec.ts` | 5 | Ana sayfadan sınırlılıklar bölümüne bağlantı; küçük işletme notu; portföy grafiğinde taşma |
 
 Senaryolar üç tarayıcı ayarında koşar: masaüstü Chromium, dar ekran (telefon) Chromium ve masaüstü WebKit. Bu
-195 koşu eder. Genişlik denetimi genişliği kendisi verdiği için yalnızca masaüstü Chromium'da koşar (6 koşu
+243 koşu eder. Genişlik denetimi genişliği kendisi verdiği için yalnızca masaüstü Chromium'da koşar (6 koşu
 atlanır); klavye odağı senaryosu WebKit'te atlanır, çünkü WebKit Tab tuşuyla bağlantılara varsayılan olarak
-odaklanmaz. Sürekli tümleştirmedeki son koşuda 188 koşu geçmiş, 7'si atlanmış, hiçbiri başarısız olmamıştır.
+odaklanmaz. 14 Aralık 2026'da dondurulmuş gerçek modelle çalışan yığına karşı yapılan yerel koşuda 236 koşu
+geçmiş, 7'si atlanmış, hiçbiri başarısız olmamıştır. Senaryolar ayrıca her çekme isteğinde sürekli tümleştirmede
+sahte modelle koşar.
 *Kaynak: `frontend/e2e/`, `frontend/playwright.config.ts`; sayılar `npx playwright test --list` çıktısından
-(13 Aralık 2026). Sonuç: GitHub Actions koşusu 49087239810, "Uçtan uca (Compose + Playwright)" işi, 13 Aralık
-2026 (dal `feature/furkan-lint-node-modules`, `f350a2a`; `main` `b601f88` üzerine yalnızca lint ayarı).*
+(14 Aralık 2026). Yerel koşu: macOS, Docker Compose (PostgreSQL + API + web), `ALLOW_MOCK_MODEL=0`, model
+`lgbm_bureau20_platt`, dal `feature/furkan-kalan-gorevler`.*
 
 **Erişilebilirlik ve ekran genişlikleri.** Erişilebilirlik senaryoları yedi sayfayı, ayrıca hata durumundaki
 formu, açık gerekçeyi, açık tabloları ve bulunamayan sayfayı axe ile tarar (WCAG 2.0, 2.1 ve 2.2'nin A ve AA
@@ -149,13 +154,12 @@ dışıdır). Kendiliğinden denetim erişilebilirlik sorunlarının yalnızca b
 deneme yapılmamıştır.
 *Kaynak: `frontend/e2e/erisilebilirlik.spec.ts`, `frontend/e2e/genislikler.spec.ts`.*
 
-**Sınırlar.** Sürekli tümleştirmede model dosyası bulunmadığı için uçtan uca senaryolar sahte modelle koşar.
-Senaryolar arayüzün doğru çalıştığını gösterir, modelin doğruluğu hakkında bilgi vermez; olasılık ve gerekçe
-değerlerinin kendisi değil, arka ucun yanıtıyla aynı gösterilip gösterilmediği sınanır. Dondurulmuş gerçek
-modelle uçtan uca senaryolar bu bölüm için koşturulmamıştır. Yanıt süresi burada ölçülmez (Bölüm 5.10.2).
+**Sınırlar.** Sürekli tümleştirmede model dosyası bulunmadığı için uçtan uca senaryolar orada sahte modelle
+koşar; gerçek modelle koşu yereldedir ve kendiliğinden yinelenmez. Senaryolar arayüzün doğru çalıştığını
+gösterir, modelin doğruluğu hakkında bilgi vermez; olasılık ve gerekçe değerlerinin kendisi değil, arka ucun
+yanıtıyla aynı gösterilip gösterilmediği sınanır. Yanıt süresi burada ölçülmez (Bölüm 5.10.2).
 *Kaynak: `.github/workflows/ci.yml`, `docker-compose.yml` (`ALLOW_MOCK_MODEL`).*
 
-**Kullanıcı denemesi.** *(Furkan dolduracak.)* Depoda kullanıcı denemesine ait bir kayıt (katılımcı sayısı,
-görevler, bulgular) yoktur; bu yüzden buraya sonuç yazılmamıştır. Deneme yapıldıysa kaydı depoya eklenip bu
-paragraf ondan yazılmalı; yapılmadıysa paragraf "kullanıcı denemesi yapılmamıştır" diye kapatılmalı ve Bölüm
-7.4'e sınırlılık olarak geçmelidir.
+**Kullanıcı denemesi.** Kullanıcı denemesi yapılmamıştır. Sayfaların kullanılabilirliği yalnızca yukarıdaki
+kendiliğinden denetimlerle ve ekip içi gözle denetimle sınanmıştır; ekip dışından kullanıcıların sayfaları ve
+gerekçeleri ne kadar kolay anladığı ölçülmemiştir. Bu, H7 için bir sınırlılıktır.

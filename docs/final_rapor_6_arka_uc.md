@@ -120,7 +120,7 @@ da geçmişteki bir satırdan gidilir.
 | Başvuru geçmişi | `/gecmis` | Kayıtlı başvurular, en yeniden eskiye, 20'şerli sayfalarla | `/applications` |
 | Senaryo simülatörü | `/simulator` | Bir başvurunun değerlerini değiştirip sonucun nasıl değiştiğini görme; kayıt yazmaz | `POST /predict?save=false`, `/applications/{id}` |
 | Portföy paneli | `/portfoy` | Risk grubu dağılımı, günlük sayılar, model sürümüne göre sayılar; tarih, sürüm ve sahte model süzgeçleri | `/stats/summary` |
-| Model karşılaştırma | `/modeller` | Doğrulama ölçütleri tablosu ve ROC-AUC grafiği; 2015 test kümesi sonuçları | `/models/metrics`, `/models/test-results` |
+| Model karşılaştırma | `/modeller` | Doğrulama ölçütleri tablosu ve ROC-AUC grafiği; 2015 test kümesi sonuçları; amaçlanan kullanım ve sınırlılıklar | `/models/metrics`, `/models/test-results` |
 
 *Kaynak: `frontend/app/` (sayfa dosyaları), `frontend/lib/nav.ts`, `frontend/components/` (`ApiStatus`,
 `HomeOverview`, `ApplicationForm`, `ResultView`, `HistoryView`, `SimulatorView`, `PortfolioView`, `ModelsView`,
@@ -136,10 +136,14 @@ açıklayıcı bir ileti döndürür. Yanıtlar önbelleğe alınmaz.
 
 **Yükleme, boş ve hata durumları.** Okuma istekleri tek bir yardımcıdan geçer. Yeni istek sürerken önceki veri
 ekranda kalır; böylece süzgeç değişince içerik kaybolup geri gelmez. Her veri bölümünün üç durumu vardır:
-yükleniyor, kayıt yok (boş durum, yapılacak işe yönlendirir) ve hata. Hata kutusu arka ucun iletisini, istek
+yükleniyor, kayıt yok (boş durum, yapılacak işe yönlendirir) ve hata. Yükleme durumunda, gelecek içeriğin
+biçiminde (tablo, sonuç, özet paneli) gri bir iskelet gösterilir; böylece veri gelince sayfa yer değiştirmez.
+İskelet ekran okuyucuya tek bir "yükleniyor" durumu olarak bildirilir ve hareketi azaltma tercihi açıksa
+titreşmez. Hata kutusu arka ucun iletisini, istek
 numarasını ve "Yeniden dene" düğmesini gösterir; istek numarası arka ucun günlüğündeki satırı bulmak içindir
 (Bölüm 6.2). Sunucuya hiç ulaşılamazsa ayrı bir ileti yazılır.
-*Kaynak: `frontend/lib/useApiData.ts`, `frontend/lib/api.ts` (`ApiError`), `frontend/components/StateViews.tsx`.*
+*Kaynak: `frontend/lib/useApiData.ts`, `frontend/lib/api.ts` (`ApiError`), `frontend/components/StateViews.tsx`;
+`frontend/e2e/yavas-ag.spec.ts`.*
 
 **Başvuru formu.** Form gönderilmeden önce tarayıcıda doğrulanır; sınırlar arka uç şemasındakilerle aynıdır.
 Hata varsa istek atılmaz: sayfanın başında odağı alan bir hata özeti çıkar ve her hata kendi alanının altında
@@ -181,11 +185,25 @@ karşılanıp karşılanmadığı, kalibrasyon hatası (ECE) ve kurum notuna gö
 model sürümü test edilen modelle aynıysa gösterilir; değilse kutu test sonucunun bulunamadığını yazar. Aynı
 kutunun "Girdi denetimi" bölümü arka ucun `input_warnings` listesini gösterir: her uyarı, arka ucun yazdığı
 Türkçe cümleyle ayrı bir satırdır; liste boşsa bütün girdilerin eğitim verisindeki olağan aralıkta olduğu
-yazılır. Uyarı tahmini engellemez (Bölüm 6.2). Yanındaki "portföydeki yeri" kutusu, başvuruyu aynı modelle
-değerlendirilmiş son kayıtlı başvurularla (en çok 200) karşılaştırır; sahte modelle üretilmiş kayıtlar
-karşılaştırmaya girmez.
-*Kaynak: `frontend/components/ModelReliability.tsx`, `frontend/components/PortfolioPosition.tsx`,
-`frontend/lib/types.ts` (`InputWarning`).*
+yazılır. Arka uç denetimi yapamadıysa (`input_warnings_checked` yanlış) bu ayrıca söylenir; "olağan aralıkta"
+yazılmaz. Aynı uyarılar simülatörde de gösterilir. Uyarı tahmini engellemez (Bölüm 6.2). Yanındaki "portföydeki
+yeri" kutusu, başvuruyu aynı modelle değerlendirilmiş son kayıtlı başvurularla (en çok 200) karşılaştırır; sahte
+modelle üretilmiş kayıtlar karşılaştırmaya girmez. Aynı olasılığa düşen başvurular üst üste dizilir; bir sütunda
+en çok altı nokta çizilir, sayılar alttaki kutularda tamdır.
+*Kaynak: `frontend/components/ModelReliability.tsx`, `frontend/components/InputWarnings.tsx`,
+`frontend/components/PortfolioPosition.tsx`, `frontend/lib/types.ts` (`InputWarning`);
+`frontend/e2e/girdi-uyarilari.spec.ts`, `frontend/e2e/sinirliliklar.spec.ts`.*
+
+**Sınırlılıkların gösterimi.** Model karşılaştırma sayfasının sonunda "Amaçlanan kullanım ve sınırlılıklar"
+bölümü vardır: modelin ne için tasarlandığı, ne için kullanılmaması gerektiği ve yedi sınırlılık. Metin model
+kartının 10. bölümünün özetidir; arka uç kartın bu bölümünü sunmadığı için ön yüzde sabit metindir ve kart
+yenilenirse elle güncellenmelidir. Ana sayfadaki "Sonuç nasıl okunur" kutusu bu bölüme bağlanır. Kredi amacı
+küçük işletme olan bir başvurunun sonuç sayfasında ayrıca bir not çıkar: modelin bu gruptaki ayırt etme gücü
+2014 doğrulama verisinde geneldekinden düşüktür (ROC-AUC 0,597) ve Yüksek grubun batık oranı Düşük grubun 3
+katına ulaşmamıştır (2,3 kat). Not yalnızca bu amaç için vardır; alt grup analizinde zayıf kalan öteki gruplar
+sınırlılıklar bölümünde yazılıdır.
+*Kaynak: `frontend/components/ModelLimits.tsx`, `frontend/components/SubgroupNote.tsx`, `frontend/app/page.tsx`;
+sayılar `docs/model_karti.md` Bölüm 10.3 ve `reports/tables/subgroup.csv`; `frontend/e2e/sinirliliklar.spec.ts`.*
 
 **Senaryo simülatörü.** Simülatör örnek bir başvuruyla ya da sonuç sayfasından gelindiyse o başvurunun
 değerleriyle açılır. Sekiz sayısal alan kaydırıcı ve sayı kutusuyla, kredi amacı, ev sahipliği ve çalışma süresi listeden seçilerek,
