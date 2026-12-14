@@ -106,7 +106,7 @@ export default function PortfolioView() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} title="Portföy özeti alınamadı" />
       ) : !data ? (
-        <LoadingState label="Portföy özeti yükleniyor…" />
+        <LoadingState label="Portföy özeti yükleniyor…" shape="panel" />
       ) : data.total === 0 ? (
         <EmptyState title={filtered ? "Bu süzgeçlere uyan tahmin yok" : "Henüz kayıtlı tahmin yok"}>
           {filtered ? (

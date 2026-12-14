@@ -1,10 +1,69 @@
 import type { ApiError } from "@/lib/api";
 
-/** Veri gelene kadar gösterilen yer tutucu. */
-export function LoadingState({ label = "Yükleniyor…" }: { label?: string }) {
+/** Yer tutucunun biçimi: gelecek içeriğin kabaca şekli (düz kart, tablo, sonuç, özet paneli). */
+export type SkeletonShape = "card" | "table" | "result" | "panel";
+
+const bar = "rounded bg-line/70 animate-pulse motion-reduce:animate-none";
+
+function Bars({ widths, height = "h-3.5" }: { widths: string[]; height?: string }) {
   return (
-    <div role="status" className="card p-6 text-sm text-muted">
-      {label}
+    <div className="space-y-3">
+      {widths.map((w, i) => (
+        <div key={i} className={`${bar} ${height} ${w}`} />
+      ))}
+    </div>
+  );
+}
+
+function Skeleton({ shape }: { shape: SkeletonShape }) {
+  if (shape === "table") {
+    return (
+      <div className="space-y-3">
+        <div className={`${bar} h-4 w-1/3`} />
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className={`${bar} h-9 w-full`} />
+        ))}
+      </div>
+    );
+  }
+  if (shape === "result") {
+    return (
+      <div className="space-y-5">
+        <div className={`${bar} h-24 w-full`} />
+        <Bars widths={["w-2/3", "w-full", "w-5/6"]} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className={`${bar} h-28`} />
+          <div className={`${bar} h-28`} />
+        </div>
+      </div>
+    );
+  }
+  if (shape === "panel") {
+    return (
+      <div className="space-y-5">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className={`${bar} h-20`} />
+          <div className={`${bar} h-20`} />
+          <div className={`${bar} h-20`} />
+        </div>
+        <div className={`${bar} h-40 w-full`} />
+      </div>
+    );
+  }
+  return <Bars widths={["w-1/2", "w-full", "w-4/5"]} />;
+}
+
+/**
+ * Veri gelene kadar gösterilen yer tutucu: durum yazıyla söylenir (ekran okuyucu bunu duyurur), altındaki
+ * iskelet gelecek içeriğin yerini tutar. İskelet süstür (aria-hidden); hareketi azalt ayarında nabız durur.
+ */
+export function LoadingState({ label = "Yükleniyor…", shape = "card" }: { label?: string; shape?: SkeletonShape }) {
+  return (
+    <div role="status" aria-busy="true" className="card p-6">
+      <p className="text-sm text-muted">{label}</p>
+      <div aria-hidden="true" data-testid="iskelet" className="mt-4">
+        <Skeleton shape={shape} />
+      </div>
     </div>
   );
 }

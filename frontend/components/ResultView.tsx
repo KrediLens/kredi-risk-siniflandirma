@@ -86,7 +86,7 @@ export default function ResultView({ params }: { params: Promise<{ id: string }>
 
   if (!numeric || error?.status === 404) return <NotFound id={id} />;
   if (error) return <ErrorState error={error} onRetry={reload} title="Sonuç alınamadı" />;
-  if (loading || !data) return <LoadingState label="Sonuç yükleniyor…" />;
+  if (loading || !data) return <LoadingState label="Sonuç yükleniyor…" shape="result" />;
 
   const { application, prediction: result } = data;
   if (!result) {
