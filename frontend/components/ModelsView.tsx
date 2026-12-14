@@ -36,7 +36,7 @@ export default function ModelsView() {
       />
     );
   }
-  if (!data) return <LoadingState label="Model ölçütleri yükleniyor…" />;
+  if (!data) return <LoadingState label="Model ölçütleri yükleniyor…" shape="table" />;
   if (data.models.length === 0) {
     return <EmptyState title="Ölçüt dosyasında model yok">Kaynak: {data.source}</EmptyState>;
   }

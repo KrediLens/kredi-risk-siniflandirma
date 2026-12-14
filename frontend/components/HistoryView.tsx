@@ -24,7 +24,7 @@ export default function HistoryView() {
   );
 
   if (error) return <ErrorState error={error} onRetry={reload} title="Başvuru geçmişi alınamadı" />;
-  if (!data) return <LoadingState label="Başvurular yükleniyor…" />;
+  if (!data) return <LoadingState label="Başvurular yükleniyor…" shape="table" />;
 
   if (data.total === 0) {
     return (
