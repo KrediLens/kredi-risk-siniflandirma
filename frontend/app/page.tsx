@@ -49,6 +49,12 @@ export default function HomePage() {
                 </li>
               ))}
             </ol>
+            <p className="mt-5 border-t border-line/70 pt-4 text-sm text-muted">
+              Model her başvuruda aynı güvenilirlikte değildir.{" "}
+              <Link href="/modeller#sinirliliklar" className="font-medium text-brand underline">
+                Modelin amaçlanan kullanımı ve sınırlılıkları
+              </Link>
+            </p>
           </section>
           <ApiStatus />
         </div>
