@@ -2,6 +2,7 @@
 
 import { formatInteger } from "@/lib/format";
 import type { InputWarning, TestResults } from "@/lib/types";
+import InputWarnings from "./InputWarnings";
 import { useApiData } from "@/lib/useApiData";
 import { CardHeader } from "./PageHero";
 
@@ -12,7 +13,16 @@ const signed = (n: number, d = 3) => `${n >= 0 ? "+" : "−"}${dec(Math.abs(n), 
  * Modelin 2015 test kümesindeki başarısı (GET /models/test-results) ve bu başvurunun girdi uyarıları.
  * Test sonuçları yalnızca sonucu üreten model değerlendirilen modelse gösterilir.
  */
-export default function ModelReliability({ modelVersion, warnings }: { modelVersion: string; warnings: InputWarning[] }) {
+export default function ModelReliability({
+  modelVersion,
+  warnings,
+  checked,
+}: {
+  modelVersion: string;
+  warnings: InputWarning[];
+  /** Arka uç girdi denetimini yapabildi mi (input_warnings_checked); bilinmiyorsa boş. */
+  checked?: boolean;
+}) {
   const { data } = useApiData<TestResults>("/models/test-results");
   const matches = data !== undefined && data !== null && data.model?.version === modelVersion;
   const h3 = matches ? data.hypotheses.H3 : undefined;
@@ -72,21 +82,7 @@ export default function ModelReliability({ modelVersion, warnings }: { modelVers
 
       <div className="mt-5 border-t border-line/70 pt-4">
         <h3 className="text-sm font-semibold">Girdi denetimi</h3>
-        {warnings.length === 0 ? (
-          <p className="mt-1 text-sm text-muted">
-            <span aria-hidden="true" className="text-risk-low">✓ </span>
-            Tüm girdiler eğitim verisindeki olağan aralıkta.
-          </p>
-        ) : (
-          <ul className="mt-2 space-y-2">
-            {warnings.map((w) => (
-              <li key={w.field} className="rounded-lg border border-risk-mid/30 bg-risk-mid-bg px-3.5 py-2.5 text-sm text-[#7a4203]">
-                <span aria-hidden="true" className="font-semibold">! </span>
-                {w.message}
-              </li>
-            ))}
-          </ul>
-        )}
+        <InputWarnings warnings={warnings} checked={checked} />
       </div>
     </section>
   );
