@@ -1,3 +1,4 @@
+import HashAnchor from "./HashAnchor";
 import { CardHeader } from "./PageHero";
 
 /**
@@ -60,6 +61,7 @@ function BulletList({ items }: { items: string[] }) {
 export default function ModelLimits() {
   return (
     <section id="sinirliliklar" aria-labelledby="sinir-baslik" className="card scroll-mt-6 p-6 sm:p-7">
+      <HashAnchor id="sinirliliklar" />
       <CardHeader
         id="sinir-baslik"
         title="Amaçlanan kullanım ve sınırlılıklar"

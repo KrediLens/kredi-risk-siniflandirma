@@ -10,10 +10,16 @@ async function expectAccessible(page: Page) {
 
 test.describe("modelin sınırlılıkları", () => {
   test("ana sayfadaki bağlantı model sayfasındaki sınırlılıklar bölümünü açar", async ({ page }) => {
+    // Üstteki tablolar geç gelince bölüm ekranın dışına itilmemeli: ölçüt yanıtı bilerek geciktirilir.
+    await page.route("**/api/models/metrics", async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    });
     await page.goto("/");
     await page.getByRole("link", { name: "Modelin amaçlanan kullanımı ve sınırlılıkları" }).click();
     await page.waitForURL("**/modeller#sinirliliklar");
     const section = page.getByRole("region", { name: "Amaçlanan kullanım ve sınırlılıklar" });
+    await expect(page.getByRole("heading", { name: "Doğrulama kümesi ölçüt tablosu" })).toBeVisible();
     await expect(section).toBeInViewport();
     await expect(section.getByRole("heading", { name: "Ne için kullanılmamalı" })).toBeVisible();
     await expect(section.getByText("Ayırt etme gücü sınırlı")).toBeVisible();
