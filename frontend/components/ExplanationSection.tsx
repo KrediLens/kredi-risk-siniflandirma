@@ -37,7 +37,8 @@ function FactorRow({ factor, maxAbs }: { factor: ExplanationFactor; maxAbs: numb
     <li className="grid grid-cols-1 gap-x-6 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
       <div className="text-sm">
         <span className="font-medium">{factor.label}</span>
-        <span className="text-muted"> · <span className="whitespace-nowrap">{tidy(factor.value)}</span></span>
+        {" "}
+        <span className="whitespace-nowrap text-muted">· {tidy(factor.value)}</span>
         <Direction increases={increases} />
       </div>
       {/* Ortadaki çizgi sıfırdır: azaltan etkenler sola, artıranlar sağa uzar. */}
@@ -58,10 +59,13 @@ function FactorRow({ factor, maxAbs }: { factor: ExplanationFactor; maxAbs: numb
  */
 function Waterfall({ steps, base, probability }: { steps: WaterfallStep[]; base: number; probability: number }) {
   const values = [base, probability, ...steps.flatMap((s) => [s.from, s.to])];
-  const lo = Math.max(0, Math.min(...values) - 0.01);
-  const hi = Math.max(...values) + 0.01;
+  // Kenar payı adımların kapladığı aralığa göre: sabit bir pay küçük değişimlerde çubukları ortada sıkıştırıyordu.
+  const span = Math.max(...values) - Math.min(...values);
+  const pad = Math.max(span * 0.06, 0.002);
+  const lo = Math.max(0, Math.min(...values) - pad);
+  const hi = Math.max(...values) + pad;
   const x = (p: number) => ((p - lo) / (hi - lo)) * 100;
-  const row = "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 py-2.5 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_5.5rem] sm:items-center";
+  const row = "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 py-2.5 sm:grid-cols-[minmax(0,19rem)_minmax(0,1fr)_5.5rem] sm:items-center";
 
   return (
     <div>
@@ -85,7 +89,12 @@ function Waterfall({ steps, base, probability }: { steps: WaterfallStep[]; base:
             <li key={s.key} className={row}>
               <div className="min-w-0 text-sm">
                 <span className="font-medium">{s.label}</span>
-                {s.value && <span className="text-muted"> · <span className="whitespace-nowrap">{tidy(s.value)}</span></span>}
+                {s.value && (
+                  <>
+                    {" "}
+                    <span className="whitespace-nowrap text-muted">· {tidy(s.value)}</span>
+                  </>
+                )}
                 <Direction increases={increases} />
               </div>
               <div aria-hidden="true" className="relative col-span-2 h-6 sm:col-span-1">
