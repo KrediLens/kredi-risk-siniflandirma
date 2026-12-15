@@ -114,7 +114,7 @@ da geçmişteki bir satırdan gidilir.
 
 | Sayfa | Adres | Görev | Kullandığı uç noktalar |
 |---|---|---|---|
-| Ana sayfa | `/` | Servis durumu (arka uç, veritabanı, yüklü model), risk gruplarının dağılımı, son 5 başvuru | `/health`, `/stats/summary`, `/applications` |
+| Ana sayfa | `/` | Servis durumu (arka uç, veritabanı, yüklü model), risk gruplarının dağılımı, son 5 başvuru, üç adımlık kullanım özeti, test kümesinden üç ana sonuç | `/health`, `/stats/summary`, `/applications`, `/models/test-results` |
 | Yeni başvuru | `/basvuru` | Başvuru formu: kredi, başvuran, kredi geçmişi ve isteğe bağlı 20 kredi raporu alanı | `POST /predict` |
 | Başvuru sonucu | `/sonuc/{no}` | Olasılık, risk grubu, ölçekteki yeri, gerekçe, model güvenilirliği, portföydeki yeri, girilen bilgiler | `/applications/{id}`, `/models/test-results`, `/applications` |
 | Başvuru geçmişi | `/gecmis` | Kayıtlı başvurular, en yeniden eskiye, 20'şerli sayfalarla | `/applications` |
@@ -197,7 +197,7 @@ en çok altı nokta çizilir, sayılar alttaki kutularda tamdır.
 **Sınırlılıkların gösterimi.** Model karşılaştırma sayfasının sonunda "Amaçlanan kullanım ve sınırlılıklar"
 bölümü vardır: modelin ne için tasarlandığı, ne için kullanılmaması gerektiği ve yedi sınırlılık. Metin model
 kartının 10. bölümünün özetidir; arka uç kartın bu bölümünü sunmadığı için ön yüzde sabit metindir ve kart
-yenilenirse elle güncellenmelidir. Ana sayfadaki "Sonuç nasıl okunur" kutusu bu bölüme bağlanır. Kredi amacı
+yenilenirse elle güncellenmelidir. Ana sayfadaki "Model bir bakışta" bandı bu bölüme bağlanır. Kredi amacı
 küçük işletme olan bir başvurunun sonuç sayfasında ayrıca bir not çıkar: modelin bu gruptaki ayırt etme gücü
 2014 doğrulama verisinde geneldekinden düşüktür (ROC-AUC 0,597) ve Yüksek grubun batık oranı Düşük grubun 3
 katına ulaşmamıştır (2,3 kat). Not yalnızca bu amaç için vardır; alt grup analizinde zayıf kalan öteki gruplar
