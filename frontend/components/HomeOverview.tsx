@@ -4,10 +4,44 @@ import Link from "next/link";
 import { formatDateTime, formatDollar, formatInteger, formatPercent } from "@/lib/format";
 import { PURPOSE_LABELS } from "@/lib/labels";
 import { RISK_FILL, RISK_GROUPS } from "@/lib/risk";
-import type { ApplicationList, Purpose, StatsSummary } from "@/lib/types";
+import type { ApplicationList, Purpose, RiskGroup, StatsSummary } from "@/lib/types";
 import { useApiData } from "@/lib/useApiData";
 import { CardHeader } from "./PageHero";
 import RiskBadge from "./RiskBadge";
+
+/** Risk gruplarının payı halka olarak; sayılar yandaki listede olduğu için süs sayılır. */
+function Donut({ total, shares }: { total: number; shares: { group: RiskGroup; share: number }[] }) {
+  const r = 52;
+  const c = 2 * Math.PI * r;
+  const gap = shares.filter((x) => x.share > 0).length > 1 ? 3 : 0;
+  const arcs = shares.map((x, i) => ({ ...x, start: shares.slice(0, i).reduce((sum, y) => sum + y.share, 0) }));
+  return (
+    <div className="relative size-40 shrink-0">
+      <svg aria-hidden="true" viewBox="0 0 128 128" className="size-full -rotate-90">
+        <circle cx="64" cy="64" r={r} fill="none" stroke="var(--color-soft)" strokeWidth="14" />
+        {arcs
+          .filter((x) => x.share > 0)
+          .map((x) => (
+            <circle
+              key={x.group}
+              cx="64"
+              cy="64"
+              r={r}
+              fill="none"
+              stroke={RISK_FILL[x.group]}
+              strokeWidth="14"
+              strokeDasharray={`${Math.max(x.share * c - gap, 1)} ${c}`}
+              strokeDashoffset={-x.start * c}
+            />
+          ))}
+      </svg>
+      <p className="absolute inset-0 grid place-content-center text-center">
+        <span className="num block text-3xl font-semibold leading-none">{formatInteger(total)}</span>
+        <span className="mt-1 block text-xs text-muted">tahmin</span>
+      </p>
+    </div>
+  );
+}
 
 /** Ana sayfadaki özet: risk gruplarının dağılımı ve son değerlendirilen başvurular. */
 export default function HomeOverview() {
@@ -30,32 +64,26 @@ export default function HomeOverview() {
           }
         />
         {s && s.total > 0 && (
-          <>
-            <div aria-hidden="true" className="mt-5 flex h-3 overflow-hidden rounded-full">
-              {RISK_GROUPS.map((g) => {
-                const share = s.groups.find((x) => x.risk_group === g)?.share ?? 0;
-                return <div key={g} style={{ width: `${share * 100}%`, background: RISK_FILL[g] }} />;
-              })}
-            </div>
-            <dl className="mt-5 grid grid-cols-3 gap-3">
+          <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:gap-8 xl:flex-col 2xl:flex-row">
+            <Donut total={s.total} shares={RISK_GROUPS.map((g) => ({ group: g, share: s.groups.find((x) => x.risk_group === g)?.share ?? 0 }))} />
+            <dl className="w-full min-w-0 flex-1 divide-y divide-line/70">
               {RISK_GROUPS.map((g) => {
                 const row = s.groups.find((x) => x.risk_group === g);
                 return (
-                  <div key={g} className="rounded-lg bg-soft px-3 py-3">
-                    <dt className="flex items-center gap-1.5 text-xs text-muted">
-                      <span aria-hidden="true" className="size-2 rounded-full" style={{ background: RISK_FILL[g] }} />
-                      <span className="whitespace-nowrap">
-                        {g}
-                        <span className="max-sm:sr-only"> risk</span>
-                      </span>
+                  <div key={g} className="flex items-center justify-between gap-4 py-2.5">
+                    <dt className="flex items-center gap-2.5 text-sm">
+                      <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: RISK_FILL[g] }} />
+                      {g} risk
                     </dt>
-                    <dd className="num mt-1 text-xl font-semibold">{formatInteger(row?.count ?? 0)}</dd>
-                    <dd className="num text-xs text-muted">{formatPercent(row?.share ?? 0)}</dd>
+                    <dd className="num whitespace-nowrap text-sm">
+                      <span className="text-base font-semibold">{formatInteger(row?.count ?? 0)}</span>
+                      <span className="ml-2 inline-block w-12 text-right text-muted">{formatPercent(row?.share ?? 0)}</span>
+                    </dd>
                   </div>
                 );
               })}
             </dl>
-          </>
+          </div>
         )}
       </section>
 

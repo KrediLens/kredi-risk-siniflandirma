@@ -9,7 +9,7 @@ type State =
   | { kind: "ok"; health: HealthResponse }
   | { kind: "error"; error: ApiError };
 
-/** Ana sayfadaki servis durumu kutusu: arka uç, veritabanı ve yüklü model. */
+/** Ana sayfanın üst bandındaki servis durumu şeridi: arka uç, veritabanı ve yüklü model. Koyu zemin için. */
 export default function ApiStatus() {
   const [state, setState] = useState<State>({ kind: "loading" });
 
@@ -28,16 +28,17 @@ export default function ApiStatus() {
     };
   }, []);
 
+  const chip = "inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1";
   return (
-    <section aria-labelledby="durum-baslik" className="card p-5">
-      <h2 id="durum-baslik" className="text-base font-semibold">
+    <section aria-labelledby="durum-baslik" className="text-xs print:hidden">
+      <h2 id="durum-baslik" className="sr-only">
         Servis durumu
       </h2>
-      <div aria-live="polite" className="mt-3 text-sm">
-        {state.kind === "loading" && <p className="text-muted">Denetleniyor…</p>}
+      <div aria-live="polite">
+        {state.kind === "loading" && <p className="text-white/80">Servis durumu denetleniyor…</p>}
 
         {state.kind === "error" && (
-          <p className="text-risk-high">
+          <p className="inline-block rounded-lg bg-white px-3 py-2 text-sm text-risk-high">
             <span aria-hidden="true">✕ </span>
             Arka uca ulaşılamıyor: {state.error.message}
             {state.error.requestId && <span className="block text-muted">İstek no: {state.error.requestId}</span>}
@@ -45,20 +46,27 @@ export default function ApiStatus() {
         )}
 
         {state.kind === "ok" && (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-            <dt className="text-muted">Arka uç</dt>
-            <dd>{state.health.status === "ok" ? "✓ Çalışıyor" : "! Kısmen çalışıyor"}</dd>
-            <dt className="text-muted">Veritabanı</dt>
-            <dd>{state.health.database === "ok" ? "✓ Bağlı" : "✕ Bağlanamadı"}</dd>
-            <dt className="text-muted">Model sürümü</dt>
-            <dd className="break-all">{state.health.model_version}</dd>
+          <>
+            <dl className="flex flex-wrap gap-2">
+              <div className={chip}>
+                <dt className="text-white/80">Arka uç</dt>
+                <dd className="font-medium text-white">{state.health.status === "ok" ? "✓ Çalışıyor" : "! Kısmen çalışıyor"}</dd>
+              </div>
+              <div className={chip}>
+                <dt className="text-white/80">Veritabanı</dt>
+                <dd className="font-medium text-white">{state.health.database === "ok" ? "✓ Bağlı" : "✕ Bağlanamadı"}</dd>
+              </div>
+              <div className={`${chip} min-w-0`}>
+                <dt className="shrink-0 text-white/80">Model sürümü</dt>
+                <dd className="num break-all font-medium text-white">{state.health.model_version}</dd>
+              </div>
+            </dl>
             {state.health.is_mock_model && (
-              <dd className="col-span-2 mt-2 rounded border border-risk-mid/40 bg-risk-mid-bg px-3 py-2 text-risk-mid">
-                ! Sahte (mock) model yüklü: eğitilmiş model dosyası bulunamadı. Gösterilen olasılıklar gerçek
-                değildir.
-              </dd>
+              <p className="mt-3 max-w-2xl rounded-lg border border-risk-mid/40 bg-risk-mid-bg px-3 py-2 text-sm text-risk-mid">
+                ! Sahte (mock) model yüklü: eğitilmiş model dosyası bulunamadı. Gösterilen olasılıklar gerçek değildir.
+              </p>
             )}
-          </dl>
+          </>
         )}
       </div>
     </section>
