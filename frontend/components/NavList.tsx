@@ -63,11 +63,11 @@ function Icon({ name }: { name: NavIcon }) {
 /** Gezinme bağlantıları, bölüm başlıklarıyla. pathname null ise etkin sayfa vurgulanmaz (Suspense yedeği). */
 export default function NavList({ sections, pathname }: { sections: NavSection[]; pathname: string | null }) {
   return (
-    <div className="flex flex-wrap gap-x-6 lg:block">
+    <div className="grid gap-1 lg:block">
       {sections.map((section) => (
         <div key={section.title} className="lg:mb-4">
           <p className="hidden px-3 pb-1.5 pt-2 text-xs font-medium text-white/70 lg:block">{section.title}</p>
-          <ul className="flex flex-wrap gap-1 lg:grid lg:gap-0.5">
+          <ul className="grid grid-cols-[minmax(0,7fr)_minmax(0,8fr)] gap-1 sm:grid-cols-4 lg:grid-cols-1 lg:gap-0.5">
             {section.items.map((item) => {
               const current = pathname !== null && isActive(pathname, item.href);
               return (
@@ -75,7 +75,7 @@ export default function NavList({ sections, pathname }: { sections: NavSection[]
                   <Link
                     href={item.href}
                     aria-current={current ? "page" : undefined}
-                    className={`relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
+                    className={`relative flex min-h-11 items-center gap-2 rounded-lg px-2.5 text-sm font-medium leading-tight transition-colors lg:gap-3 lg:px-3 ${
                       current
                         ? "bg-aqua/15 text-white before:absolute before:-left-3.5 before:top-2.5 before:bottom-2.5 before:w-[3px] before:rounded-r before:bg-aqua lg:before:block before:hidden"
                         : "text-white/80 hover:bg-white/5 hover:text-white"
