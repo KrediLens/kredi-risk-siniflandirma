@@ -44,7 +44,10 @@ export default function HomeOverview() {
                   <div key={g} className="rounded-lg bg-soft px-3 py-3">
                     <dt className="flex items-center gap-1.5 text-xs text-muted">
                       <span aria-hidden="true" className="size-2 rounded-full" style={{ background: RISK_FILL[g] }} />
-                      {g} risk
+                      <span className="whitespace-nowrap">
+                        {g}
+                        <span className="max-sm:sr-only"> risk</span>
+                      </span>
                     </dt>
                     <dd className="num mt-1 text-xl font-semibold">{formatInteger(row?.count ?? 0)}</dd>
                     <dd className="num text-xs text-muted">{formatPercent(row?.share ?? 0)}</dd>

@@ -91,7 +91,7 @@ export default function TestResultsSection({ data }: { data: TestResults }) {
       />
 
       <ScrollRegion label="Hipotez sonuçları tablosu" className="mt-5">
-        <table className="w-full min-w-[44rem] text-sm">
+        <table className="w-full min-w-[30rem] text-sm">
           <thead>
             <tr className="border-b border-line text-left text-muted">
               <th scope="col" className="py-2 pr-4 font-medium">Hipotez</th>
@@ -107,8 +107,8 @@ export default function TestResultsSection({ data }: { data: TestResults }) {
                   <span className="num mr-2 font-semibold text-petrol-600">{r.label}</span>
                   {r.claim}
                 </th>
-                <td className="num py-2.5 pr-4 text-right font-semibold">{r.value}</td>
-                <td className="num py-2.5 pr-4 text-right text-muted">{r.ci}</td>
+                <td className="num whitespace-nowrap py-2.5 pr-4 text-right font-semibold">{r.value}</td>
+                <td className="num whitespace-nowrap py-2.5 pr-4 text-right text-muted">{r.ci}</td>
                 <td className="py-2.5 text-right">{r.verdict}</td>
               </tr>
             ))}
@@ -122,9 +122,9 @@ export default function TestResultsSection({ data }: { data: TestResults }) {
             <h3 className="text-sm font-semibold">Model kolları: test ROC-AUC</h3>
             <ul className="mt-2 divide-y divide-line/70">
               {h.H2.arms.map((a) => (
-                <li key={a.model} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2 text-sm">
-                  <span>{a.label}</span>
-                  <span className="num">
+                <li key={a.model} className="flex items-baseline justify-between gap-x-4 py-2 text-sm">
+                  <span className="min-w-0">{a.label}</span>
+                  <span className="num shrink-0 whitespace-nowrap">
                     <span className="font-semibold">{fmt(a.roc_auc, 4)}</span>
                     <span className="ml-2 text-xs text-muted">{range(a.roc_auc_ci_low, a.roc_auc_ci_high, 4)}</span>
                   </span>

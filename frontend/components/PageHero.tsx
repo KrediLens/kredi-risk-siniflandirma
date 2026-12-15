@@ -70,14 +70,15 @@ export function CardHeader({
   aside?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <h2 id={id} className="text-[17px] font-semibold tracking-tight text-ink">
           {title}
         </h2>
         {description && <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p>}
       </div>
-      {aside}
+      {/* Bağlantının dokunma alanı 44 px; başlık satırıyla hizalansın diye dikeyde taşması geri alınır. */}
+      {aside && <div className="-my-2.5 shrink-0">{aside}</div>}
     </div>
   );
 }

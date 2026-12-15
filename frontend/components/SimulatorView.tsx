@@ -274,7 +274,9 @@ function SimulatorBody({ base, source, applicationId }: { base: Scenario; source
                 </p>
               )}
               {typeof shown.thresholds.low === "number" && typeof shown.thresholds.high === "number" && (
-                <ProbabilityScale probability={shown.probability_default} low={shown.thresholds.low} high={shown.thresholds.high} />
+                <div className="mt-4">
+                  <ProbabilityScale probability={shown.probability_default} low={shown.thresholds.low} high={shown.thresholds.high} />
+                </div>
               )}
             </div>
           )}

@@ -16,7 +16,7 @@ const num = (fmt: Intl.NumberFormat, x: number | null | undefined) => (typeof x 
 
 function Tag({ children }: { children: React.ReactNode }) {
   return (
-    <span className="ml-2 inline-block rounded border border-brand/40 bg-soft px-1.5 py-0.5 text-xs font-medium text-brand-dark">
+    <span className="mr-1.5 inline-block whitespace-nowrap rounded border border-brand/40 bg-soft px-1.5 py-0.5 text-xs font-medium text-brand-dark">
       {children}
     </span>
   );
@@ -85,8 +85,8 @@ export default function ModelsView() {
               <tr className="border-b border-line text-left text-muted">
                 <th scope="col" className="py-2 pr-4 font-medium">Model</th>
                 <th scope="col" className="py-2 pr-4 text-right font-medium">Ağaç</th>
-                <th scope="col" className="py-2 pr-4 text-right font-medium">ROC-AUC</th>
-                <th scope="col" className="py-2 pr-4 text-right font-medium">%95 aralık</th>
+                <th scope="col" className="whitespace-nowrap py-2 pr-4 text-right font-medium">ROC-AUC</th>
+                <th scope="col" className="whitespace-nowrap py-2 pr-4 text-right font-medium">%95 aralık</th>
                 <th scope="col" className="py-2 pr-4 text-right font-medium">KS</th>
                 <th scope="col" className="py-2 pr-4 text-right font-medium">Brier</th>
                 <th scope="col" className="py-2 pr-4 text-right font-medium">ECE</th>
@@ -101,7 +101,7 @@ export default function ModelsView() {
                 return (
                   <tr key={m.name} className="border-b border-line/60 align-top">
                     <th scope="row" className="py-2 pr-4 text-left font-medium">
-                      {familyLabel(m.family)}
+                      <span className="mr-2">{familyLabel(m.family)}</span>
                       {m.name === candidate && <Tag>Ana model adayı</Tag>}
                       {m.name === main?.name && <Tag>Ana model</Tag>}
                       {m.is_active && <Tag>API’de yüklü</Tag>}
@@ -112,15 +112,15 @@ export default function ModelsView() {
                         {m.source_task && <> · {m.source_task}</>}
                       </span>
                     </th>
-                    <td className="py-2 pr-4 text-right tabular-nums">{num(int, m.n_trees)}</td>
-                    <td className="py-2 pr-4 text-right tabular-nums">{num(f3, s.roc_auc)}</td>
-                    <td className="py-2 pr-4 text-right tabular-nums">
+                    <td className="whitespace-nowrap py-2 pr-4 text-right tabular-nums">{num(int, m.n_trees)}</td>
+                    <td className="whitespace-nowrap py-2 pr-4 text-right tabular-nums">{num(f3, s.roc_auc)}</td>
+                    <td className="whitespace-nowrap py-2 pr-4 text-right tabular-nums">
                       {ci ? `${f3.format(ci.ci_low)} – ${f3.format(ci.ci_high)}` : "—"}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums">{num(f3, s.ks)}</td>
-                    <td className="py-2 pr-4 text-right tabular-nums">{num(f4, s.brier)}</td>
-                    <td className="py-2 pr-4 text-right tabular-nums">{num(f4, s.ece)}</td>
-                    <td className="py-2 text-right tabular-nums">
+                    <td className="whitespace-nowrap py-2 pr-4 text-right tabular-nums">{num(f3, s.ks)}</td>
+                    <td className="whitespace-nowrap py-2 pr-4 text-right tabular-nums">{num(f4, s.brier)}</td>
+                    <td className="whitespace-nowrap py-2 pr-4 text-right tabular-nums">{num(f4, s.ece)}</td>
+                    <td className="whitespace-nowrap py-2 text-right tabular-nums">
                       {diff ? `${signed3.format(diff.diff)} (${signed3.format(diff.ci_low)} – ${signed3.format(diff.ci_high)})` : "—"}
                     </td>
                   </tr>

@@ -37,7 +37,7 @@ function FactorRow({ factor, maxAbs }: { factor: ExplanationFactor; maxAbs: numb
     <li className="grid grid-cols-1 gap-x-6 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
       <div className="text-sm">
         <span className="font-medium">{factor.label}</span>
-        <span className="text-muted"> · {tidy(factor.value)}</span>
+        <span className="text-muted"> · <span className="whitespace-nowrap">{tidy(factor.value)}</span></span>
         <Direction increases={increases} />
       </div>
       {/* Ortadaki çizgi sıfırdır: azaltan etkenler sola, artıranlar sağa uzar. */}
@@ -85,7 +85,7 @@ function Waterfall({ steps, base, probability }: { steps: WaterfallStep[]; base:
             <li key={s.key} className={row}>
               <div className="min-w-0 text-sm">
                 <span className="font-medium">{s.label}</span>
-                {s.value && <span className="text-muted"> · {tidy(s.value)}</span>}
+                {s.value && <span className="text-muted"> · <span className="whitespace-nowrap">{tidy(s.value)}</span></span>}
                 <Direction increases={increases} />
               </div>
               <div aria-hidden="true" className="relative col-span-2 h-6 sm:col-span-1">

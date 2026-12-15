@@ -60,7 +60,7 @@ export default function PortfolioPosition({
         title="Portföydeki yeri"
         description={`Aynı modelle değerlendirilen son ${formatInteger(others.length)} başvurudan ${formatInteger(riskier)} tanesi bu başvurudan daha riskli.`}
       />
-      <div aria-hidden="true" data-testid="portfoy-yer-grafik" className="relative mt-8 h-24">
+      <div aria-hidden="true" data-testid="portfoy-yer-grafik" className="relative mt-12 h-24">
         {/* Grup bölgeleri */}
         <div className="absolute inset-x-0 bottom-5 top-0 flex overflow-hidden rounded-lg">
           <div style={{ width: x(low), background: "#e4f4ea" }} />
