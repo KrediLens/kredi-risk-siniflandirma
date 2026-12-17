@@ -51,7 +51,7 @@ test.describe("başvuru geçmişi", () => {
 
   test("geçmişten açılan başvuru 'Bilgileri düzenle' ile forma kendi değerleriyle gelir", async ({ page }) => {
     await page.goto("/basvuru");
-    await page.getByRole("button", { name: "Örnek değerlerle doldur" }).click();
+    await page.getByRole("button", { name: "Düşük risk örneği" }).click();
     await page.getByLabel("Kredi tutarı ($)").fill("18.500");
     await page.getByLabel("Borç/gelir oranı (%)").fill("21,25");
     const responsePromise = page.waitForResponse((r) => r.url().endsWith("/api/predict"));

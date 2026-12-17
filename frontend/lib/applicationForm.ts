@@ -41,7 +41,14 @@ export const EMPTY_FORM: FormValues = {
   ...EMPTY_BUREAU,
 };
 
-/** Arayüzü denemek için örnek başvuru (backend/README.md'deki örnek istek). */
+/**
+ * Arayüzü denemek için üç örnek başvuru; her biri dondurulmuş modelle (lgbm_bureau20_platt) kendi risk grubuna
+ * düşer (2026-12-17'de ölçülen olasılıklar: %10,4 / %17,0 / %44,2). Değerler yapaydır, veriden alınmadı.
+ * Düğme yalnızca formu doldurur; olasılığı ve grubu her seferinde model hesaplar.
+ *
+ * SAMPLE_FORM (Düşük) backend/README.md'deki örnek istektir ve bilerek değiştirilmedi: simülatörün varsayılanı,
+ * uçtan uca sınamalar ve docs/sunum_akisi.md'deki gösterim sonuçları bu değerlere dayanır.
+ */
 export const SAMPLE_FORM: FormValues = {
   loan_amnt: "10.000",
   annual_inc: "60.000",
@@ -77,6 +84,46 @@ export const SAMPLE_FORM: FormValues = {
   percent_bc_gt_75: "33,3",
   mths_since_last_delinq: "", // boş = kayıtlı gecikme yok
 };
+
+export const SAMPLE_MID: FormValues = {
+  ...SAMPLE_FORM,
+  loan_amnt: "15.000",
+  annual_inc: "55.000",
+  dti: "19,5",
+  fico: "682",
+  revol_util: "64",
+  acc_open_past_24mths: "5",
+  bc_open_to_buy: "3.200",
+  bc_util: "70",
+  percent_bc_gt_75: "50",
+};
+
+export const SAMPLE_HIGH: FormValues = {
+  ...SAMPLE_FORM,
+  loan_amnt: "18.000",
+  annual_inc: "48.000",
+  dti: "27",
+  emp_length: "1",
+  fico: "672",
+  revol_util: "86",
+  inq_last_6mths: "2",
+  acc_open_past_24mths: "9",
+  bc_open_to_buy: "700",
+  mths_since_recent_bc: "3",
+  bc_util: "91",
+  avg_cur_bal: "2.000",
+  mths_since_recent_inq: "1",
+  num_tl_op_past_12m: "4",
+  mo_sin_rcnt_tl: "2",
+  percent_bc_gt_75: "75",
+};
+
+/** Formdaki örnek düğmeleri; sıra Düşük, Orta, Yüksek. */
+export const SAMPLES: { group: "Düşük" | "Orta" | "Yüksek"; label: string; values: FormValues }[] = [
+  { group: "Düşük", label: "Düşük risk örneği", values: SAMPLE_FORM },
+  { group: "Orta", label: "Orta risk örneği", values: SAMPLE_MID },
+  { group: "Yüksek", label: "Yüksek risk örneği", values: SAMPLE_HIGH },
+];
 
 /**
  * "15,5" ve "15.5" yazımlarının ikisini de kabul eder; sayı değilse NaN döner.

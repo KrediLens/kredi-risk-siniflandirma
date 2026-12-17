@@ -4,7 +4,7 @@ import type { ApplicationDetail, PredictionResponse } from "../lib/types";
 /** Formu örnek değerlerle doldurur (gönderilmez). */
 export async function fillSample(page: Page) {
   await page.goto("/basvuru");
-  await page.getByRole("button", { name: "Örnek değerlerle doldur" }).click();
+  await page.getByRole("button", { name: "Düşük risk örneği" }).click();
   await expect(page.getByLabel("FICO puanı")).toHaveValue("692");
 }
 

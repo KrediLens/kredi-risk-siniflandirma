@@ -30,7 +30,7 @@ test.describe("erişilebilirlik ve dar ekran", () => {
 
   test("yeni başvuru: kredi raporu bölümü açıkken ve hatalıyken", async ({ page }) => {
     await page.goto("/basvuru");
-    await page.getByRole("button", { name: "Örnek değerlerle doldur" }).click();
+    await page.getByRole("button", { name: "Düşük risk örneği" }).click();
     await expect(page.locator("#total_bc_limit")).toBeVisible();
     await audit(page);
     await page.locator("#percent_bc_gt_75").fill("150");

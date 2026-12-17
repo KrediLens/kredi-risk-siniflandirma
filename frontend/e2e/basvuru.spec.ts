@@ -205,3 +205,26 @@ test.describe("sonuç sayfası", () => {
     await expect(page.getByRole("region", { name: "Sonucun gerekçesi" })).toContainText("gerekçe üretilemedi");
   });
 });
+
+test.describe("Örnek başvuru düğmeleri", () => {
+  test("üç düğme formu üç farklı örnekle doldurur", async ({ page }) => {
+    await page.goto("/basvuru");
+    const group = page.getByRole("group", { name: "Örnek değerlerle doldur" });
+    const fico = page.getByLabel("FICO puanı");
+    const amount = page.getByLabel("Kredi tutarı ($)");
+
+    await group.getByRole("button", { name: "Düşük risk örneği" }).click();
+    await expect(fico).toHaveValue("692");
+    await expect(amount).toHaveValue("10.000");
+
+    await group.getByRole("button", { name: "Orta risk örneği" }).click();
+    await expect(fico).toHaveValue("682");
+    await expect(amount).toHaveValue("15.000");
+
+    await group.getByRole("button", { name: "Yüksek risk örneği" }).click();
+    await expect(fico).toHaveValue("672");
+    await expect(amount).toHaveValue("18.000");
+    // Örnekler hata üretmez: doğrulama özetinin çıkmadığı, gönder düğmesinin açık kaldığı görülür.
+    await expect(page.getByRole("button", { name: "Başvuruyu değerlendir" })).toBeEnabled();
+  });
+});
