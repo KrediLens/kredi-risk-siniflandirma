@@ -49,7 +49,7 @@ Gösterim gerçek modelle yapılır. Aşağıdaki sonuçlar 14 Aralık 2026'da d
 | Adım | Ne yapılır | Ne gösterilir |
 |---:|---|---|
 | 1 | Ana sayfa açılır | Servis durumu: model sürümü `lgbm_bureau20_platt`, veritabanı bağlı; portföy özeti ve son başvurular |
-| 2 | **Yeni başvuru** → **Örnek değerlerle doldur** → **Başvuruyu değerlendir** | Sonuç: geri ödenmeme olasılığı %10,4, **Düşük risk**; olasılığın ölçekteki yeri |
+| 2 | **Yeni başvuru** → **Düşük risk örneği** → **Başvuruyu değerlendir** | Sonuç: geri ödenmeme olasılığı %10,4, **Düşük risk**; olasılığın ölçekteki yeri |
 | 3 | Sonuç sayfasında aşağı inilir | Üç cümlelik gerekçe ve şelale: taban olasılıktan modelin olasılığına adım adım |
 | 4 | "Model güvenilirliği" kutusu gösterilir | Test ROC-AUC 0,684, hedefin karşılanmadığı; sistem bunu gizlemiyor |
 | 5 | **Bilgileri düzenle** → kredi amacı **Küçük işletme** yapılır → yeniden değerlendirilir | Olasılık %29,8, **Yüksek risk**; şelalede en büyük adım kredi amacı; modelin bu grupta daha az güvenilir olduğunu söyleyen not |

@@ -194,7 +194,7 @@ test.describe("senaryo simülatörü", () => {
 
   test("sonuç sayfasından açılınca o başvurunun değerleriyle başlar", async ({ page }) => {
     await page.goto("/basvuru");
-    await page.getByRole("button", { name: "Örnek değerlerle doldur" }).click();
+    await page.getByRole("button", { name: "Düşük risk örneği" }).click();
     await page.getByLabel("Kredi tutarı ($)").fill("18.500");
     await page.getByLabel("FICO puanı").fill("655");
     const savedPromise = page.waitForResponse((r) => isPredict(r.request()));

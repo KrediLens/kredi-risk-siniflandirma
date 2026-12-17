@@ -7,7 +7,7 @@ import {
   EMPTY_FORM,
   formatMoneyInput,
   MONEY_FIELDS,
-  SAMPLE_FORM,
+  SAMPLES,
   toFormField,
   validateForm,
   type FormErrors,
@@ -17,6 +17,7 @@ import {
 import { BUREAU_SPECS, inputLabel, isInteger } from "@/lib/bureau";
 import { clearDraft, parseDraft, readDraftRaw, readDraftVersion, saveDraft, subscribeDraftVersion } from "@/lib/formDraft";
 import { empLengthLabel, HOME_OWNERSHIP_LABELS, PURPOSE_LABELS } from "@/lib/labels";
+import { RISK_FILL } from "@/lib/risk";
 import ErrorNotice from "./ErrorNotice";
 
 const LABELS: Record<FormField, string> = {
@@ -290,6 +291,28 @@ function FormBody({ initial }: { initial: FormValues }) {
         </div>
       </details>
 
+      <div role="group" aria-labelledby="ornek-baslik" className="rounded-xl border border-line bg-soft/60 px-4 py-3">
+        <p id="ornek-baslik" className="text-sm font-medium">Örnek değerlerle doldur</p>
+        <p className="mt-0.5 text-[13px] text-muted">Düğme yalnızca formu doldurur; sonucu model hesaplar.</p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {SAMPLES.map((sample) => (
+            <button
+              key={sample.group}
+              type="button"
+              onClick={() => {
+                replaceValues(sample.values);
+                setErrors({});
+                setBureauOpen(true);
+              }}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-soft"
+            >
+              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: RISK_FILL[sample.group] }} />
+              {sample.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
@@ -297,17 +320,6 @@ function FormBody({ initial }: { initial: FormValues }) {
           className="inline-flex min-h-11 items-center rounded-lg bg-brand px-6 text-[15px] font-semibold text-white shadow-[0_6px_16px_-8px_rgb(18_96_111/0.7)] hover:bg-brand-dark disabled:opacity-60"
         >
           {submitting ? "Değerlendiriliyor…" : "Başvuruyu değerlendir"}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            replaceValues(SAMPLE_FORM);
-            setErrors({});
-            setBureauOpen(true);
-          }}
-          className="rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium hover:bg-soft"
-        >
-          Örnek değerlerle doldur
         </button>
         <button
           type="button"

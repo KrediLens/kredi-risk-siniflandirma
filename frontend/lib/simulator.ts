@@ -81,7 +81,7 @@ export function scenarioFromStored(a: StoredApplication): Scenario {
   };
 }
 
-/** Kayıtlı başvuru verilmediğinde kullanılan örnek (formdaki "Örnek değerlerle doldur" ile aynı). */
+/** Kayıtlı başvuru verilmediğinde kullanılan örnek (formdaki "Düşük risk örneği" ile aynı). */
 export function sampleScenario(): Scenario {
   const checked = validateForm(SAMPLE_FORM);
   if ("errors" in checked) throw new Error("Örnek başvuru geçersiz");
